@@ -578,7 +578,7 @@ body.has-ban .toast{bottom:110px}
 <header>
   <span class="logo" id="logo"></span>
   <div><h1>Implementation Planner</h1><div class="sub"><span id="hdrPlan" class="hplan"></span><span id="hdrSchool">Made by the regional workforce to support schools</span></div></div>
-  <span class="mockflag" style="margin-left:auto">Version 1.0</span>
+  <span class="mockflag" style="margin-left:auto">Version 1.1</span>
   <button class="theme hide" id="installBtn" type="button">⬇ Install app</button>
   <button class="theme" id="colourBtn" aria-haspopup="true" aria-expanded="false" aria-controls="colourPanel">Colours</button>
   <button class="theme" id="themeBtn" aria-label="Switch light or dark">◐ Light / dark</button>
@@ -662,7 +662,7 @@ body.has-ban .toast{bottom:110px}
   <div class="grid">
     <div class="card">
       <label class="f" for="school">School name</label>
-      <input type="text" id="school" placeholder="e.g. Riverbend Primary School">
+      <input type="text" id="school" placeholder="e.g. Riverbend College">
       <div class="hint">Shown on the tracker only. Learning walk data never records class or teacher names.</div>
       <label class="f" style="margin-top:12px" for="students">Students (approx.)</label>
       <input type="number" id="students" min="1" placeholder="e.g. 80">
@@ -671,12 +671,15 @@ body.has-ban .toast{bottom:110px}
       </div>
     </div>
     <div class="card">
-      <label class="f">Classes</label>
-      <div class="lvp">Start from: <button type="button" class="linkbtn" data-lvp="single">Single year levels</button> · <button type="button" class="linkbtn" data-lvp="pairs">F, 1/2, 3/4, 5/6</button> · <button type="button" class="linkbtn" data-lvp="odd">F/1, 2/3, 4/5/6</button></div>
+      <label class="f">School type</label>
+      <div class="seg" id="schSeg" role="group" aria-label="School type"><button type="button" data-sch="p" aria-pressed="true">Primary (F–6)</button><button type="button" data-sch="s" aria-pressed="false">Secondary (7–12)</button><button type="button" data-sch="ps" aria-pressed="false">P–12</button></div>
+      <div class="hint">Sets the year levels and lists only the focuses that suit this school.</div>
+      <label class="f" style="margin-top:12px">Classes</label>
+      <div class="lvp" id="lvPresets"></div>
       <div class="classes" id="classes"></div>
       <button type="button" class="btn ghost sm" id="lvAdd" style="margin-top:8px">+ Add a level</button>
       <div class="hint" id="lvNote"></div>
-      <div class="hint">Choose any split from the level list, including three-year composites such as 4/5/6. Leave Classes blank if you are not sure.</div>
+      <div class="hint" id="lvHelp"></div>
     </div>
     <div class="card wide">
       <label class="f">Leadership team</label>
@@ -712,7 +715,7 @@ body.has-ban .toast{bottom:110px}
       <div><label class="f" for="bWhy">Why this focus (optional)</label><textarea id="bWhy" rows="4" placeholder="The data or evidence that led to it, e.g. our Prep oral language screener and student voice."></textarea><div class="sgrow" id="sgWhy"></div></div>
     </div>
     <div class="g2" style="margin-top:10px">
-      <div><label class="f" for="bBand">Which levels?</label><select id="bBand"><option value="F–6">Whole school (F–6)</option><option value="F–2">F–2</option><option value="3–6">3–6</option></select><div class="sgrow" id="sgBand"></div>
+      <div><label class="f" for="bBand">Which levels?</label><select id="bBand"></select><div class="sgrow" id="sgBand"></div>
         <label class="cxl" style="margin-top:10px"><input type="checkbox" id="bCurric"> Needs a documented curriculum first</label></div>
       <div><label class="f">Where will you see it?</label>
         <div class="opts"><label><input type="radio" name="bMode" value="walk"><span>In classrooms (learning walks)</span></label><label><input type="radio" name="bMode" value="check"><span>In meetings, documents or systems (evidence checks)</span></label></div>
@@ -916,7 +919,7 @@ var TEMPLATES = [
   {n:'Using phonics data and catch-up',s:'Use DIBELS and phonics survey data to find gaps; same-day or next-day catch-up for students who miss the new code; Tier 2 groups for students below benchmark.',lf:['Recent phonics data used to plan','Catch-up given to students who missed new code','Tier 2 group running for students below benchmark','Lesson routine maintained']},
   {n:'Embed the full routine',s:'Whole routine every day; refresh any step with low fidelity; induct new staff.',lf:['Full routine delivered','At least 25 minutes','Matches scope and sequence','All students respond']}],
  measures:[['F–2 classes delivering 25+ minutes daily','Learning walks',1],['DIBELS 8 NWF at or above benchmark (F–2)','DIBELS 8',0.8],['Year 1 Phonics Check: at or above benchmark','Phonics Check',null]],
- events:[{tn:3,w1:4,w2:6,t:'Year 1 Phonics Check'}],
+ events:[{tn:3,w1:4,w2:6,t:'Year 1 Phonics Check',lv:'1–1'}],
  extras:[{name:'Phonics Check Log',title:'Year 1 Phonics Check and Year 2 reassessment',sub:'One row per class per year. % calculates.',rows:12,cols:[{h:'Year',w:8,t:'list',o:['2027','2028','2029']},{h:'Class / level',w:14},{h:'Check',w:18,t:'list',o:['Year 1 Phonics Check','Year 2 reassessment']},{h:'Students assessed',w:11,t:'num'},{h:'At or above benchmark',w:12,t:'num'},{h:'% at or above',w:11,f:'=IF(OR(D{r}="",D{r}=0),"",E{r}/D{r})',fmt:'0%'},{h:'Notes',w:40}]}],
  suggest:['assess','mtss'],
  sources:['DET Phonics Plus: 25 minutes daily explicit phonics and PA F–2 from 2027','Victorian Year 1 Phonics Check (Term 3, Weeks 4–6)']},
@@ -937,11 +940,11 @@ var TEMPLATES = [
  extras:[{name:'Fluency Check Log',title:'Fluency checks',sub:'One row per class per check. % automatic calculates.',rows:60,cols:[{h:'Date',w:11,t:'date'},{h:'Level',w:10,t:'levels'},{h:'Fact set',w:22},{h:'Students checked',w:11,t:'num'},{h:'Students automatic',w:12,t:'num'},{h:'% automatic',w:11,f:'=IF(OR(D{r}="",D{r}=0),"",E{r}/D{r})',fmt:'0%'},{h:'Notes',w:40}]}],
  suggest:['massess'],sources:['Victorian Mathematics Position Statement (2025): automatic recall of number facts','VLP fluency resources (Arc)']},
 
-{id:'mtss',vtlm:[["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:'Whole-school systems',high:true,t:'MTSS (literacy and maths)',band:'F–6',mode:'check',checkName:'Intervention and data meeting checks',curric:false,otr:false,
+{id:'mtss',vtlm:[["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:'Whole-school systems',high:true,t:'MTSS (literacy and maths)',band:'F–10',mode:'check',checkName:'Intervention and data meeting checks',curric:false,otr:false,
  d:'Universal screening, data meetings and decision rules, Tier 2 and Tier 3 intervention, and progress monitoring across literacy and maths.',
  why:'In a Multi-Tiered System of Supports, strong Tier 1 teaching meets the needs of most students (about 80%). Screening and regular data meetings find students who need more, and Tier 2 and Tier 3 support is matched to their needs and monitored.',
  toa:['leaders set up screening, data meetings, decision rules and protected intervention time,','teachers and intervention staff will identify students early and deliver targeted, monitored support,','fewer students will fall behind and students in intervention will close gaps faster.'],
- base:['Screening data (DIBELS, maths)','Current intervention list','Intervention timetable audit','Staff survey'],
+ base:['Screening data (reading and maths)','Current intervention list','Intervention timetable audit','Staff survey'],
  cycles:[
   {n:'Screening and Tier 1 health check',s:'Screen every student at agreed windows; enter data within one week; check whether about 80% are at benchmark before adding intervention.',lf:['Screening completed in the window','Data entered within one week','Tier 1 health checked (about 80% at benchmark)','Results shared at whole-school level']},
   {n:'Data meetings and decision rules',s:'Hold a data meeting after each window and every 5 weeks; use agreed decision rules to place, move and exit students.',lf:['Data meeting held on schedule','Decision rules used','Groups formed the same week','Decisions recorded']},
@@ -950,10 +953,10 @@ var TEMPLATES = [
   {n:'Tier 3 intensive support',s:'Diagnostic-driven, daily, 1–3 students; most skilled staff; Individual Education Plan and Student Support Group where needed.',lf:['Diagnostic assessment guides teaching','Daily sessions as planned','Most skilled staff deliver','IEP or SSG in place where needed']},
   {n:'Exit, review and Tier 1 feedback',s:'Exit students who meet goals and keep monitoring for a term; use patterns in the data to strengthen Tier 1.',lf:['Exit rules applied','Exited students still monitored','Patterns fed back to Tier 1 planning','Intervention timetable reviewed']}],
  measures:[['Students at or above benchmark (Tier 1 health)','Screening data',0.8],['Tier 2 students meeting their cycle goal','Intervention Register',0.7],['Students needing Tier 3','Screening data (well below)',0.05]],
- events:[{tn:1,w1:2,w2:4,t:'Screening (beginning of year)'},{tn:2,w1:8,w2:10,t:'Screening (middle of year)'},{tn:3,w1:4,w2:6,t:'Year 1 Phonics Check'},{tn:4,w1:6,w2:8,t:'Screening (end of year)'}],
+ events:[{tn:1,w1:2,w2:4,t:'Screening (beginning of year)'},{tn:2,w1:8,w2:10,t:'Screening (middle of year)'},{tn:3,w1:4,w2:6,t:'Year 1 Phonics Check',lv:'1–1'},{tn:4,w1:6,w2:8,t:'Screening (end of year)'}],
  extras:[{name:'Intervention Register',title:'Intervention Register (Tier 2 and Tier 3)',sub:'One row per student per intervention. Initials or ID only. Progress and next review calculate.',rows:120,cols:[{h:'Student (initials / ID)',w:13},{h:'Level',w:9,t:'levels'},{h:'Area',w:10,t:'list',o:['Literacy','Maths']},{h:'Tier',w:8,t:'list',o:['Tier 2','Tier 3']},{h:'Need',w:20},{h:'Intervention / program',w:22},{h:'Sessions per week',w:9,t:'num'},{h:'Start date',w:11,t:'date'},{h:'Measure',w:16},{h:'Entry score',w:8,t:'num'},{h:'Goal',w:8,t:'num'},{h:'Latest score',w:8,t:'num'},{h:'Progress',w:12,f:'=IF(OR(J{r}="",K{r}="",L{r}=""),"",IF(L{r}>=K{r},"Goal met",IF(L{r}>J{r},"Progressing","Review")))'},{h:'Next review',w:11,f:'=IF(H{r}="","",H{r}+IF(D{r}="Tier 3",35,63))',fmt:'d mmm yy'},{h:'Status',w:13,t:'list',o:['Active','Exited to Tier 1','Moved to Tier 2','Moved to Tier 3','Paused']},{h:'Notes',w:30}],
    summary:[{label:'Progress',col:13,vals:['Goal met','Progressing','Review']},{label:'Status',col:15,vals:['Active','Exited to Tier 1']}]}],
- suggest:['assess','massess'],sources:['VTLM 2.0 Planning: Enact a Multi-Tiered System of Supports (Arc)']},
+ suggest:['assess','massess','adolread'],sources:['VTLM 2.0 Planning: Enact a Multi-Tiered System of Supports (Arc)','Victorian Department of Education, Policy and Advisory Library: Targeted Literacy and Numeracy Intervention – Small Group Learning']},
 
 {id:'massess',vtlm:[["Explicit teaching", ["Monitor progress"]], ["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:'Maths',high:true,t:'Maths assessment schedule',band:'F–6',mode:'check',checkName:'Assessment use checks',curric:true,otr:false,
  d:'Audit current maths assessments, agree a schedule (screening, fluency checks, unit checks, PAT Maths, progress monitoring) and run the data cycle.',
@@ -962,27 +965,27 @@ var TEMPLATES = [
  base:['Current assessment audit','Staff hours on assessment','PAT Maths results'],
  cycles:[
   {n:'Audit current assessments',s:'List every maths assessment, its purpose, time cost and whether it changes teaching; decide keep, modify, replace, stop or add.',lf:['Every assessment listed','Time cost calculated','Purpose and use recorded','Decision recorded for each']},
-  {n:'Agree the schedule',s:'Agree screening, fluency checks, unit checks, PAT Maths and progress monitoring with timing and owners; publish it.',lf:['Schedule published','Each assessment has a purpose and owner','Timing in the calendar','Staff know what to use when']},
+  {n:'Agree the schedule',s:'Agree screening (including the Year 1 Numeracy Check, statewide from 2027), fluency checks, unit checks, PAT Maths and progress monitoring with timing and owners; publish it.',lf:['Schedule published','Each assessment has a purpose and owner','Timing in the calendar','Staff know what to use when']},
   {n:'Checking for understanding in lessons',s:'Whole-class checks in every lesson (mini whiteboards, hinge questions); teacher decides to move on, re-explain or practise.',lf:['Whole-class check in the lesson','Hinge question used','Teacher acts on the result','Recorded where useful']},
   {n:'Unit checks and item analysis',s:'Short pre-check and end-of-unit check; item analysis in PLCs; re-teach plans for common errors.',lf:['Unit check given','Item analysis done in PLC','Re-teach plan made','Results stored in one place']},
   {n:'Data meetings and Tier 2',s:'Data meeting after screening and PAT; place students in Tier 2; plan Tier 1 changes.',lf:['Data meeting held','Students placed using decision rules','Tier 1 changes agreed','Decisions recorded']},
   {n:'Review the schedule',s:'Review time cost and usefulness; confirm next year\'s schedule.',lf:['Staff feedback collected','Time compared with the old schedule','Schedule confirmed','Shared with new staff']}],
  measures:[['Assessments with a clear purpose and use','Assessment Audit',1],['Unit checks followed by item analysis','Evidence checks',0.8],['PAT Maths: at or above expected (Years 2–6)','PAT Maths',null]],
- events:[{tn:1,w1:7,w2:8,t:'NAPLAN (Years 3 and 5)'},{tn:4,w1:5,w2:7,t:'PAT Maths'}],
+ events:[{tn:1,w1:7,w2:8,t:'NAPLAN (Years 3 and 5)',lv:'3–5'},{tn:4,w1:5,w2:7,t:'PAT Maths'}],
  extras:[{name:'Assessment Audit',title:'Current maths assessment audit',sub:'Staff hours = times per year × minutes × students ÷ 60 (individual) or × minutes ÷ 60 (group).',rows:16,pre:[['Mathematics Online Interview','Y','F–2',1,30,'Individual'],['PAT Maths','Y','2–6',1,45,'Group'],['NAPLAN Numeracy','Y','3, 5',1,0,'Group'],['Number facts checks','Partly','F–6',6,5,'Group'],['Unit pre and post checks','Partly','F–6',8,20,'Group'],['Teacher-made tests','Y','3–6',4,40,'Group'],['Checking for understanding in lessons','Partly','F–6',0,0,'Group']],
   cols:[{h:'Assessment',w:28},{h:'Currently used?',w:10,t:'list',o:['Y','N','Partly']},{h:'Levels',w:9},{h:'Times per year',w:9,t:'num'},{h:'Minutes per student',w:10,t:'num'},{h:'Individual or group',w:12,t:'list',o:['Individual','Group']},{h:'Students per level',w:10,t:'num',def:12},{h:'Staff hours per year',w:11,f:'=IF(OR(D{r}="",E{r}=""),"",IF(F{r}="Individual",D{r}*E{r}*G{r}/60,D{r}*E{r}/60))',fmt:'0'},{h:'Purpose',w:16,t:'list',o:['Screening','Diagnostic','Progress monitoring','Formative','Outcome','Reporting only']},{h:'Informs teaching?',w:11,t:'list',o:['Y','Partly','N']},{h:'Decision',w:11,t:'list',o:['Keep','Modify','Replace','Stop','Add']},{h:'Notes',w:34}],
   summary:[{label:'Decision',col:11,vals:['Keep','Modify','Replace','Stop','Add']}]}],
  suggest:['mtss','fluency'],sources:['Approach mirrors Emina McLean\'s assessment schedule principles (utility, efficacy, time, cost/benefit)']},
 
 /* ---------------- SYSTEMS ---------------- */
-{id:'curriculum',vtlm:[["Planning", ["Lead a whole-school curriculum approach", "Develop and deliver quality curriculum materials"]]],group:'Whole-school systems',high:false,t:'Documented curriculum',band:'F–6',mode:'check',checkName:'Curriculum document checks',curric:false,otr:false,
- d:'VLP yearly overviews, scope and sequences, curriculum area maps and an audit against Victorian Curriculum 2.0, stored in one place.',
+{id:'curriculum',vtlm:[["Planning", ["Lead a whole-school curriculum approach", "Develop and deliver quality curriculum materials"]]],group:'Whole-school systems',high:false,t:'Documented curriculum',band:'F–10',mode:'check',checkName:'Curriculum document checks',curric:false,otr:false,
+ d:'VLP yearly overviews, scope and sequences, curriculum area maps and an audit against Victorian Curriculum 2.0 (F–10), stored in one place.',
  why:'Teachers can only space practice, build knowledge and check coverage when the curriculum is written down and shared. VTLM 2.0 Planning starts with leading a whole-school curriculum approach.',
  toa:['leaders set clear expectations, time and a template for curriculum documents,','teams will document and audit what is taught in every learning area and level,','every teacher will know what has been taught before and what comes next.'],
  base:['Curriculum Register (what exists)','Staff survey'],
  cycles:[
   {n:'Agree what "documented" means',s:'Agree the set of documents (yearly overview, scope and sequence, curriculum area map), the template and where they are stored; agree how composite classes use level-based overviews.',lf:['Agreed document set and template','One shared storage location','Composite class approach agreed','Owners named']},
-  {n:'Yearly overviews',s:'Each level team completes a yearly overview for maths and English first (e.g. from the VLP yearly overviews), then other learning areas.',lf:['Yearly overview for each level','Maths and English complete','Saved in the shared location','Reviewed by a leader']},
+  {n:'Yearly overviews',s:'Each level or learning area team completes a yearly overview for maths and English first (e.g. from the VLP yearly overviews), then other learning areas.',lf:['Yearly overview for each level','Maths and English complete','Saved in the shared location','Reviewed by a leader']},
   {n:'Scope and sequences',s:'Scope and sequences show the order of content across levels so each year builds on the last.',lf:['Scope and sequence for each learning area','Shows progression across levels','Linked to the yearly overviews','Saved in the shared location']},
   {n:'Curriculum area maps',s:'Curriculum area maps (CAMs) show where each content description is taught (e.g. with the Curriculum Area Map Creator).',lf:['CAM for each learning area','Content descriptions mapped to units','Gaps and duplicates visible','Saved in the shared location']},
   {n:'Audit against Victorian Curriculum 2.0',s:'Audit coverage and sequencing against VC 2.0 (e.g. with the VC Curriculum Audit tool); fix gaps and duplicates.',lf:['Audit completed for each learning area','Gaps recorded','Duplicates recorded','Changes made or planned']},
@@ -993,7 +996,7 @@ var TEMPLATES = [
   summary:[{label:'Yearly overview',col:3,vals:['Not started','Draft','Agreed']},{label:'Scope and sequence',col:4,vals:['Not started','Draft','Agreed']},{label:'Curriculum area map',col:5,vals:['Not started','Draft','Agreed']},{label:'Audited (VC 2.0)',col:6,vals:['Not started','In progress','Done']}]}],
  suggest:[],sources:['VTLM 2.0 Planning: Lead a whole-school curriculum approach (Arc)','Optional tools: Curriculum Area Map Creator; VC Curriculum Audit']},
 
-{id:'plc',vtlm:[["Planning", ["Lead a whole-school curriculum approach"]]],group:'Whole-school systems',high:false,t:'PLC / Data Wise inquiry cycles',band:'F–6',mode:'check',checkName:'PLC meeting checks',curric:false,otr:false,
+{id:'plc',vtlm:[["Planning", ["Lead a whole-school curriculum approach"]]],group:'Whole-school systems',high:false,t:'PLC / Data Wise inquiry cycles',band:'F–12',mode:'check',checkName:'PLC meeting checks',curric:false,otr:false,
  d:'Teams, norms and protocols, then Data Wise cycles: data overview, student data, examining instruction, action plan, act and assess.',
  why:'Data Wise (Boudett, City and Murnane) gives teams a structured cycle: prepare, inquire, act. Teams move from data to a learner-centred problem, then a problem of practice, then an action plan they assess.',
  toa:['leaders protect PLC time and give teams a clear inquiry cycle and protocols,','teams will use evidence to find a learner-centred problem and a problem of practice, and act on it,','teaching will improve where students most need it.'],
@@ -1009,7 +1012,7 @@ var TEMPLATES = [
  extras:[{name:'PLC Cycle Log',title:'PLC inquiry cycle log',sub:'One row per team per cycle.',rows:30,cols:[{h:'Team',w:12,t:'levels'},{h:'Cycle no.',w:8,t:'num'},{h:'Start date',w:11,t:'date'},{h:'Data used',w:22},{h:'Learner-centred problem',w:30},{h:'Problem of practice',w:30},{h:'Shared action',w:30},{h:'Evidence of progress',w:26},{h:'Status',w:13,t:'list',o:['In progress','Complete']}],summary:[{label:'Status',col:9,vals:['In progress','Complete']}]}],
  suggest:['curriculum'],sources:['Boudett, City and Murnane, Data Wise (Harvard Education Press)']},
 
-{id:'coaching',vtlm:[["Planning", ["Lead a whole-school curriculum approach"]]],group:'Whole-school systems',high:false,t:'Instructional coaching program',band:'F–6',mode:'check',checkName:'Coaching conversation checks',curric:false,otr:false,forceCoach:true,
+{id:'coaching',vtlm:[["Planning", ["Lead a whole-school curriculum approach"]]],group:'Whole-school systems',high:false,t:'Instructional coaching program',band:'F–12',mode:'check',checkName:'Coaching conversation checks',curric:false,otr:false,forceCoach:true,
  d:'Coaching roles and model, timetable, observation and one action step, debrief and practice, and using coaching records.',
  why:'Short coaching cycles focused on one observable action step, practised in the debrief and followed up quickly, help teachers turn PL into everyday practice. VTLM 2.0 Planning includes observation and instructional coaching protocols.',
  toa:['leaders set up a non-evaluative coaching model with protected time,','every teacher will receive regular observation, one clear action step and practice,','agreed teaching practices will be used consistently.'],
@@ -1024,7 +1027,7 @@ var TEMPLATES = [
  measures:[['Teachers coached at least once each cycle','Coaching log',1],['Follow-ups done within a week','Coaching log',0.8],['Staff agree coaching helps their teaching','Staff survey',0.8]],
  suggest:['tcr','participation'],sources:['VTLM 2.0 Planning: observation and instructional coaching protocols (Arc)','Optional tool: Blueprint coaching tool']},
 
-{id:'pcms',vtlm:[["Enabling learning", ["Positive Classroom Management Strategies"]]],group:'Teaching and engagement',high:false,t:'Classroom management (PCMS)',band:'F–6',mode:'walk',curric:false,otr:true,
+{id:'pcms',vtlm:[["Enabling learning", ["Positive Classroom Management Strategies"]]],group:'Teaching and engagement',high:false,t:'Classroom management (PCMS)',band:'F–12',mode:'walk',curric:false,otr:true,
  d:'DET\'s 8 Positive Classroom Management Strategies: expectations, routines, encouraging and discouraging behaviour, active supervision, OTR, sequencing and choice, task difficulty.',
  why:'The PCMS are DET\'s eight evidence-informed classroom practices from School-wide Positive Behaviour Support. They are most effective when implemented consistently across the whole school.',
  toa:['leaders support whole-school implementation of the PCMS one practice at a time,','teachers will teach expectations and routines and use the practices consistently,','classrooms will be calmer and students will spend more time learning.'],
@@ -1042,7 +1045,7 @@ var TEMPLATES = [
  suggest:['tcr'],sources:['DET Positive Classroom Management Strategies (PCMS): 8 practices, SWPBS']},
 
 /* ---------------- TEACHING ---------------- */
-{id:'responsive',vtlm:[["Explicit teaching", ["Monitor progress"]]],group:'Teaching and engagement',high:false,t:'Responsive teaching / checking for understanding',band:'F–6',mode:'walk',curric:false,otr:true,
+{id:'responsive',vtlm:[["Explicit teaching", ["Monitor progress"]]],group:'Teaching and engagement',high:false,t:'Responsive teaching / checking for understanding',band:'F–12',mode:'walk',curric:false,otr:true,
  d:'Prepare to Teach planning, whole-class checks, hinge questions, responding in the moment, and exit checks that shape the next lesson.',
  why:'Teachers can only respond to what they see. Planning what to check, checking every student, and deciding to re-explain, practise more or move on makes teaching responsive in every lesson.',
  toa:['leaders give teachers time and a simple protocol to prepare what they will check,','teachers will check every student\'s understanding and respond in the moment and the next lesson,','misconceptions will be caught early and more students will succeed.'],
@@ -1057,7 +1060,7 @@ var TEMPLATES = [
  measures:[['Lessons with a whole-class check','Learning walks',0.9],['Teacher acts on the check','Learning walks',0.8],['Whole-class OTR %','Learning walks',0.7]],
  suggest:['tcr','participation'],sources:['Prepare to Teach protocol','VTLM 2.0 Explicit teaching']},
 
-{id:'twr',vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Apply learning and build mastery"]]],group:'Literacy',high:false,t:'Sentence-level writing (The Writing Revolution)',band:'F–6',mode:'walk',curric:false,otr:false,
+{id:'twr',vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Apply learning and build mastery"]]],group:'Literacy',high:false,t:'Sentence-level writing (The Writing Revolution)',band:'F–12',mode:'walk',curric:false,otr:false,
  d:'Sentence activities embedded in content: fragments and kernels, because/but/so, subordinating conjunctions, appositives, sentence combining, single-paragraph outlines.',
  why:'Sentence-level instruction improves both writing and comprehension, and writing about content consolidates knowledge. The Writing Revolution (Hochman and Wexler) embeds short, explicit sentence activities in content lessons.',
  toa:['leaders support one sentence strategy at a time, embedded in content,','teachers will model and practise sentence activities daily using unit content,','students will write clear, varied sentences and well-planned paragraphs about what they learn.'],
@@ -1072,7 +1075,7 @@ var TEMPLATES = [
  measures:[['Students meeting the sentence rubric standard','Writing samples',null],['Lessons with a sentence activity using content','Learning walks',0.8]],
  suggest:['knowledge','qta'],sources:['Hochman and Wexler, The Writing Revolution']},
 
-{id:'knowledge',vtlm:[["Planning", ["Develop and deliver quality curriculum materials"]], ["Supported application", ["Revisit and review"]]],group:'Teaching and engagement',high:false,t:'Knowledge-rich curriculum',band:'F–6',mode:'walk',curric:true,otr:false,
+{id:'knowledge',vtlm:[["Planning", ["Develop and deliver quality curriculum materials"]], ["Supported application", ["Revisit and review"]]],group:'Teaching and engagement',high:false,t:'Knowledge-rich curriculum',band:'F–10',mode:'walk',curric:true,otr:false,
  d:'Sequenced knowledge units in humanities and science, knowledge organisers, explicit vocabulary, read-alouds, retrieval of unit knowledge and writing about content.',
  why:'Reading comprehension depends heavily on background knowledge and vocabulary. A sequenced, knowledge-rich curriculum builds both, and gives students something worth reading and writing about.',
  toa:['leaders support sequenced knowledge units and the time to plan them,','teachers will teach core knowledge and vocabulary explicitly, read complex texts aloud and have students retrieve and write about it,','students will build connected knowledge that supports reading and writing.'],
@@ -1088,7 +1091,7 @@ var TEMPLATES = [
  extras:[{name:'Knowledge Unit Map',title:'Knowledge Unit Map',sub:'One row per unit.',rows:40,cols:[{h:'Level',w:10,t:'levels'},{h:'Term',w:8,t:'list',o:['T1','T2','T3','T4']},{h:'Learning area',w:16,t:'list',o:['History','Geography','Science','Civics','Other']},{h:'Unit',w:26},{h:'Core texts',w:26},{h:'Key vocabulary',w:26},{h:'Knowledge organiser',w:12,t:'list',o:['Not started','Draft','Done']},{h:'Status',w:12,t:'list',o:['Not started','Planned','Taught']},{h:'Notes',w:26}],summary:[{label:'Knowledge organiser',col:7,vals:['Not started','Draft','Done']}]}],
  suggest:['curriculum','twr'],sources:['VTLM 2.0 Elements of learning: knowledge and memory']},
 
-{id:'retrievalws',vtlm:[["Supported application", ["Revisit and review", "Vary practice"]]],group:'Teaching and engagement',high:false,t:'Whole-school retrieval and daily review',band:'F–6',mode:'walk',curric:true,otr:true,
+{id:'retrievalws',vtlm:[["Supported application", ["Revisit and review", "Vary practice"]]],group:'Teaching and engagement',high:false,t:'Whole-school retrieval and daily review',band:'F–12',mode:'walk',curric:true,otr:true,
  d:'Daily review in every lesson across maths, literacy and knowledge units: spaced, interleaved, low-stakes, every student responding.',
  why:'Retrieving knowledge strengthens memory, especially when practice is spaced over time and mixed across topics. A daily review at the start of lessons makes this routine across the school.',
  toa:['leaders agree a daily review routine and protect time to plan reviews,','teachers will open lessons with spaced, interleaved retrieval that every student answers,','students will remember more of what they have been taught.'],
@@ -1103,7 +1106,7 @@ var TEMPLATES = [
  measures:[['OTR per minute in the daily review','Learning walks',8],['Retrieval fidelity','Learning walks',0.8],['Lessons opening with a daily review','Learning walks',0.9]],
  suggest:['curriculum'],sources:['DET PCMS Practice 6: review material 8–12 OTR per minute at about 90% accuracy']},
 
-{id:'vtlm',vtlm:[["Planning", ["Lead a whole-school curriculum approach"]], ["Enabling learning", ["Positive Classroom Management Strategies"]], ["Explicit teaching", ["Focus the learning", "Explicit explanation and modelling", "Monitor progress"]], ["Supported application", ["Revisit and review"]]],group:'Whole-school systems',high:false,t:'VTLM 2.0 roll-out',band:'F–6',mode:'walk',curric:false,otr:false,
+{id:'vtlm',vtlm:[["Planning", ["Lead a whole-school curriculum approach"]], ["Enabling learning", ["Positive Classroom Management Strategies"]], ["Explicit teaching", ["Focus the learning", "Explicit explanation and modelling", "Monitor progress"]], ["Supported application", ["Revisit and review"]]],group:'Whole-school systems',high:false,t:'VTLM 2.0 roll-out',band:'F–12',mode:'walk',curric:false,otr:false,
  d:'Work through the elements of learning and the four elements of teaching: Planning, Enabling learning, Explicit teaching, Supported application.',
  why:'VTLM 2.0 has explicit teaching at its core. It has two sets of elements: elements of learning (how students learn) and elements of teaching (Planning, Enabling learning, Explicit teaching, Supported application).',
  toa:['leaders build shared understanding of VTLM 2.0 and focus on one element at a time,','teachers will use the agreed practices for each element in every lesson,','teaching will match how students learn, and outcomes will improve.'],
@@ -1121,7 +1124,7 @@ var TEMPLATES = [
 
 
 /* ---------------- ADDED: PREPARE TO TEACH, NOVEL STUDIES, ENABLING LEARNING ---------------- */
-{id:'p2t',vtlm:[["Planning", ["Develop and deliver quality curriculum materials"]], ["Explicit teaching", ["Explicit explanation and modelling", "Monitor progress"]]],group:'Teaching and engagement',high:false,t:'Prepare to Teach (intellectual preparation)',band:'F–6',mode:'walk',curric:true,otr:false,
+{id:'p2t',vtlm:[["Planning", ["Develop and deliver quality curriculum materials"]], ["Explicit teaching", ["Explicit explanation and modelling", "Monitor progress"]]],group:'Teaching and engagement',high:false,t:'Prepare to Teach (intellectual preparation)',band:'F–12',mode:'walk',curric:true,otr:false,
  d:'Protected time and a shared protocol to internalise each lesson before teaching it: know the unit, do the task, anticipate misconceptions, plan the checks, rehearse.',
  why:'Teachers teach more clearly and respond better when they have done the thinking first. Intellectual preparation means knowing where a lesson fits in the unit, completing the task yourself, writing an exemplar, anticipating errors and planning the checks, so the lesson is delivered with precision rather than improvised.',
  toa:['leaders protect weekly preparation time and give teams a simple Prepare to Teach protocol,','teachers will internalise each lesson before teaching it, with an exemplar, likely misconceptions and planned checks,','explanations will be clearer, errors will be caught sooner and more students will succeed.'],
@@ -1139,7 +1142,7 @@ var TEMPLATES = [
   summary:[{label:'Exemplar written',col:5,vals:['Y','N']},{label:'Checks planned',col:7,vals:['Y','N']}]}],
  suggest:['responsive','curriculum','coaching'],sources:['Prepare to Teach protocol','VTLM 2.0 Planning: Develop and deliver quality curriculum materials, plan how to deliver the curriculum (Arc)','Victorian Lesson Plans (Arc)']},
 
-{id:'novel',vtlm:[["Planning", ["Develop and deliver quality curriculum materials"]], ["Explicit teaching", ["Explicit explanation and modelling", "Monitor progress"]]],group:'Literacy',high:false,t:'Novel studies (whole-class texts)',band:'3–6',mode:'walk',curric:true,otr:false,
+{id:'novel',vtlm:[["Planning", ["Develop and deliver quality curriculum materials"]], ["Explicit teaching", ["Explicit explanation and modelling", "Monitor progress"]]],group:'Literacy',high:false,t:'Novel studies (whole-class texts)',band:'3–10',mode:'walk',curric:true,otr:false,
  d:'A sequenced set of whole-class novels read by every student, with vocabulary and knowledge building, planned questions, writing about the text and a common end-of-text task.',
  why:'Reading complex, whole texts together gives every student access to rich language, knowledge and ideas, rather than only the texts they can read alone. A shared, sequenced novel program with explicit vocabulary, planned questions and writing about the text builds comprehension and writing at the same time.',
  toa:['leaders agree a sequenced set of whole-class novels with copies and planning time for every level,','teachers will read the novel with all students, teach vocabulary and background knowledge, ask planned questions and have students write about the text,','students will understand and write about complex texts with evidence, and comprehension will improve.'],
@@ -1156,7 +1159,7 @@ var TEMPLATES = [
   summary:[{label:'Status',col:9,vals:['Planned','Teaching','Taught']},{label:'Class set in school',col:6,vals:['Y','N']}]}],
  suggest:['twr','qta','knowledge'],sources:['VLP English text study sequences (Arc)','Ochre Education novel study units (optional)','McKeown, Beck and Blake (2009), Questioning the Author','Hochman and Wexler, The Writing Revolution']},
 
-{id:'enabling',vtlm:[["Enabling learning", ["Inclusive learning", "Positive Classroom Management Strategies", "Enable student self-regulation and self-efficacy", "Cultural responsiveness"]]],group:'Teaching and engagement',high:false,t:'Enabling learning (VTLM 2.0)',band:'F–6',mode:'walk',curric:false,otr:false,
+{id:'enabling',vtlm:[["Enabling learning", ["Inclusive learning", "Positive Classroom Management Strategies", "Enable student self-regulation and self-efficacy", "Cultural responsiveness"]]],group:'Teaching and engagement',high:false,t:'Enabling learning (VTLM 2.0)',band:'F–12',mode:'walk',curric:false,otr:false,
  d:'The VTLM 2.0 Enabling learning element: inclusive learning, positive classroom management, student self-regulation and self-efficacy, and cultural responsiveness.',
  why:'Enabling learning is the VTLM 2.0 element of teaching that creates the conditions for learning: positive relationships, cultural responsiveness, classroom expectations and management techniques that foster self-regulation and self-efficacy and a learning-focused environment.',
  toa:['leaders build shared practices for enabling learning and focus on one at a time,','teachers will set high expectations, build relationships and routines, and teach students to regulate their emotions and their learning,','every student will feel they belong, spend more time learning and take more control of their learning.'],
@@ -1208,7 +1211,7 @@ var TEMPLATES = [
  measures:[["Students at or above expected on the spelling assessment","Spelling assessment",0.75],["Accuracy on taught patterns in dictation","Dictation checks",0.85],["Lessons following the agreed routine","Learning walks",0.9]],
  suggest:["twr","vocab","readflu"],sources:["Moats, Speech to Print","Bowers, Kirby and Deacon (2010), The effects of morphological instruction on literacy skills: a systematic review, Review of Educational Research 80(2)","Hochman and Wexler, The Writing Revolution"]},
 
-{id:"vocab",vtlm:[["Explicit teaching", ["Explicit explanation and modelling"]], ["Supported application", ["Revisit and review"]]],group:"Literacy",high:false,t:"Vocabulary instruction",band:"F–6",mode:"walk",curric:false,otr:true,
+{id:"vocab",vtlm:[["Explicit teaching", ["Explicit explanation and modelling"]], ["Supported application", ["Revisit and review"]]],group:"Literacy",high:false,t:"Vocabulary instruction",band:"F–12",mode:"walk",curric:false,otr:true,
  d:"Choosing high-value words to teach, a common explicit routine for teaching each word, and planned revisiting so words stick and are used in speaking and writing.",
  why:"Vocabulary is closely linked to reading comprehension and to learning in every subject. Students who start with fewer words fall further behind unless words are taught explicitly and revisited often.",
  toa:["leaders agree how words are chosen and a common routine for teaching them,","teachers will explicitly teach 3–5 words per text or unit and revisit them through review and use,","students will understand and use a wider range of words in reading, talk and writing."],
@@ -1251,7 +1254,7 @@ var TEMPLATES = [
  measures:[["Students forming all letters correctly","Formation check",0.85],["Students meeting the letters-per-minute benchmark","Fluency check",0.75],["Lessons with daily handwriting practice","Learning walks",0.9]],
  suggest:["phonics","oral"],sources:["Santangelo and Graham (2016), A comprehensive meta-analysis of handwriting instruction, Educational Psychology Review 28","Victorian Curriculum F–10 Version 2.0: English"]},
 
-{id:"extwriting",vtlm:[["Explicit teaching", ["Scaffold practice"]], ["Supported application", ["Apply learning and build mastery"]]],group:"Literacy",high:false,t:"Paragraph and extended writing",band:"3–6",mode:"walk",curric:true,otr:false,
+{id:"extwriting",vtlm:[["Explicit teaching", ["Scaffold practice"]], ["Supported application", ["Apply learning and build mastery"]]],group:"Literacy",high:false,t:"Paragraph and extended writing",band:"3–12",mode:"walk",curric:true,otr:false,
  d:"Building from sentences to paragraphs and multi-paragraph writing: single- and multiple-paragraph outlines, topic and concluding sentences, transitions, and writing about texts and content.",
  why:"Once students can write strong sentences, they need explicit teaching of how to plan and organise extended writing. Outlines and explicit paragraph structure reduce load on working memory and improve the quality of writing across subjects.",
  toa:["leaders agree a sequence for paragraph and extended writing and common planning templates,","teachers will model planning with outlines and explicitly teach paragraph structure and revision,","students will plan and write organised paragraphs and longer pieces about what they are learning."],
@@ -1266,7 +1269,7 @@ var TEMPLATES = [
  measures:[["Students at or above the standard on the common writing task","Moderated task",0.75],["Lessons using outlines before writing","Learning walks",0.85],["Students planning before writing","Writing samples",0.9]],
  suggest:["twr","moderation","novel"],sources:["Hochman and Wexler, The Writing Revolution","Graham et al. (2012), Teaching Elementary School Students to Be Effective Writers (IES practice guide)"]},
 
-{id:"moderation",vtlm:[["Explicit teaching", ["Monitor progress"]], ["Planning", ["Lead a whole-school curriculum approach"]]],group:"Literacy",high:false,t:"Writing moderation",band:"F–6",mode:"check",curric:false,otr:false,
+{id:"moderation",vtlm:[["Explicit teaching", ["Monitor progress"]], ["Planning", ["Lead a whole-school curriculum approach"]]],group:"Literacy",high:false,t:"Writing moderation",band:"F–12",mode:"check",curric:false,otr:false,
  d:"Common writing tasks, comparative judgement or rubric moderation in teams, an exemplar bank, and using the results to plan teaching.",
  why:"Teachers judge writing differently unless they look at work together. Regular moderation against agreed standards makes judgements consistent and fair, and shows what to teach next.",
  toa:["leaders schedule common writing tasks and moderation sessions with an agreed rubric and exemplars,","teachers will moderate together, agree standards and use the results to plan teaching,","students will receive consistent feedback and teaching aimed at their next step, and writing will improve."],
@@ -1302,7 +1305,7 @@ var TEMPLATES = [
   cols:[{h:"Level",w:10,t:"levels"},{h:"Form",w:8,t:"list",o:["A","B"]},{h:"Date",w:11,t:"date"},{h:"Students assessed",w:10,t:"num"},{h:"% at or above expected",w:12,t:"num"},{h:"Weakest concept",w:26},{h:"Reteach planned",w:10,t:"list",o:["Y","N"]},{h:"Notes",w:28}]}],
  suggest:["smaths","massess","mathsvocab"],sources:["Victorian Lesson Plans: mathematics (Arc)","EEF (2017), Improving Mathematics in Key Stages 2 and 3"]},
 
-{id:"workedex",vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Apply learning and build mastery"]]],group:"Maths",high:false,t:"Worked examples and problem solving",band:"F–6",mode:"walk",curric:false,otr:true,
+{id:"workedex",vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Apply learning and build mastery"]]],group:"Maths",high:false,t:"Worked examples and problem solving",band:"F–12",mode:"walk",curric:false,otr:true,
  d:"Using worked examples, example–problem pairs and faded examples to teach new procedures and problem types, then moving to independent problem solving and application tasks.",
  why:"Novices learn more from studying worked examples than from solving problems unaided, because problem solving overloads working memory. Fading the examples, then practising, builds the knowledge students need to solve problems on their own.",
  toa:["leaders give teachers planned worked examples and example–problem pairs for each unit,","teachers will model with worked examples, pair them with similar problems and fade support,","students will learn procedures and problem types faster and solve problems independently."],
@@ -1316,7 +1319,7 @@ var TEMPLATES = [
  measures:[["Students at or above expected on unit assessments","Unit tests",0.8],["Lessons using worked examples for new content","Learning walks",0.9],["Students correct on independent practice","Learning walks",0.8]],
  suggest:["smaths","retrieval","explicit"],sources:["Sweller and Cooper (1985), The use of worked examples as a substitute for problem solving in learning algebra","NSW CESE (2017), Cognitive load theory: research that teachers really need to understand","AERO, Teaching for how students learn: practice guides"]},
 
-{id:"mathsvocab",vtlm:[["Explicit teaching", ["Explicit explanation and modelling"]], ["Planning", ["Develop and deliver quality curriculum materials"]]],group:"Maths",high:false,t:"Maths vocabulary and representations",band:"F–6",mode:"walk",curric:false,otr:true,
+{id:"mathsvocab",vtlm:[["Explicit teaching", ["Explicit explanation and modelling"]], ["Planning", ["Develop and deliver quality curriculum materials"]]],group:"Maths",high:false,t:"Maths vocabulary and representations",band:"F–10",mode:"walk",curric:false,otr:true,
  d:"Precise mathematical language and a small set of consistent representations (number lines, part–part–whole, arrays, bar models) used the same way across levels.",
  why:"Mathematical language carries meaning that everyday language does not. When every class uses the same words and representations, students can build on what they learnt the year before instead of meeting a new model each year.",
  toa:["leaders agree the key vocabulary and representations for each level and how they connect,","teachers will teach the vocabulary explicitly and use the agreed representations consistently,","students will explain their maths precisely and use representations to reason and solve problems."],
@@ -1331,7 +1334,7 @@ var TEMPLATES = [
  suggest:["smaths","placevalue","workedex"],sources:["EEF (2017), Improving Mathematics in Key Stages 2 and 3","EEF (2020), Improving Mathematics in the Early Years and Key Stage 1"]},
 
 /* Teaching and engagement */
-{id:"explicit",vtlm:[["Explicit teaching", ["Focus the learning", "Explicit explanation and modelling", "Scaffold practice", "Monitor progress"]]],group:"Teaching and engagement",high:false,t:"Explicit teaching model (I do, we do, you do)",band:"F–6",mode:"walk",curric:false,otr:true,
+{id:"explicit",vtlm:[["Explicit teaching", ["Focus the learning", "Explicit explanation and modelling", "Scaffold practice", "Monitor progress"]]],group:"Teaching and engagement",high:false,t:"Explicit teaching model (I do, we do, you do)",band:"F–12",mode:"walk",curric:false,otr:true,
  d:"A common lesson structure: clear learning intention, modelling with think-alouds, guided practice with checks, independent practice at a high success rate, and a short review.",
  why:"Explicit teaching is the most effective approach for teaching new content, especially for students who are behind. A shared lesson structure makes practice consistent across classes, so students know what to expect and teachers can support each other.",
  toa:["leaders agree a common explicit teaching structure and give time to plan and rehearse each part,","teachers will model, guide practice with checks and release to independent practice only when students succeed,","students will learn new content more securely, with high success rates in practice."],
@@ -1345,7 +1348,7 @@ var TEMPLATES = [
  measures:[["Lessons with all parts of the structure","Learning walks",0.85],["Students successful in independent practice","Learning walks",0.8],["Students who can say what they are learning","Student voice",0.85]],
  suggest:["tcr","responsive","workedex"],sources:["Rosenshine (2012), Principles of Instruction, American Educator","Archer and Hughes (2011), Explicit Instruction","AERO, Teaching for how students learn: practice guides"]},
 
-{id:"feedback",vtlm:[["Explicit teaching", ["Monitor progress", "Scaffold practice"]]],group:"Teaching and engagement",high:false,t:"Feedback",band:"F–6",mode:"walk",curric:false,otr:false,
+{id:"feedback",vtlm:[["Explicit teaching", ["Monitor progress", "Scaffold practice"]]],group:"Teaching and engagement",high:false,t:"Feedback",band:"F–12",mode:"walk",curric:false,otr:false,
  d:"Specific, timely feedback that students act on: whole-class feedback, live feedback while circulating, clear success criteria with models, and planned time to improve work.",
  why:"Feedback improves learning when it is specific, about the task, and acted on straight away. Whole-class feedback lets teachers respond to common errors quickly without hours of written marking.",
  toa:["leaders agree efficient feedback practices and reduce written marking expectations,","teachers will give specific feedback during and after lessons and plan time for students to act on it,","students will improve their work using feedback and make faster progress."],
@@ -1359,7 +1362,7 @@ var TEMPLATES = [
  measures:[["Lessons where students act on feedback","Learning walks",0.8],["Teachers using whole-class feedback weekly","Staff survey",0.8],["Students who can say how to improve their work","Student voice",0.8]],
  suggest:["responsive","explicit","moderation"],sources:["EEF (2021), Teacher Feedback to Improve Pupil Learning","Wiliam, Embedded Formative Assessment"]},
 
-{id:"cltdesign",vtlm:[["Explicit teaching", ["Explicit explanation and modelling"]], ["Planning", ["Develop and deliver quality curriculum materials"]]],group:"Teaching and engagement",high:false,t:"Lesson design informed by cognitive load theory",band:"F–6",mode:"walk",curric:false,otr:false,
+{id:"cltdesign",vtlm:[["Explicit teaching", ["Explicit explanation and modelling"]], ["Planning", ["Develop and deliver quality curriculum materials"]]],group:"Teaching and engagement",high:false,t:"Lesson design informed by cognitive load theory",band:"F–12",mode:"walk",curric:false,otr:false,
  d:"Designing lessons and resources around how memory works: cutting split attention and redundancy, chunking new content, using worked examples and building fluency so working memory is not overloaded.",
  why:"Working memory is very limited when learning something new. Lessons and slides that ask students to process too much at once slow learning. Designing with cognitive load in mind helps all students, especially those who find learning hard.",
  toa:["leaders give staff professional learning on cognitive load and agreed design principles for lessons and resources,","teachers will design slides and tasks that reduce unnecessary load and chunk new content,","students will learn new content more easily and remember more of it."],
@@ -1373,9 +1376,9 @@ var TEMPLATES = [
  measures:[["Lesson slides meeting the design principles","Slide audit",0.85],["Lessons with new content chunked and checked","Learning walks",0.85],["Students successful in practice","Learning walks",0.8]],
  suggest:["workedex","retrievalws","explicit"],sources:["NSW CESE (2017), Cognitive load theory: research that teachers really need to understand","Sweller, van Merriënboer and Paas (2019), Cognitive architecture and instructional design"]},
 
-{id:"routines",vtlm:[["Enabling learning", ["Positive Classroom Management Strategies"]]],group:"Teaching and engagement",high:false,t:"Daily lesson routines",band:"F–6",mode:"walk",curric:false,otr:false,
+{id:"routines",vtlm:[["Enabling learning", ["Positive Classroom Management Strategies"]]],group:"Teaching and engagement",high:false,t:"Daily lesson routines",band:"F–12",mode:"walk",curric:false,otr:false,
  d:"Consistent routines for entry and greeting, do-now tasks, gaining attention, distributing materials, transitions and packing up, taught explicitly and used the same way in every class.",
- why:"Routines save learning time and reduce the load on students. When every class uses the same routines, students spend less time learning new expectations and more time learning content, and relief and specialist teachers can step in easily.",
+ why:"Routines save learning time and reduce the load on students. When every class uses the same routines, students spend less time learning new expectations and more time learning content, and relief, specialist and subject teachers can step in easily.",
  toa:["leaders agree a small set of whole-school routines with scripts and teach them to staff,","teachers will explicitly teach, practise and use the routines the same way every day,","students will move between activities quickly and calmly, increasing learning time."],
  base:["Learning walk: time lost to transitions","Staff survey","Student voice"],
  cycles:[
@@ -1383,12 +1386,12 @@ var TEMPLATES = [
   {n:"Attention signal",s:"One agreed signal for attention; students stop, look and listen within 3 seconds; teacher waits for everyone.",lf:["Agreed signal used","Students respond within 3 seconds","Teacher waits for all","Praise for quick response"]},
   {n:"Materials and transitions",s:"Teach a set routine for handing out materials and moving between activities; timed and practised.",lf:["Routine taught and practised","Transition under a minute","Materials ready","Students know the steps"]},
   {n:"Packing up and exit",s:"Agreed routine for packing up and leaving, including a final review question.",lf:["Routine followed","Room left ready","Review question asked","Calm exit"]},
-  {n:"Routines across the school",s:"Same routines used by specialist and relief teachers; scripts in the relief folder.",lf:["Specialists use the routines","Scripts in relief folder","Students respond to any teacher","Routines refreshed after holidays"]}],
+  {n:"Routines across the school",s:"Same routines used by specialist, subject and relief teachers; scripts in the relief folder.",lf:["Specialists use the routines","Scripts in relief folder","Students respond to any teacher","Routines refreshed after holidays"]}],
  measures:[["Transitions taking under a minute","Learning walks",0.85],["Classes using the agreed routines","Learning walks",0.9],["Staff confident with the routines","Staff survey",0.85]],
  suggest:["pcms","swpbs","participation"],sources:["Lemov, Teach Like a Champion 3.0","EEF (2019), Improving Behaviour in Schools"]},
 
 /* Whole-school systems */
-{id:"inclusion",vtlm:[["Enabling learning", ["Inclusive learning"]], ["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:"Whole-school systems",high:false,t:"Inclusion and adjustments",band:"F–6",mode:"walk",curric:false,otr:false,
+{id:"inclusion",vtlm:[["Enabling learning", ["Inclusive learning"]], ["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:"Whole-school systems",high:false,t:"Inclusion and adjustments",band:"F–12",mode:"walk",curric:false,otr:false,
  d:"Planned, recorded adjustments for students with disability and additional needs, visual supports and chunked tasks in every class, and regular Individual Education Plan (IEP) reviews with families.",
  why:"Every student has the right to access the same learning. Planned adjustments, many of which help all students, make that possible. Recording them supports consistency, review and the Nationally Consistent Collection of Data (NCCD).",
  toa:["leaders set up a clear process for planning, recording and reviewing adjustments, with time for Student Support Groups,","teachers will plan and use adjustments in lessons and review IEP goals with families each term,","students with disability and additional needs will access and make progress in the same curriculum."],
@@ -1404,7 +1407,7 @@ var TEMPLATES = [
   cols:[{h:"Student (initials or ID)",w:14},{h:"Level",w:10,t:"levels"},{h:"Level of adjustment",w:16,t:"list",o:["Quality differentiated teaching","Supplementary","Substantial","Extensive"]},{h:"Key adjustments",w:34},{h:"IEP in place",w:9,t:"list",o:["Y","N"]},{h:"Last SSG / review",w:11,t:"date"},{h:"Next review",w:11,t:"date"},{h:"Status",w:12,t:"list",o:["Planned","In progress","Done"]}]}],
  suggest:["mtss","enabling","eald"],sources:["Victorian Department of Education, Disability Inclusion","Nationally Consistent Collection of Data on School Students with Disability (NCCD)"]},
 
-{id:"swpbs",vtlm:[["Enabling learning", ["Positive Classroom Management Strategies"]], ["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:"Whole-school systems",high:false,t:"School-wide positive behaviour support (SWPBS)",band:"F–6",mode:"walk",curric:false,otr:false,
+{id:"swpbs",vtlm:[["Enabling learning", ["Positive Classroom Management Strategies"]], ["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:"Whole-school systems",high:false,t:"School-wide positive behaviour support (SWPBS)",band:"F–12",mode:"walk",curric:false,otr:false,
  d:"A school-wide expectations matrix, expectations taught explicitly, consistent acknowledgement and responses, and regular review of behaviour data by a team.",
  why:"Clear, taught expectations and consistent responses across the school reduce problem behaviour and increase learning time. Reviewing data regularly lets the team target support where it is needed.",
  toa:["leaders establish an SWPBS team, an expectations matrix and a regular behaviour data review,","teachers will teach the expectations explicitly, acknowledge them and respond to behaviour consistently,","students will know and meet the expectations, and incidents will fall."],
@@ -1420,7 +1423,7 @@ var TEMPLATES = [
   cols:[{h:"Date",w:11,t:"date"},{h:"Major incidents",w:10,t:"num"},{h:"Minor incidents",w:10,t:"num"},{h:"Most common behaviour",w:20},{h:"Most common location",w:18},{h:"Most common time",w:14},{h:"Actions agreed",w:34},{h:"Status",w:12,t:"list",o:["Planned","In progress","Done"]}]}],
  suggest:["pcms","routines","attendance"],sources:["Victorian Department of Education, School-wide Positive Behaviour Support (SWPBS)","EEF (2019), Improving Behaviour in Schools"]},
 
-{id:"attendance",vtlm:[["Planning", ["Enact a Multi-Tiered System of Supports"]]],vtlmNote:"Supports VTLM 2.0 indirectly: attendance is a wellbeing and engagement condition for learning, handled through the MTSS.",group:"Whole-school systems",high:false,t:"Attendance",band:"F–6",mode:"check",curric:false,otr:false,
+{id:"attendance",vtlm:[["Planning", ["Enact a Multi-Tiered System of Supports"]]],vtlmNote:"Supports VTLM 2.0 indirectly: attendance is a wellbeing and engagement condition for learning, handled through the MTSS.",group:"Whole-school systems",high:false,t:"Attendance",band:"F–12",mode:"check",curric:false,otr:false,
  d:"Weekly attendance review, same-day contact for unexplained absence, attendance plans for students with chronic absence, and clear whole-school messaging.",
  why:"Students who miss school miss learning, and absence in the early years predicts later gaps. Monitoring early and responding consistently with families improves attendance.",
  toa:["leaders set up weekly attendance reviews, clear follow-up roles and regular family messaging,","staff will follow up absences the same day, work with families on attendance plans and recognise improvement,","students will attend more often and miss less learning."],
@@ -1435,7 +1438,7 @@ var TEMPLATES = [
   cols:[{h:"Student (initials or ID)",w:14},{h:"Level",w:10,t:"levels"},{h:"Attendance % at start",w:11,t:"num"},{h:"Plan agreed",w:11,t:"date"},{h:"Family involved",w:9,t:"list",o:["Y","N"]},{h:"Key actions",w:32},{h:"Next review",w:11,t:"date"},{h:"Attendance % now",w:11,t:"num"},{h:"Status",w:12,t:"list",o:["Planned","In progress","Done"]}]}],
  suggest:["swpbs","family"],sources:["Victorian Department of Education, Policy and Advisory Library: Attendance (same-day follow-up; follow-up after more than 5 days absent in a term)"]},
 
-{id:"induction",vtlm:[["Planning", ["Lead a whole-school curriculum approach"]]],vtlmNote:"Induction keeps the school's VTLM 2.0 practices consistent as staff change (observation and instructional coaching protocols).",group:"Whole-school systems",high:false,t:"Induction of new staff",band:"F–6",mode:"check",curric:false,otr:false,
+{id:"induction",vtlm:[["Planning", ["Lead a whole-school curriculum approach"]]],vtlmNote:"Induction keeps the school's VTLM 2.0 practices consistent as staff change (observation and instructional coaching protocols).",group:"Whole-school systems",high:false,t:"Induction of new staff",band:"F–12",mode:"check",curric:false,otr:false,
  d:"An induction pack for the school's agreed practices, a mentor for each new staff member, observing and rehearsing the practices, and a check-in each term.",
  why:"Agreed practices fade as staff change. New and relief staff need to learn the school's way of teaching quickly. A planned induction keeps practice consistent and supports new teachers to succeed.",
  toa:["leaders prepare an induction pack and assign a mentor to every new staff member,","new staff will learn, observe and rehearse the agreed practices with their mentor,","students will experience the same quality of teaching in every class, whoever the teacher is."],
@@ -1482,7 +1485,7 @@ var TEMPLATES = [
   cols:[{h:"Date",w:11,t:"date"},{h:"Transition",w:14,t:"list",o:["Kinder to Prep","Year 6 to 7","Between levels"]},{h:"Activity or handover",w:30},{h:"With (kinder / secondary school)",w:22},{h:"Done",w:9,t:"list",o:["Y","N"]},{h:"Follow-up",w:30}]}],
  suggest:["family","inclusion"],sources:["Victorian Department of Education, Transition Learning and Development Statement","Victorian Department of Education, Policy and Advisory Library: Transition — Year 6 to 7"]},
 
-{id:"eald",vtlm:[["Enabling learning", ["Inclusive learning", "Cultural responsiveness"]], ["Explicit teaching", ["Scaffold practice"]]],group:"Whole-school systems",high:false,t:"EAL/D",band:"F–6",mode:"walk",curric:false,otr:true,
+{id:"eald",vtlm:[["Enabling learning", ["Inclusive learning", "Cultural responsiveness"]], ["Explicit teaching", ["Scaffold practice"]]],group:"Whole-school systems",high:false,t:"EAL/D",band:"F–12",mode:"walk",curric:false,otr:true,
  d:"Teaching academic English alongside content for students learning English as an additional language or dialect: language goals in planning, visuals, structured talk before writing, and tracking progress.",
  why:"EAL/D students need to learn English and learn in English at the same time. Planning for the language demands of each lesson, with visuals and structured talk, makes content accessible and builds academic language.",
  toa:["leaders identify EAL/D students, track their English progress and give staff planning support,","teachers will plan for the language demands of lessons and use visuals and structured talk before writing,","EAL/D students will access the curriculum and progress in English."],
@@ -1496,7 +1499,7 @@ var TEMPLATES = [
  measures:[["EAL/D students progressing at least one level a year","EAL/D progressions",0.8],["Lessons with planned language support","Learning walks",0.85],["EAL/D students at or above expected (PAT-R)","PAT-R",null]],
  suggest:["oral","vocab","inclusion"],sources:["Victorian Curriculum F–10 Version 2.0: English as an Additional Language (EAL)","ACARA, EAL/D Learning Progression"]},
 
-{id:"family",vtlm:[["Enabling learning", ["Cultural responsiveness"]]],vtlmNote:"Supports VTLM 2.0 indirectly: partnerships with families support cultural responsiveness and learning at home.",group:"Whole-school systems",high:false,t:"Family engagement in learning",band:"F–6",mode:"check",curric:false,otr:false,
+{id:"family",vtlm:[["Enabling learning", ["Cultural responsiveness"]]],vtlmNote:"Supports VTLM 2.0 indirectly: partnerships with families support cultural responsiveness and learning at home.",group:"Whole-school systems",high:false,t:"Family engagement in learning",band:"F–12",mode:"check",curric:false,otr:false,
  d:"Explaining the school's approach to families, regular practical learning updates, celebrating progress, and hearing from families.",
  why:"Families who understand what and how their child is learning can support it at home. Clear, practical communication builds partnership and supports attendance, reading at home and wellbeing.",
  toa:["leaders plan regular, practical communication with families about learning,","staff will explain the approach, share progress and give specific ways to help at home,","families will support learning at home and students will benefit."],
@@ -1510,28 +1513,28 @@ var TEMPLATES = [
  suggest:["attendance","transitions"],sources:["EEF (2018), Working with Parents to Support Children's Learning"]},
 
 /* ---------------- ADDED: VLP MATHS TOOLS ---------------- */
-{id:"vlptools",vtlm:[["Planning", ["Develop and deliver quality curriculum materials"]], ["Supported application", ["Revisit and review"]], ["Explicit teaching", ["Monitor progress"]]],group:"Maths",high:false,t:"VLP Maths Tools",band:"F–6",mode:"walk",curric:true,otr:true,
- d:"Using the VLP Maths Tools in every class: the Repository for the year overview, lesson planners and slides; the Daily Review for retrieval; the Quadrant Check to check what is sticking; the Number Fact Fluency tool; and school edits shared through the school folder.",
+{id:"vlptools",vtlm:[["Planning", ["Develop and deliver quality curriculum materials"]], ["Supported application", ["Revisit and review"]], ["Explicit teaching", ["Monitor progress"]]],group:"Maths",high:false,t:"VLP Maths Tools",band:"F–10",mode:"walk",curric:true,otr:true,
+ d:"Using the VLP Maths Tools (Primary F–6 or Secondary 7–10A) in every class: the Repository for the year overview, lesson planners and slides; the Daily Review for retrieval; the Quadrant Check to check what is sticking; number fact fluency practice; and school edits shared through the school folder.",
  why:"The Victorian Lesson Plans give every teacher a sequenced, explicit maths program, and the VLP Maths Tools make it practical: one year overview, ready lesson planners and slides, daily retrieval built from lessons already taught, and regular checks of what students remember. Using the tools the same way across the school keeps the curriculum consistent and frees teachers' time for preparing to teach and responding to data.",
  toa:["leaders set up the VLP Maths Tools and the school folder, agree the year overview and give teams time to plan with them,","teachers will plan and teach from the VLP sequences, open lessons with the Daily Review, use the Quadrant Check and fluency practice, and share their changes as school edits,","students will be taught a consistent, sequenced maths program, remember more of it, and gaps will be found and closed sooner."],
  base:["VLP Tools Setup checklist (what is in place)","Learning walk: current maths lessons","Staff survey: confidence with the tools","PAT Maths"],
  cycles:[
-  {n:"Set up the tools and the school folder",s:"Open the VLP Maths Tools (Primary) from the GitHub link; add the VLP files once in each browser; connect the Teaching and Learning folder by dragging it in; check VLP Resources holds the data file, Lesson slides and Retrieval slides.",lf:["Every teacher can open the tools","VLP files added in each teacher's browser","School folder connected","Slides open from VLP Resources"]},
+  {n:"Set up the tools and the school folder",s:"Open the VLP Maths Tools (Primary or Secondary) from the GitHub link; add the VLP files once in each browser; connect the Teaching and Learning folder by dragging it in; check VLP Resources holds the data file, Lesson slides and Retrieval slides.",lf:["Every teacher can open the tools","VLP files added in each teacher's browser","School folder connected","Slides open from VLP Resources"]},
   {n:"Agree the year overview",s:"Each level team checks the year overview against the school's plan, reorders units only where the sequence check allows, and the leader saves it as a school edit.",lf:["Year overview agreed for each level","Sequence check shows no broken links","Composite classes have an agreed overview","Saved as a school edit"]},
   {n:"Plan and teach from the Repository",s:"Teams download the lesson planner and VLP lesson slides for the coming week, prepare to teach together, and teach the lessons as written before adapting them.",lf:["Lesson matches the year overview","VLP lesson slides used","Planner prepared before teaching","Inclusion adjustments planned (some students, specific students)"]},
   {n:"Daily Review in every lesson",s:"Open each maths lesson with the Daily Review built from lessons already taught; keep Interleave on; every student responds; teacher acts on errors.",lf:["Lesson opens with the Daily Review","Slides come from lessons already taught","Every student responds","Teacher acts on errors"]},
   {n:"Quadrant Check and responding",s:"Make a Quadrant Check (this week, 2 weeks ago, 4 weeks ago, a year ago) every 2–3 weeks; mark it in the tool; use the traffic lights to reteach, add to review or backfill.",lf:["Quadrant Check given on schedule","Results marked in the tool","Red and amber lessons retaught or added to review","Results discussed in the team"]},
-  {n:"Number fact fluency",s:"Use the Number Fact Fluency tool for daily practice sheets at each student's level; check fluency every few weeks and move students on.",lf:["Daily fluency practice","Sheets matched to each student's level","Fluency checked on schedule","Every student practises"]},
+  {n:"Number fact fluency",s:"Use the VLP Number Fact Fluency tool (Primary) or the fluency tab in the Secondary tool (turned on in Settings) for daily practice sheets at each student's level; check fluency every few weeks and move students on.",lf:["Daily fluency practice","Sheets matched to each student's level","Fluency checked on schedule","Every student practises"]},
   {n:"School edits and shared changes",s:"Teachers suggest changes and their own lessons for the school when they save; the leader reviews Proposed edits and saves school edits so every teacher refreshes to the same version.",lf:["Teachers' changes proposed through the tool","Leader reviews proposed edits","School edits saved for all teachers","Teachers refresh to the shared version"]}],
  measures:[["Classes teaching from the agreed VLP year overview","Learning walks",1],["Maths lessons opening with the Daily Review","Learning walks",0.9],["Lessons green (80% or more) on the Quadrant Check","Quadrant Check results",0.7],["PAT Maths: at or above expected","PAT Maths",null]],
- events:[{tn:4,w1:5,w2:7,t:"PAT Maths"}],
+ events:[{tn:1,w1:7,w2:8,t:"NAPLAN (Years 3 and 5)",lv:"3–5"},{tn:1,w1:7,w2:8,t:"NAPLAN (Years 7 and 9)",lv:"7–9"},{tn:4,w1:5,w2:7,t:"PAT Maths"}],
  extras:[{name:"VLP Tools Setup",title:"VLP Maths Tools set-up by level",sub:"One row per level or team. Choose a status for each step.",rows:20,
   cols:[{h:"Level / team",w:12,t:"levels"},{h:"Tools open on every teacher's computer",w:13,t:"list",o:["Not started","In progress","Done"]},{h:"VLP files added",w:11,t:"list",o:["Not started","In progress","Done"]},{h:"School folder connected",w:11,t:"list",o:["Not started","In progress","Done"]},{h:"Year overview agreed",w:11,t:"list",o:["Not started","Draft","Agreed"]},{h:"Daily Review in use",w:10,t:"list",o:["Y","N"]},{h:"Quadrant Check in use",w:10,t:"list",o:["Y","N"]},{h:"Fluency tool in use",w:10,t:"list",o:["Y","N"]},{h:"Notes",w:30}],
   summary:[{label:"Year overview agreed",col:5,vals:["Not started","Draft","Agreed"]},{label:"Daily Review in use",col:6,vals:["Y","N"]}]}],
- suggest:["smaths","fluency","retrieval"],sources:["Victorian Lesson Plans: mathematics (Arc)","VLP Maths Tools setup guide and Quick Brief","VTLM 2.0 Planning: develop and deliver quality curriculum materials (Arc)"]},
+ suggest:["mathscurric","secmathscurric","smaths","fluency","retrieval"],sources:["Victorian Lesson Plans: mathematics (Arc)","VLP Maths Tools setup guide and Quick Brief","VTLM 2.0 Planning: develop and deliver quality curriculum materials (Arc)"]},
 
 /* ---------------- ADDED: CODIFIED PRACTICE PLAYBOOK ---------------- */
-{id:"playbook",vtlm:[["Planning", ["Lead a whole-school curriculum approach"]], ["Explicit teaching", ["Explicit explanation and modelling"]]],group:"Whole-school systems",high:false,t:"Codified practice playbook",band:"F–6",mode:"check",checkName:"Playbook checks",curric:false,otr:false,
+{id:"playbook",vtlm:[["Planning", ["Lead a whole-school curriculum approach"]], ["Explicit teaching", ["Explicit explanation and modelling"]]],group:"Whole-school systems",high:false,t:"Codified practice playbook",band:"F–12",mode:"check",checkName:"Playbook checks",curric:false,otr:false,
  d:"Building the school's own playbook of codified teaching practices: choosing a few high-leverage practices, writing each one up the same way (why, codified steps, teacher language, look-fors, where you can adapt, video), trialling and refining it, then launching, coaching and keeping it current.",
  why:"Practices only become consistent across a school when everyone shares the same picture of what they look and sound like. A playbook writes each agreed practice down once, precisely: the steps done the same way every time, the language teachers use, what a visitor should see and where teachers can adapt. It gives PL, coaching, learning walks and induction one shared reference, so the practices survive staff changes.",
  toa:["leaders form a design team, choose a small set of high-leverage practices and give time to write, trial and refine each playbook entry,","teachers will help shape, rehearse and use the codified practices, and coaching and learning walks will use the same steps and look-fors,","every student will experience the same high-quality practices in every classroom, and the practices will last as staff change."],
@@ -1563,11 +1566,11 @@ var TEMPLATES = [
   {n:"Scope and sequence and fluency progression",s:"Agree how Number, Algebra, Measurement, Space, Statistics and Probability build from Foundation to Level 6, and the number fact fluency progression by level.",lf:["Scope and sequence covers all six strands","Builds across levels","Fluency progression agreed","Linked to the yearly overviews"]},
   {n:"Curriculum area map",s:"Map every Mathematics content description to the units that teach it (e.g. with the Curriculum Area Map Creator); fix any gaps or duplicates.",lf:["Every content description mapped","Gaps resolved","Duplicates resolved","Map saved with the overviews"]},
   {n:"Unit planning",s:"Plan each unit the same way: VLP sequence, the VCAA unit template, pre and post checks, worked examples, daily review and adjustments for some and specific students.",lf:["Unit plan uses the agreed template","Pre and post checks planned","Adjustments planned (some students, specific students)","Plans ready a week before teaching"]},
-  {n:"Assessment schedule",s:"Agree the maths assessment schedule: screening, fluency checks, Quadrant Checks or unit checks, PAT Maths and progress monitoring, each with a purpose and an owner.",lf:["Schedule published","Each assessment has a purpose and owner","Unit checks linked to the units","Results used in team meetings"]},
+  {n:"Assessment schedule",s:"Agree the maths assessment schedule: screening (including the Year 1 Numeracy Check, statewide from 2027), fluency checks, Quadrant Checks or unit checks, PAT Maths and progress monitoring, each with a purpose and an owner.",lf:["Schedule published","Each assessment has a purpose and owner","Unit checks linked to the units","Results used in team meetings"]},
   {n:"Teach, review and refine",s:"At the end of each term, teams review the units taught: coverage, pacing, check results and student work; record changes for next year.",lf:["Term review held by each team","Coverage and pacing checked","Changes recorded","Overview updated where agreed"]},
   {n:"Publish and sustain",s:"Publish the final curriculum documents in one place with a version date; brief new staff; set next year's review date.",lf:["Documents in one place","Version date on every document","New staff briefed","Review date set"]}],
  measures:[["Levels with an agreed maths yearly overview","Maths Curriculum Register",1],["Mathematics content descriptions mapped to units","Maths Curriculum Register",1],["Units planned with the agreed template before teaching","Maths Unit Plans",0.9],["PAT Maths: at or above expected","PAT Maths",null]],
- events:[{tn:1,w1:7,w2:8,t:"NAPLAN (Years 3 and 5)"},{tn:4,w1:5,w2:7,t:"PAT Maths"}],
+ events:[{tn:1,w1:7,w2:8,t:"NAPLAN (Years 3 and 5)",lv:"3–5"},{tn:4,w1:5,w2:7,t:"PAT Maths"}],
  extras:[
   {name:"Maths Curriculum Register",title:"Maths Curriculum Register",sub:"One row per strand per level. Choose a status for each.",matrix:{rows:["Number","Algebra","Measurement","Space","Statistics","Probability"],by:"levels"},
    cols:[{h:"Strand",w:16},{h:"Level",w:10},{h:"In the yearly overview",w:12,t:"list",o:["Not started","Draft","Agreed"]},{h:"In the scope and sequence",w:12,t:"list",o:["Not started","Draft","Agreed"]},{h:"Content descriptions mapped",w:12,t:"list",o:["Not started","In progress","Done"]},{h:"Audited (VC 2.0)",w:11,t:"list",o:["Not started","In progress","Done"]},{h:"Gaps or repeats",w:28},{h:"Owner",w:14}],
@@ -1590,10 +1593,10 @@ var TEMPLATES = [
   {n:"Core texts and text studies",s:"Agree a sequence of core texts, novels and text studies for each level and term (e.g. VLP text study sequences), chosen to build knowledge and vocabulary; check class sets.",lf:["Core texts mapped by level and term","Texts build knowledge across levels","Class sets in school","Vocabulary lists ready"]},
   {n:"Writing sequence",s:"Agree how writing builds from sentences to paragraphs and extended texts across levels (e.g. The Writing Revolution activities), linked to the core texts and content.",lf:["Sentence to extended writing sequence agreed","Linked to core texts and content","Common writing tasks set by level","Exemplars collected"]},
   {n:"Curriculum area map",s:"Map every English content description to the units and texts that teach it (e.g. with the Curriculum Area Map Creator); fix gaps and duplicates.",lf:["Every content description mapped","Gaps resolved","Duplicates resolved","Map saved with the overviews"]},
-  {n:"Assessment schedule",s:"Agree the literacy assessment schedule: DIBELS screening, Year 1 Phonics Check, fluency checks, spelling checks, moderated writing tasks and PAT Reading, each with a purpose and an owner.",lf:["Schedule published","Each assessment has a purpose and owner","Moderation dates set","Results used in team meetings"]},
+  {n:"Assessment schedule",s:"Agree the literacy assessment schedule: Foundation Assessment – Literacy, DIBELS screening, Year 1 Phonics Check, fluency checks, spelling checks, moderated writing tasks and PAT Reading, each with a purpose and an owner.",lf:["Schedule published","Each assessment has a purpose and owner","Moderation dates set","Results used in team meetings"]},
   {n:"Review, refine and publish",s:"At the end of each term, teams review units and texts taught; record changes; publish the documents in one place with a version date and brief new staff.",lf:["Term review held by each team","Changes recorded","Documents in one place with a version date","New staff briefed"]}],
  measures:[["Levels with an agreed English yearly overview","English Curriculum Register",1],["English content descriptions mapped to units","English Curriculum Register",1],["F–2 classes with 25+ minutes of daily phonics","Curriculum checks",1],["DIBELS 8 at or above benchmark","DIBELS 8",0.8],["PAT Reading: at or above expected","PAT-R",null]],
- events:[{tn:1,w1:2,w2:4,t:"DIBELS (beginning of year)"},{tn:2,w1:8,w2:10,t:"DIBELS (middle of year)"},{tn:3,w1:4,w2:6,t:"Year 1 Phonics Check"},{tn:4,w1:6,w2:8,t:"DIBELS (end of year)"}],
+ events:[{tn:1,w1:2,w2:4,t:"DIBELS (beginning of year)"},{tn:2,w1:8,w2:10,t:"DIBELS (middle of year)"},{tn:3,w1:4,w2:6,t:"Year 1 Phonics Check",lv:"1–1"},{tn:4,w1:6,w2:8,t:"DIBELS (end of year)"}],
  extras:[
   {name:"English Curriculum Register",title:"English Curriculum Register",sub:"One row per component per level. Choose a status for each.",matrix:{rows:["Phonics and phonemic awareness","Spelling and morphology","Reading fluency","Reading and texts (text studies)","Writing","Speaking and listening","Vocabulary and grammar"],by:"levels"},
    cols:[{h:"Component",w:26},{h:"Level",w:10},{h:"In the yearly overview",w:12,t:"list",o:["Not started","Draft","Agreed"]},{h:"Scope and sequence",w:12,t:"list",o:["Not started","Draft","Agreed"]},{h:"Content descriptions mapped",w:12,t:"list",o:["Not started","In progress","Done"]},{h:"Audited (VC 2.0)",w:11,t:"list",o:["Not started","In progress","Done"]},{h:"Gaps or repeats",w:26},{h:"Owner",w:14}],
@@ -1601,10 +1604,118 @@ var TEMPLATES = [
   {name:"Text and Unit Map",title:"Text and Unit Map",sub:"One row per unit, text study or novel.",rows:80,
    cols:[{h:"Level",w:10,t:"levels"},{h:"Term",w:8,t:"list",o:["T1","T2","T3","T4"]},{h:"Unit / text",w:30},{h:"Type",w:16,t:"list",o:["Text study","Novel","Writing unit","Phonics or spelling","Other"]},{h:"Weeks",w:7,t:"num"},{h:"Class set in school",w:9,t:"list",o:["Y","N"]},{h:"Unit plan",w:11,t:"list",o:["Not started","Draft","Done"]},{h:"Status",w:11,t:"list",o:["Planned","Teaching","Taught"]},{h:"Review notes",w:30}],
    summary:[{label:"Unit plan",col:7,vals:["Not started","Draft","Done"]},{label:"Status",col:8,vals:["Planned","Teaching","Taught"]}]}],
- suggest:["phonics","literacy","novel","assess"],sources:["Victorian Curriculum F–10 Version 2.0: English (VCAA)","DET Phonics Plus: 25 minutes daily explicit phonics and PA F–2 from 2027","Victorian Lesson Plans: English (Arc)","VTLM 2.0 Planning: Lead a whole-school curriculum approach; Develop and deliver quality curriculum materials (Arc)","Hochman and Wexler, The Writing Revolution","Optional tools: VC Curriculum Audit; Curriculum Area Map Creator"]},
+ suggest:["phonics","literacy","novel","assess"],sources:["Victorian Curriculum F–10 Version 2.0: English (VCAA)","Victorian Department of Education, Policy and Advisory Library: Curriculum Programs (reading position F–2: at least 25 minutes of daily systematic synthetic phonics, full implementation from 2027)","Victorian Lesson Plans: English (Arc)","VTLM 2.0 Planning: Lead a whole-school curriculum approach; Develop and deliver quality curriculum materials (Arc)","Hochman and Wexler, The Writing Revolution","Optional tools: VC Curriculum Audit; Curriculum Area Map Creator"]},
+
+/* ---------------- ADDED: SECONDARY (Years 7–12) ---------------- */
+{id:"dislit",vtlm:[["Planning",["Develop and deliver quality curriculum materials"]],["Explicit teaching",["Explicit explanation and modelling","Scaffold practice"]]],group:"Literacy",high:false,t:"Disciplinary literacy (7–10)",band:"7–10",mode:"walk",curric:false,otr:true,
+ d:"Reading, writing and talk taught by subject teachers in every subject: key subject vocabulary, reading subject texts with support, structured talk before writing, and modelling how to write like a historian, scientist or mathematician.",
+ why:"In secondary school most reading and writing happens in subjects, and each subject has its own vocabulary, texts and ways of writing. Literacy is best taught by subject teachers inside their content, as the Education Endowment Foundation recommends in its guidance on improving literacy in secondary schools.",
+ toa:["leaders give each learning area time to agree its literacy demands and a common routine for teaching them,","subject teachers will explicitly teach key subject words, support students to read subject texts and model the writing of their subject,","students will read, write and talk about subject content more accurately and more independently."],
+ base:["Learning walk: how texts and writing are used in subjects","Writing samples from two subjects","NAPLAN Reading and Writing (Years 7 and 9)","Staff survey"],
+ cycles:[
+  {n:"Each subject's literacy demands",s:"Each learning area lists the texts students read, the writing they produce and 10–20 key words per unit; record them in the Subject Literacy Map.",lf:["Literacy demands listed for each subject","Key words chosen for each unit","Texts and writing tasks named","Saved in the Subject Literacy Map"]},
+  {n:"Teaching subject vocabulary",s:"Teach key subject words explicitly: say it, student-friendly definition, examples and non-examples, word parts (e.g. Greek and Latin roots), then every student uses it in a sentence.",lf:["Key words taught explicitly","Word parts used where useful","Every student uses the word","Words revisited in review"]},
+  {n:"Reading subject texts",s:"Set the purpose, key words and background knowledge before reading; read the text together in sections with planned questions; check understanding before students read on their own.",lf:["Purpose and key words set before reading","Text read together in sections","Planned questions check understanding","Students then read independently"]},
+  {n:"Structured talk before writing",s:"Students rehearse their ideas aloud with a partner using subject sentence stems before they write.",lf:["Stems use subject language","Partner talk before writing","Every student speaks","Teacher listens in and corrects"]},
+  {n:"Modelling subject writing",s:"Show a strong example of the writing in the subject, take it apart, write one together, then students write; use sentence activities (e.g. because, but, so) with subject content.",lf:["Model of the writing shown","Shared writing before independent writing","Sentence activities use subject content","Success criteria clear"]},
+  {n:"Feedback and redrafting",s:"Check a sample of writing against the model; give whole-class feedback on common errors; students redraft; share results in the learning area.",lf:["Writing checked against the model","Whole-class feedback given","Students redraft","Results shared in the learning area"]}],
+ measures:[["Lessons with explicit teaching of subject vocabulary","Learning walks",0.8],["Lessons with structured talk before writing","Learning walks",0.7],["NAPLAN Reading: Strong or Exceeding (Year 9)","NAPLAN",null],["NAPLAN Writing: Strong or Exceeding (Year 9)","NAPLAN",null]],
+ events:[{tn:1,w1:7,w2:8,t:"NAPLAN (Years 7 and 9)",lv:"7–9"}],
+ extras:[{name:"Subject Literacy Map",title:"Subject Literacy Map",sub:"One row per unit in each learning area.",rows:60,
+  cols:[{h:"Learning area",w:18,t:"list",o:["English","Mathematics","Science","Humanities","Health and PE","The Arts","Technologies","Languages"]},{h:"Level",w:10,t:"levels"},{h:"Unit",w:24},{h:"Key words",w:28},{h:"Texts students read",w:24},{h:"Writing students produce",w:24},{h:"Routine agreed",w:11,t:"list",o:["Not started","Draft","Agreed"]},{h:"Notes",w:24}],
+  summary:[{label:"Routine agreed",col:7,vals:["Not started","Draft","Agreed"]}]}],
+ suggest:["vocab","twr","extwriting","adolread"],sources:["Education Endowment Foundation (2019), Improving Literacy in Secondary Schools: guidance report","Shanahan and Shanahan (2008), Teaching disciplinary literacy to adolescents: rethinking content-area literacy, Harvard Educational Review","VTLM 2.0 Explicit teaching (Arc)"]},
+
+{id:"adolread",vtlm:[["Planning",["Enact a Multi-Tiered System of Supports"]],["Explicit teaching",["Monitor progress"]]],group:"Literacy",high:false,t:"Reading intervention (7–10)",band:"7–10",mode:"check",checkName:"Intervention checks",curric:false,otr:false,
+ d:"Screening Year 7 and new students' reading, finding whether the gap is in decoding, fluency or comprehension, and small-group teaching matched to the gap, monitored and reviewed each term.",
+ why:"Some students reach secondary school unable to read subject texts fluently. A short screener finds them early, a diagnostic shows whether they need work on decoding longer words, fluency or comprehension, and intensive small-group teaching matched to that need can close the gap. In Victorian government schools this connects with the targeted small group learning policy, which includes the Middle Years Literacy and Numeracy Support (MYLNS) initiative.",
+ toa:["leaders set up screening, a diagnostic sequence, trained staff and protected time for small groups,","intervention staff will teach small groups matched to each student's diagnosed gap and monitor progress,","students who struggle to read will close the gap and be able to read the texts in their subjects."],
+ base:["Year 7 reading screening (e.g. PAT Reading, oral reading fluency)","Current intervention list","NAPLAN Reading (Year 7)","Staff survey"],
+ cycles:[
+  {n:"Screen every student",s:"Screen all Year 7 and new students early in Term 1 (e.g. PAT Reading, then a one-minute oral reading fluency check for students below benchmark); use primary school handover information.",lf:["Screening done in the window","Handover information used","Students below benchmark listed","Results shared with subject teachers"]},
+  {n:"Find the gap",s:"For each student below benchmark, check decoding of longer words, fluency and comprehension to find the main gap; record it in the Intervention Register.",lf:["Diagnostic given","Main gap recorded","Groups formed by need","Families informed"]},
+  {n:"Decoding longer words",s:"Small groups (3–5 students, 3–4 times a week) learn to read longer words: syllable types, prefixes, suffixes and roots, with plenty of practice reading words and connected text.",lf:["Group size and timing as planned","Explicit teaching of word parts","Every student reads aloud","Errors corrected"]},
+  {n:"Fluency",s:"Repeated reading of short passages with a model, feedback and a goal; use texts linked to subject content where possible.",lf:["Fluent reading modelled","Repeated reading with a partner or teacher","Feedback on accuracy and phrasing","Progress graphed"]},
+  {n:"Comprehension and vocabulary",s:"Teach vocabulary and comprehension strategies (e.g. summarising, asking questions) with subject texts; check understanding often.",lf:["Subject texts used","Vocabulary taught explicitly","Strategy modelled then practised","Understanding checked"]},
+  {n:"Monitor, review and exit",s:"Monitor progress every 2–3 weeks; review at a data meeting each term; exit students who meet their goal and tell their subject teachers what helps.",lf:["Progress monitored on schedule","Term data meeting held","Exit rules applied","Subject teachers told what helps"]}],
+ measures:[["Year 7 students screened in Term 1","Screening data",1],["Intervention students meeting their goal","Intervention Register",0.7],["NAPLAN Reading: Needs additional support (Year 9)","NAPLAN",null]],
+ events:[{tn:1,w1:2,w2:5,t:"Year 7 reading screening"},{tn:1,w1:7,w2:8,t:"NAPLAN (Years 7 and 9)",lv:"7–9"}],
+ extras:[{name:"Intervention Register",title:"Reading Intervention Register",sub:"One row per student per intervention. Initials or ID only. Progress calculates.",rows:80,
+  cols:[{h:"Student (initials / ID)",w:13},{h:"Level",w:9,t:"levels"},{h:"Main gap",w:13,t:"list",o:["Decoding","Fluency","Comprehension","Vocabulary"]},{h:"Group / program",w:22},{h:"Sessions per week",w:9,t:"num"},{h:"Start date",w:11,t:"date"},{h:"Measure",w:16},{h:"Entry score",w:8,t:"num"},{h:"Goal",w:8,t:"num"},{h:"Latest score",w:8,t:"num"},{h:"Progress",w:12,f:'=IF(OR(H{r}="",I{r}="",J{r}=""),"",IF(J{r}>=I{r},"Goal met",IF(J{r}>H{r},"Progressing","Review")))'},{h:"Status",w:13,t:"list",o:["Active","Exited","Paused"]},{h:"Notes",w:28}],
+  summary:[{label:"Progress",col:11,vals:["Goal met","Progressing","Review"]},{label:"Status",col:12,vals:["Active","Exited"]}]}],
+ suggest:["dislit","mtss","vocab"],sources:["Kamil et al. (2008), Improving Adolescent Literacy: Effective Classroom and Intervention Practices, IES Practice Guide","Victorian Department of Education, Policy and Advisory Library: Targeted Literacy and Numeracy Intervention – Small Group Learning (includes MYLNS)"]},
+
+{id:"secmathscurric",group:"Maths",high:false,t:"Maths curriculum planning (Secondary)",band:"7–10",mode:"check",checkName:"Curriculum checks",curric:false,otr:false,len:4,
+ vtlm:[["Planning",["Lead a whole-school curriculum approach","Develop and deliver quality curriculum materials"]],["Explicit teaching",["Monitor progress"]]],
+ d:"A 12-month plan to document and refine the school's Years 7–10 mathematics curriculum: audit, yearly overviews from the VLP maths sequences (Levels 7–10A), a scope and sequence that leads into senior maths, a curriculum area map, shared unit plans and common assessments, reviewed each term.",
+ why:"Maths in Years 7–10 is usually taught by several teachers at each year level. One documented program (the sequence, how each unit is planned, and common assessments) means every class at a level learns the same content to the same standard, students build on the year before, and Victorian Curriculum 2.0 coverage is visible, including the 10A content that prepares students for VCE Mathematical Methods.",
+ toa:["leaders give the maths faculty time, the VLP materials and a common template to document and audit the curriculum,","teachers will teach an agreed, sequenced 7–10 program, share one plan for each unit, use common assessments and review it every term,","every student will be taught the full Victorian Curriculum 2.0 Mathematics in a coherent sequence and be ready for their senior pathway."],
+ base:["Current maths documents (what exists)","Audit of units taught last year","Common assessment results","NAPLAN Numeracy (Years 7 and 9)"],
+ cycles:[
+  {n:"Audit the current maths curriculum",s:"List what each year level teaches now, the materials or textbook used and the periods given; check coverage and sequence against Victorian Curriculum 2.0 Mathematics Levels 7–10A (e.g. with the VC Curriculum Audit tool).",lf:["Units taught recorded for every year level","Periods per week recorded","Gaps and repeats identified","Findings shared with the faculty"]},
+  {n:"Agree the yearly overviews",s:"The faculty agrees a yearly overview for each year level from the VLP maths sequences (Levels 7–10A), changing the order only where the sequence allows, and agrees which classes take 10A content.",lf:["Yearly overview agreed for every year level","Order checked against the VLP sequence","10A content and classes agreed","Saved in the shared location"]},
+  {n:"Scope and sequence and senior pathways",s:"Agree how Number, Algebra, Measurement, Space, Statistics and Probability build from Level 7 to 10A, and how Year 10 prepares students for VCE General Mathematics, Mathematical Methods and Foundation Mathematics.",lf:["Scope and sequence covers all six strands","Builds across year levels","Senior maths pathways mapped","Linked to the yearly overviews"]},
+  {n:"Curriculum area map",s:"Map every Mathematics content description (Levels 7–10A) to the units that teach it (e.g. with the Curriculum Area Map Creator); fix gaps and duplicates.",lf:["Every content description mapped","Gaps resolved","Duplicates resolved","Map saved with the overviews"]},
+  {n:"Shared unit planning",s:"Plan each unit once for all classes at the level: VLP sequence, the VCAA unit template, pre and post checks, worked examples, daily review and adjustments for some and specific students.",lf:["Unit plan uses the agreed template","One shared plan for all classes at the level","Adjustments planned (some students, specific students)","Plans ready a week before teaching"]},
+  {n:"Common assessments",s:"Agree common assessments for each unit: a diagnostic pre-check, Quadrant Checks or topic tests, and a common end-of-unit task marked to a shared guide; moderate a sample as a faculty.",lf:["Common assessment for each unit","Shared marking guide","Sample moderated by the faculty","Results used to reteach"]},
+  {n:"Teach, review and refine",s:"At the end of each term the faculty reviews the units taught: coverage, pacing, common assessment results and student work; record changes for next year.",lf:["Term review held by the faculty","Coverage and pacing checked","Changes recorded","Overview updated where agreed"]},
+  {n:"Publish and sustain",s:"Publish the final curriculum documents in one place with a version date; brief new staff; set next year's review date.",lf:["Documents in one place","Version date on every document","New staff briefed","Review date set"]}],
+ measures:[["Year levels with an agreed maths yearly overview","Maths Curriculum Register",1],["Mathematics content descriptions mapped to units","Maths Curriculum Register",1],["Units with a common assessment and marking guide","Maths Unit Plans",0.9],["NAPLAN Numeracy: Strong or Exceeding (Year 9)","NAPLAN",null]],
+ events:[{tn:1,w1:7,w2:8,t:"NAPLAN (Years 7 and 9)",lv:"7–9"}],
+ extras:[
+  {name:"Maths Curriculum Register",title:"Maths Curriculum Register",sub:"One row per strand per year level. Choose a status for each.",matrix:{rows:["Number","Algebra","Measurement","Space","Statistics","Probability"],by:"levels"},
+   cols:[{h:"Strand",w:16},{h:"Level",w:10},{h:"In the yearly overview",w:12,t:"list",o:["Not started","Draft","Agreed"]},{h:"In the scope and sequence",w:12,t:"list",o:["Not started","Draft","Agreed"]},{h:"Content descriptions mapped",w:12,t:"list",o:["Not started","In progress","Done"]},{h:"Audited (VC 2.0)",w:11,t:"list",o:["Not started","In progress","Done"]},{h:"Gaps or repeats",w:28},{h:"Owner",w:14}],
+   summary:[{label:"In the yearly overview",col:3,vals:["Not started","Draft","Agreed"]},{label:"Content descriptions mapped",col:5,vals:["Not started","In progress","Done"]}]},
+  {name:"Maths Unit Plans",title:"Maths Unit Plans",sub:"One row per unit or VLP sequence.",rows:80,
+   cols:[{h:"Level",w:10,t:"levels"},{h:"Term",w:8,t:"list",o:["T1","T2","T3","T4"]},{h:"Unit / VLP sequence",w:30},{h:"Strand",w:14,t:"list",o:["Number","Algebra","Measurement","Space","Statistics","Probability"]},{h:"Weeks",w:7,t:"num"},{h:"Unit plan",w:11,t:"list",o:["Not started","Draft","Done"]},{h:"Common assessment",w:11,t:"list",o:["Y","N"]},{h:"Status",w:11,t:"list",o:["Planned","Teaching","Taught"]},{h:"Review notes",w:32}],
+   summary:[{label:"Unit plan",col:6,vals:["Not started","Draft","Done"]},{label:"Status",col:8,vals:["Planned","Teaching","Taught"]}]}],
+ suggest:["vlptools","workedex","retrieval","moderation"],sources:["Victorian Curriculum F–10 Version 2.0: Mathematics (VCAA)","Victorian Lesson Plans: mathematics, Levels 7–10 (Arc)","VTLM 2.0 Planning: Lead a whole-school curriculum approach; Develop and deliver quality curriculum materials (Arc)","Victorian Mathematics Position Statement (2025)","Optional tools: VC Curriculum Audit; Curriculum Area Map Creator; VLP Maths Tools – Secondary"]},
+
+{id:"secengcurric",group:"Literacy",high:false,t:"English curriculum planning (Secondary)",band:"7–10",mode:"check",checkName:"Curriculum checks",curric:false,otr:false,len:4,
+ vtlm:[["Planning",["Lead a whole-school curriculum approach","Develop and deliver quality curriculum materials"]],["Explicit teaching",["Monitor progress"]]],
+ d:"A 12-month plan to document and refine the school's Years 7–10 English curriculum: audit, a sequence of core texts and text studies, a writing sequence, explicit vocabulary and grammar, a curriculum area map, shared unit plans and moderated common tasks, reviewed each term.",
+ why:"Students in Years 7–10 need a coherent English program: texts that build knowledge and grow in complexity, explicit teaching of writing, vocabulary and grammar, and common tasks judged to the same standard in every class. Documenting it makes teaching consistent across classes, makes Victorian Curriculum 2.0 coverage visible and prepares students for senior English.",
+ toa:["leaders give the English faculty time, the VLP and school materials and a common template to document and audit the curriculum,","teachers will teach an agreed 7–10 sequence of texts and writing, share one plan for each unit, and moderate common tasks every term,","every student will be taught the full Victorian Curriculum 2.0 English in a coherent sequence, and reading and writing will improve."],
+ base:["Current English documents (what exists)","Texts in use by year level","Common task results and moderation records","NAPLAN Reading and Writing (Years 7 and 9)"],
+ cycles:[
+  {n:"Audit the current English curriculum",s:"Record what each year level teaches now (texts, writing forms, language and grammar) and the periods given; check coverage against Victorian Curriculum 2.0 English Levels 7–10 (Language, Literature, Literacy).",lf:["Current teaching recorded for every year level","Texts and writing forms recorded","Gaps and repeats identified","Findings shared with the faculty"]},
+  {n:"Core texts and text studies",s:"Agree a sequence of core texts and text studies for each year level and term (e.g. the VLP English text study sequences): novels, non-fiction, poetry, drama and film, including Australian and First Nations texts, growing in complexity; check class sets.",lf:["Core texts mapped by year level and term","Range of text types and authors","Texts grow in complexity","Class sets in school"]},
+  {n:"Writing sequence",s:"Agree how writing builds from sentences to paragraphs, essays and other extended forms across Years 7–10 (e.g. The Writing Revolution activities), linked to the texts studied.",lf:["Sentence to essay sequence agreed","Linked to the texts studied","Common writing tasks set by year level","Exemplars collected"]},
+  {n:"Vocabulary, grammar and reading support",s:"Agree the vocabulary and grammar taught explicitly at each year level, and how students who are behind in reading are supported in class and through Tier 2.",lf:["Vocabulary and grammar by year level","Explicit teaching planned in units","Reading support agreed","Linked to the yearly overviews"]},
+  {n:"Curriculum area map",s:"Map every English content description (Levels 7–10) to the units and texts that teach it (e.g. with the Curriculum Area Map Creator); fix gaps and duplicates.",lf:["Every content description mapped","Gaps resolved","Duplicates resolved","Map saved with the overviews"]},
+  {n:"Shared unit planning",s:"Plan each unit once for all classes at the level: text study sequence, the VCAA unit template, planned questions, writing tasks, checks and adjustments for some and specific students.",lf:["Unit plan uses the agreed template","One shared plan for all classes at the level","Adjustments planned (some students, specific students)","Plans ready a week before teaching"]},
+  {n:"Common tasks and moderation",s:"Set a common assessment task for each unit with a shared rubric; moderate a sample each term (e.g. comparative judgement) and keep exemplars.",lf:["Common task for each unit","Shared rubric","Sample moderated each term","Exemplars saved"]},
+  {n:"Review, refine and publish",s:"At the end of each term the faculty reviews the units and texts taught; record changes; publish the documents in one place with a version date and brief new staff.",lf:["Term review held by the faculty","Changes recorded","Documents in one place with a version date","New staff briefed"]}],
+ measures:[["Year levels with an agreed English yearly overview","English Curriculum Register",1],["English content descriptions mapped to units","English Curriculum Register",1],["Units with a moderated common task","Text and Unit Map",0.9],["NAPLAN Reading: Strong or Exceeding (Year 9)","NAPLAN",null],["NAPLAN Writing: Strong or Exceeding (Year 9)","NAPLAN",null]],
+ events:[{tn:1,w1:7,w2:8,t:"NAPLAN (Years 7 and 9)",lv:"7–9"}],
+ extras:[
+  {name:"English Curriculum Register",title:"English Curriculum Register",sub:"One row per strand area per year level. Choose a status for each.",matrix:{rows:["Language (vocabulary, grammar, spelling)","Literature (text studies)","Literacy: reading and viewing","Literacy: writing and creating","Literacy: speaking and listening"],by:"levels"},
+   cols:[{h:"Area",w:28},{h:"Level",w:10},{h:"In the yearly overview",w:12,t:"list",o:["Not started","Draft","Agreed"]},{h:"Scope and sequence",w:12,t:"list",o:["Not started","Draft","Agreed"]},{h:"Content descriptions mapped",w:12,t:"list",o:["Not started","In progress","Done"]},{h:"Audited (VC 2.0)",w:11,t:"list",o:["Not started","In progress","Done"]},{h:"Gaps or repeats",w:26},{h:"Owner",w:14}],
+   summary:[{label:"In the yearly overview",col:3,vals:["Not started","Draft","Agreed"]},{label:"Content descriptions mapped",col:5,vals:["Not started","In progress","Done"]}]},
+  {name:"Text and Unit Map",title:"Text and Unit Map",sub:"One row per unit or text study.",rows:80,
+   cols:[{h:"Level",w:10,t:"levels"},{h:"Term",w:8,t:"list",o:["T1","T2","T3","T4"]},{h:"Unit / text",w:30},{h:"Type",w:14,t:"list",o:["Novel","Non-fiction","Poetry","Drama or film","Writing unit","Other"]},{h:"Weeks",w:7,t:"num"},{h:"Class set in school",w:9,t:"list",o:["Y","N"]},{h:"Unit plan",w:11,t:"list",o:["Not started","Draft","Done"]},{h:"Common task moderated",w:11,t:"list",o:["Y","N"]},{h:"Review notes",w:30}],
+   summary:[{label:"Unit plan",col:7,vals:["Not started","Draft","Done"]},{label:"Common task moderated",col:8,vals:["Y","N"]}]}],
+ suggest:["dislit","twr","extwriting","novel","moderation"],sources:["Victorian Curriculum F–10 Version 2.0: English (VCAA)","Victorian Lesson Plans: English, Levels 7–10 (Arc)","VTLM 2.0 Planning: Lead a whole-school curriculum approach; Develop and deliver quality curriculum materials (Arc)","Hochman and Wexler, The Writing Revolution","Optional tools: VC Curriculum Audit; Curriculum Area Map Creator"]},
+
+{id:"transitionsec",vtlm:[["Planning",["Enact a Multi-Tiered System of Supports"]],["Enabling learning",["Inclusive learning"]]],vtlmNote:"Supports VTLM 2.0 indirectly: handover data feeds the MTSS and Year 7 planning.",group:"Whole-school systems",high:false,t:"Transitions (into Year 7 and senior school)",band:"7–12",mode:"check",checkName:"Transition checks",curric:false,otr:false,
+ d:"Planned transitions into Year 7 and into the senior years: primary school handover information, orientation, a strong start to Year 7, career action plans from Year 7, and informed senior pathway and subject choices in Year 10.",
+ why:"Transitions are a known point of risk for learning, attendance and wellbeing. Using information from primary schools means Year 7 teaching can start where students are, and career education from Year 7 helps students choose a senior pathway (VCE, including the VCE Vocational Major, or the Victorian Pathways Certificate) that suits them, so fewer leave early.",
+ toa:["leaders plan transition and career education activities and the information that moves with students,","staff will use handover information to plan for each student and hold pathway conversations with every student and family,","students will settle quickly in Year 7 and choose senior pathways that keep them learning."],
+ base:["Current transition calendar","Family feedback on last transition","Students with a current career action plan"],
+ cycles:[
+  {n:"Primary information in",s:"Collect Year 6 to 7 handover information (learning, wellbeing, adjustments, Student Support Group plans); share a one-page summary with Year 7 teachers before Day 1.",lf:["Handover received for each student","Summary shared with Year 7 teachers","Students with additional needs discussed","Primary schools contacted where needed"]},
+  {n:"Orientation",s:"Orientation day and a family information session: routines, timetable, lockers and who to go to; extra visits for students who need them.",lf:["Orientation held","Families informed","Extra visits for students who need them","Questions answered"]},
+  {n:"A strong start to Year 7",s:"Teach routines explicitly in every subject; screen reading and numeracy early; check attendance and belonging by Week 5.",lf:["Routines taught in every subject","Early screening done","Attendance and belonging checked","Data used to plan"]},
+  {n:"Career action plans",s:"Every student in Years 7–12 has a career action plan reviewed each year; Year 9 students complete the Morrisby profile and talk through the results.",lf:["Career action plan for each student","Plans reviewed each year","Year 9 Morrisby profiles completed","Families involved"]},
+  {n:"Senior pathways and subject choice",s:"Year 10 students and families get information on VCE, the VCE Vocational Major, VET and the Victorian Pathways Certificate; each student has a pathway conversation before choosing subjects.",lf:["Information session held","Pathway conversation for each Year 10 student","Subject choices match the plan","Students at risk of leaving followed up"]}],
+ measures:[["Year 7 handovers received and shared","Transition Log",1],["Students with a current career action plan","Transition Log",1],["Year 10 students with a pathway conversation","Transition Log",1],["Families who felt prepared","Family survey",0.85]],
+ events:[{tn:3,w1:3,w2:6,t:"Year 10 pathway conversations and subject selection",lv:"9–10"},{tn:4,w1:8,w2:9,t:"Year 7 orientation"}],
+ extras:[{name:"Transition Log",title:"Transition Log",sub:"One row per transition activity or handover.",rows:40,
+  cols:[{h:"Date",w:11,t:"date"},{h:"Transition",w:16,t:"list",o:["Year 6 to 7","Into senior school","Between year levels","Leaving school"]},{h:"Activity or handover",w:30},{h:"With (primary school / family / provider)",w:24},{h:"Done",w:9,t:"list",o:["Y","N"]},{h:"Follow-up",w:30}]}],
+ suggest:["attendance","family","inclusion"],sources:["Victorian Department of Education, Policy and Advisory Library: Transition — Year 6 to 7","Victorian Department of Education, Policy and Advisory Library: Career Education Funding (career education for Years 7 to 12)"]},
 
 /* ---------------- EXISTING (built earlier) ---------------- */
-{id:'retrieval',vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Revisit and review"]]],group:'Maths',high:false,t:'Instructional model + retrieval practice (maths)',band:'F–6',mode:'walk',curric:true,otr:true,
+{id:'retrieval',vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Revisit and review"]]],group:'Maths',high:false,t:'Instructional model + retrieval practice (maths)',band:'F–10',mode:'walk',curric:true,otr:true,
  d:'I do, we do, you do, starting with a daily review: spaced, interleaved retrieval built from the VLP retrieval resources.',
  why:'Good retrieval practice is only possible when the curriculum is documented. Starting with a daily review built from the VLP retrieval resources gives every maths lesson spaced, interleaved practice before new learning.',
  toa:['leaders agree the VLP yearly overviews and protect time to build reviews,','teachers will open every maths lesson with a daily review and then teach with I do, we do, you do,','students will remember more and learn new content more securely.'],
@@ -1612,7 +1723,7 @@ var TEMPLATES = [
  cycles:[{n:'Daily review routine',s:'5–10 minutes at the start of every maths lesson using the VLP retrieval resources; every student answers.',lf:['Review at the start (5–10 min)','Every student responds','Teacher acts on errors','Content from the VLP retrieval resources']},{n:'Spacing and interleaving',s:'Choose questions from earlier units and terms; mix topics.',lf:['Content from earlier units/terms','Mixed topics','Every student responds','Routine maintained']},{n:'I do: explanation and modelling',s:'Explain and model in small steps with worked examples.',lf:['Small steps with worked examples','Clear learning focus','Precise language','Daily review maintained']},{n:'We do: guided practice',s:'Guided practice with checks before independent work.',lf:['Guided practice before independent work','Checking for understanding','Errors corrected','Daily review maintained']},{n:'You do: independent practice',s:'Independent practice at high success; teacher circulates.',lf:['High success before independence','Teacher circulates and corrects','Practice matches the lesson','Daily review maintained']},{n:'Embed the whole model',s:'Full model in every lesson.',lf:['Full I do, we do, you do','Daily review maintained','Whole-class responses','Teacher acts on checks']}],
  measures:[['OTR per minute in the daily review','Learning walks',8],['Whole-class OTR %','Learning walks',0.7],['Retrieval fidelity','Learning walks',0.8]],suggest:['curriculum'],sources:['DET PCMS Practice 6 OTR targets']},
 
-{id:'tcr',vtlm:[["Explicit teaching", ["Focus the learning", "Explicit explanation and modelling", "Monitor progress", "Scaffold practice"]]],group:'Teaching and engagement',high:false,t:'Teach, Check, Respond + engagement norms',band:'F–6',mode:'walk',curric:false,otr:true,
+{id:'tcr',vtlm:[["Explicit teaching", ["Focus the learning", "Explicit explanation and modelling", "Monitor progress", "Scaffold practice"]]],group:'Teaching and engagement',high:false,t:'Teach, Check, Respond + engagement norms',band:'F–12',mode:'walk',curric:false,otr:true,
  d:'Instructional approach with one participation technique every cycle. Cold call comes after the whole-class techniques.',
  why:'Teach, Check, Respond maps to VTLM 2.0: Teach is Focus the learning plus Explicit explanation and modelling; Check is Monitor progress; Respond is Scaffold practice. Participation techniques are added one at a time.',
  toa:['leaders give clear guidance, PL time and coaching on one technique at a time,','teachers will teach, check every student\'s understanding and respond in every lesson,','every student will think, respond and learn more in every lesson.'],
@@ -1620,7 +1731,7 @@ var TEMPLATES = [
  cycles:[{n:'Call to attention',s:'One attention signal; wait for 100%; narrate who is ready; under 5 seconds.',lf:['One attention signal','Wait for 100%','Under 5 seconds','Positive narration']},{n:'Entry routines and transitions',s:'Entry routine starts the daily review; transitions under 30 seconds.',lf:['Daily review starts on entry','Transitions under 30 s','Call to attention kept','Routines practised']},{n:'Great questions and think time',s:'Plan questions; state the response mode first; 3–5 seconds think time.',lf:['Questions to whole class','Response mode first','3–5 s think time','Call to attention kept']},{n:'Mini whiteboards',s:'Write privately; show on signal; scan every board; respond.',lf:['Write privately, show on signal','Teacher scans every board','Acts on what is seen','Routines maintained']},{n:'Choral response',s:'My turn, your turn; call and response; one cue; individual checks after.',lf:['One clear cue','All answer together','Individual checks after','Routines maintained']},{n:'Response cards and gesture voting',s:'Hinge question; all show at once; decide to move on or re-teach.',lf:['Hinge question','All show at once','Decide: move on or re-teach','Routines maintained']},{n:'Turn and talk',s:'Assigned partners; stem; timed; teacher listens in.',lf:['Assigned partners','Stem and timing','Teacher listens in','Routines maintained']},{n:'Cold call',s:'After everyone has responded, the teacher chooses a student to share; warm tone.',lf:['After everyone has responded','Range of students','Warm tone','Routines maintained']},{n:'No opt out',s:'Support, then return to the student; ask for complete answers.',lf:['Support then return to student','Complete answers','Errors corrected','Routines maintained']},{n:'Combining techniques',s:'Think time → whiteboards or talk → cold call; data shapes the next lesson.',lf:['Techniques combined','Every student responds','Check data shapes next lesson','Routines maintained']}],
  measures:[['Fidelity across look-fors','Learning walks',0.8],['Whole-class OTR %','Learning walks',0.8]],suggest:['coaching'],sources:['VTLM 2.0 Explicit teaching and Supported application']},
 
-{id:'participation',vtlm:[["Explicit teaching", ["Monitor progress"]], ["Enabling learning", ["Positive Classroom Management Strategies"]]],group:'Teaching and engagement',high:false,t:'Class participation techniques',band:'F–6',mode:'walk',curric:false,otr:true,
+{id:'participation',vtlm:[["Explicit teaching", ["Monitor progress"]], ["Enabling learning", ["Positive Classroom Management Strategies"]]],group:'Teaching and engagement',high:false,t:'Class participation techniques',band:'F–12',mode:'walk',curric:false,otr:true,
  d:'Asking great questions, then whole-class participation strategies, then cold call.',
  why:'Participation techniques are high-frequency, low-cost and observable. Starting with great questions and whole-class responses makes cold call safe and productive later.',
  toa:['leaders codify a shared participation toolkit and coach one phase at a time,','teachers will ask great questions, use whole-class responses and then cold call,','every student will think and respond in every lesson.'],
@@ -1644,7 +1755,7 @@ var TEMPLATES = [
  cycles:[{n:'M1 Lesson structure',s:'Daily review, explicit teaching, guided, independent; about 60 min daily.',lf:['Agreed structure','Daily review','About 60 min daily','Engagement norms']},{n:'M2 Number facts fluency',s:'Daily fluency practice.',lf:['Daily fluency','Strategy then practice','All students respond','Facts sequence followed']},{n:'M3 Worked examples',s:'Think-aloud, faded examples, CFU.',lf:['Think-aloud model','Faded examples','CFU before independent','Precise vocabulary']},{n:'M4 Place value',s:'CRA sequence, place value language, number lines.',lf:['CRA sequence','Precise language','Number lines','Place value checks used']},{n:'M5 MTSS',s:'Screening and Tier 2/3 maths.',lf:['Groups as planned','Targets diagnosed gap','Progress checks','Data meetings held']}],
  measures:[['PAT Maths: at or above expected','PAT Maths',null],['Fidelity','Learning walks',0.8]],suggest:['fluency','massess','mtss'],sources:['Victorian Mathematics Position Statement; VTLM 2.0']},
 
-{id:'qta',vtlm:[["Explicit teaching", ["Monitor progress"]], ["Supported application", ["Apply learning and build mastery"]]],group:'Literacy',high:false,t:'Questioning the Author (text studies)',band:'3–6',mode:'walk',curric:false,otr:false,
+{id:'qta',vtlm:[["Explicit teaching", ["Monitor progress"]], ["Supported application", ["Apply learning and build mastery"]]],group:'Literacy',high:false,t:'Questioning the Author (text studies)',band:'3–10',mode:'walk',curric:false,otr:false,
  d:'Planning text segments and queries; discussion moves; written responses.',
  why:'Questioning the Author keeps students working on the meaning of the text through open queries (McKeown, Beck and Blake 2009).',
  toa:['leaders support planning of segments and queries,','teachers will lead text discussion with queries and discussion moves,','students will understand complex texts and explain ideas with evidence.'],
@@ -1653,14 +1764,14 @@ var TEMPLATES = [
  measures:[['End-of-text check: meeting standard','Common task',0.8],['PAT-R: at or above expected','PAT-R',null]],suggest:['twr','knowledge'],sources:['McKeown, Beck and Blake (2009)']},
 
 {id:'assess',vtlm:[["Explicit teaching", ["Monitor progress"]], ["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:'Literacy',high:false,t:'Literacy assessment schedule',band:'F–6',mode:'check',checkName:'Assessment use checks',curric:false,otr:false,
- d:'Audit current assessments (incl. F&P vs DIBELS, CFU and PAT-R), agree a schedule, train staff, run the data cycle.',
+ d:'Audit current literacy assessments against the Victorian reading position (replacing levelled-reading benchmarks with screening such as DIBELS 8), include the Foundation Assessment – Literacy and Year 1 Phonics Check, agree a lean schedule, train staff and run the data cycle.',
  why:'Every assessment should answer a question and change teaching (Emina McLean).',
  toa:['leaders audit literacy assessments and agree a lean schedule,','teachers will use screening, diagnostics and in-lesson checks to adjust teaching,','students who need help will be found early.'],
- base:['Current assessment audit','F&P vs DIBELS agreement','Staff hours'],
- cycles:[{n:'Audit and decide the schedule',s:'List assessments; compare F&P with DIBELS; decide.',lf:['Every assessment listed','F&P comparison done','Decision recorded','Time cost calculated']},{n:'DIBELS training and BOY window',s:'Reliable administration; data entered in a week.',lf:['Reliable administration','Data entered in 1 week','Data meeting held','Groups formed']},{n:'Checking for understanding in lessons',s:'Whole-class CFU; hinge questions.',lf:['Whole-class CFU','Hinge questions','Teacher responds','Recorded where useful']},{n:'Comparative judgement of writing',s:'Common task; enough judgements; exemplar analysis.',lf:['Common task','Enough judgements','Exemplar analysis','Teaching focus agreed']}],
+ base:['Current assessment audit','Levelled reading assessments still in use','Staff hours spent assessing'],
+ cycles:[{n:'Audit and decide the schedule',s:'List every literacy assessment with its purpose and time cost; replace levelled-reading benchmarks (e.g. F&P) with screening that matches the reading position (e.g. DIBELS 8); include the mandated Foundation Assessment – Literacy and Year 1 Phonics Check; publish the schedule.',lf:['Every assessment listed with a purpose','Levelled benchmarks reviewed and replaced','Schedule published','Time cost calculated']},{n:'DIBELS training and BOY window',s:'Train staff to administer DIBELS 8 reliably; test in the beginning-of-year window; enter data within a week; hold a data meeting.',lf:['Reliable administration','Data entered in 1 week','Data meeting held','Groups formed']},{n:'Checking for understanding in lessons',s:'Use whole-class checks (e.g. mini whiteboards) and hinge questions in every literacy lesson; respond in the moment.',lf:['Whole-class CFU','Hinge questions','Teacher responds','Recorded where useful']},{n:'Comparative judgement of writing',s:'Set a common writing task; make enough judgements for a reliable scale; analyse exemplars to agree the next teaching focus.',lf:['Common task','Enough judgements','Exemplar analysis','Teaching focus agreed']}],
  measures:[['Assessments with a clear purpose and use','Assessment audit',1],['DIBELS at or above benchmark','DIBELS 8',0.8]],
- events:[{tn:1,w1:2,w2:4,t:'DIBELS (beginning of year)'},{tn:2,w1:8,w2:10,t:'DIBELS (middle of year)'},{tn:3,w1:4,w2:6,t:'Year 1 Phonics Check'},{tn:4,w1:6,w2:8,t:'DIBELS (end of year)'}],
- suggest:['mtss'],sources:['Emina McLean, Developing a literacy assessment schedule']}
+ events:[{tn:1,w1:2,w2:4,t:'DIBELS (beginning of year)'},{tn:2,w1:8,w2:10,t:'DIBELS (middle of year)'},{tn:3,w1:4,w2:6,t:'Year 1 Phonics Check',lv:'1–1'},{tn:4,w1:6,w2:8,t:'DIBELS (end of year)'}],
+ suggest:['mtss'],sources:['Emina McLean, Developing a literacy assessment schedule','Victorian Department of Education: Victoria\'s approach to teaching reading F–2 (Year 1 Phonics Check; Foundation Assessment – Literacy from 2026)']}
 ];
 if (typeof module !== 'undefined') module.exports = { TEMPLATES };
 </script>
@@ -1704,7 +1815,7 @@ var FILLER = { n: 'Embed and sustain', s: 'Refresh the weakest practices from ea
 function defaults() {
   return { school: '', leader: 'U.L./Curric. Leader', students: '', support: 'no', kis: '',
     levels: [{lv:'Prep',n:'',comp:false},{lv:'Year 1',n:'',comp:false},{lv:'Year 2',n:'',comp:false},{lv:'Year 3',n:'',comp:false},{lv:'Year 4',n:'',comp:false},{lv:'Year 5',n:'',comp:false},{lv:'Year 6',n:'',comp:false}],
-    focus: ['tcr'], startIdx: 1, len: 4, prep: true, cyc: 5, meet: 3, walk: 3, coach: 'opt', base: null, curric: 'partly' };
+    sch: 'p', focus: ['tcr'], startIdx: 1, len: 4, prep: true, cyc: 5, meet: 3, walk: 3, coach: 'opt', base: null, curric: 'partly' };
 }
 
 /* ---------- planning ---------- */
@@ -1720,7 +1831,7 @@ function customTemplate(c) {
   });
   if (!cyc.length) cyc = [{ n: 'First practice', s: 'Agree the steps that will be done the same way every time.', lf: defLf.slice() }];
   var t = String(c.t || '').trim() || 'Our focus';
-  return { id: 'custom', group: 'Your own', t: t, band: ['F–6', 'F–2', '3–6'].indexOf(c.band) >= 0 ? c.band : 'F–6', mode: mode, curric: !!c.curric, otr: otr, own: true,
+  return { id: 'custom', group: 'Your own', t: t, band: /^(F|\d+)–\d+$/.test(c.band || '') ? c.band : 'F–12', mode: mode, curric: !!c.curric, otr: otr, own: true,
     d: String(c.d || '').trim() || 'A focus created by the school.',
     why: String(c.why || '').trim() || 'Why this matters for our students: add the data and evidence that led to this focus.',
     toa: ['leaders give clear guidance, PL time and support for one practice at a time,', 'teachers will use the agreed ' + t + ' practices consistently in every ' + (mode === 'walk' ? 'lesson' : 'team') + ',', 'students will benefit in ways we can see in our data.'],
@@ -1792,12 +1903,14 @@ function plan(a) {
   function who(area) { return jn.apply(null, people(area)) || lead; }
   function whoOr(area, fb) { return jn.apply(null, people(area)) || fb; }
   var wPL = who('pl'), wCoach = who('coach'), wWalk = who('walks'), wRes = who('res'), wOps = whoOr('ops', 'Principal');
-  var band = F.every(function (f) { return f.band === 'F–2'; }) ? 'F–2' : (F.every(function (f) { return f.band === '3–6'; }) ? '3–6' : 'F–6');
+  var sch = schOf(a), SR = SCH[sch], fr = F.map(function (f) { return bandRange(f.band); });
+  var BR = [Math.max(SR[0], Math.min.apply(null, fr.map(function (r) { return r[0]; }))), Math.min(SR[1], Math.max.apply(null, fr.map(function (r) { return r[1]; })))];
+  if (BR[0] > BR[1]) BR = SR.slice();
+  var band = BR[0] === BR[1] ? lvName(BR[0], BR[0]) : rangeLabel(BR[0], BR[1]);
   var levels = (a.levels || []).filter(function (l) { return (l.lv || l.y1 !== undefined) && (l.n === '' || l.n === null || l.n === undefined || +l.n > 0); })
     .map(function (l) { var y = lvYears(l); return { lv: lvName(y[0], y[1]), n: l.n === undefined ? '' : l.n, y1: y[0], y2: y[1], comp: y[1] > y[0] }; })
     .sort(function (x, y) { return x.y1 - y.y1 || x.y2 - y.y2; });
-  if (band === 'F–2') levels = levels.filter(function (l) { return l.y1 <= 2; });
-  if (band === '3–6') levels = levels.filter(function (l) { return l.y2 >= 3; });
+  levels = levels.filter(function (l) { return overlap([l.y1, l.y2], BR); });
   var levelNames = levels.map(function (l) { return l.lv; });
   var classes = levels.reduce(function (s, l) { return s + (+l.n || 0); }, 0);
   var composite = levels.some(function (l) { return l.comp && (l.n === '' || +l.n > 0); });
@@ -1903,7 +2016,7 @@ function plan(a) {
 
   /* key dates */
   var events = [];
-  terms.forEach(function (t) { F.forEach(function (f) { (f.events || []).forEach(function (e) { if (e.tn === t.tn && e.w1 <= t.weeks && inPlan(t, e.w2) && inPlan(t, e.w1)) events.push({ term: t, w1: e.w1, w2: Math.min(e.w2, t.weeks), t: e.t }); }); }); });
+  terms.forEach(function (t) { F.forEach(function (f) { (f.events || []).forEach(function (e) { if (e.lv && !overlap(bandRange(e.lv), BR)) return; if (e.tn === t.tn && e.w1 <= t.weeks && inPlan(t, e.w2) && inPlan(t, e.w1)) events.push({ term: t, w1: e.w1, w2: Math.min(e.w2, t.weeks), t: e.t }); }); }); });
   var seen = {}; events = events.filter(function (e) { var k = e.term.k + e.t; if (seen[k]) return false; seen[k] = 1; return true; });
 
   /* actions */
@@ -1997,8 +2110,9 @@ function plan(a) {
   var suggest = [];
   F.forEach(function (f) { (f.suggest || []).forEach(function (id) { if (a.focus.indexOf(id) < 0 && suggest.indexOf(id) < 0 && BYID[id]) suggest.push(id); }); });
   if (needCurric && a.focus.indexOf('curriculum') < 0 && suggest.indexOf('curriculum') < 0) suggest.unshift('curriculum');
+  suggest = suggest.filter(function (id) { return bandFor(BYID[id].band, sch); });
 
-  return { start: st, endW: endW, explore: X, exploreTerm: xt, exploreW: xw, exploreReady: nReady, F: F, lead: lead, team: team, whoPL: wPL, whoOps: wOps, band: band, levels: levels, levelNames: levelNames, classes: classes, composite: composite, terms: terms, prepTerm: prepTerm, sustainTerm: sustainTerm, allTerms: allTerms,
+  return { start: st, endW: endW, explore: X, exploreTerm: xt, exploreW: xw, exploreReady: nReady, F: F, lead: lead, team: team, whoPL: wPL, whoOps: wOps, band: band, bandRange: BR, sch: sch, levels: levels, levelNames: levelNames, classes: classes, composite: composite, terms: terms, prepTerm: prepTerm, sustainTerm: sustainTerm, allTerms: allTerms,
     cycles: cycles, leftover: leftover, meetings: meetings, walks: walks, baseWalk: baseWalk, moved: Object.keys(MV).length, events: events, actions: A, warnings: warn, suggest: suggest,
     stale: stale, skipped: skipped, review: RV, mode: mode, walkName: walkName, walkWord: walkWord, otr: otr, coach: coach, base: base, needCurric: needCurric };
 }
@@ -2018,9 +2132,17 @@ function AREA_TEXT(k, P) {
   return ({ lead: 'owns the plan and decides at each checkpoint with the Principal', pl: 'runs meetings and PL: launches each cycle, models the codified steps', coach: 'leads instructional coaching' + (P.coach === 'none' ? ' (if added)' : ''),
     walks: 'runs ' + P.walkWord + 's, collects and summarises the data', ops: 'organises the PL cycle: calendar, CRT cover, rooms and school visits', res: 'prepares resources, guides, planning templates and induction' })[k] || k;
 }
+/* bands: 'F–6', '7–10', 'F–12' etc. as a range of year levels (F = 0) */
+var SCH = { p: [0, 6], s: [7, 12], ps: [0, 12] };
+function bandRange(b) { var m = String(b || '').match(/^(F|\d+)\s*[–-]\s*(\d+)$/); if (!m) return [0, 12]; return [m[1] === 'F' ? 0 : +m[1], +m[2]]; }
+function rangeLabel(lo, hi) { return (lo === 0 ? 'F' : lo) + '–' + hi; }
+function overlap(r1, r2) { return r1[0] <= r2[1] && r2[0] <= r1[1]; }
+/* the levels a focus covers in this school: its band cut to the school's range */
+function bandFor(b, sch) { var r = bandRange(b), s = SCH[sch] || SCH.p; if (!overlap(r, s)) return null; var lo = Math.max(r[0], s[0]), hi = Math.min(r[1], s[1]); return lo === hi ? lvName(lo, lo) : rangeLabel(lo, hi); }
+function schOf(a) { if (a && SCH[a.sch]) return a.sch; var lv = (a && a.levels) || [], lo = 99, hi = -1; lv.forEach(function (l) { var y = lvYears(l); lo = Math.min(lo, y[0]); hi = Math.max(hi, y[1]); }); return hi < 0 ? 'p' : lo >= 7 ? 's' : hi >= 7 ? 'ps' : 'p'; }
 function lvYears(l) {
   if (l.y1 !== undefined && l.y1 !== null && l.y1 !== '') return [+l.y1, l.y2 === undefined || l.y2 === '' ? +l.y1 : +l.y2];
-  var ys = String(l.lv || '').replace(/Year\s*/gi, '').split(/[\/\-–]/).map(function (s) { s = s.trim(); return /^(prep|f|p|foundation)$/i.test(s) ? 0 : parseInt(s, 10); }).filter(function (n) { return n >= 0 && n <= 6; });
+  var ys = String(l.lv || '').replace(/Year\s*/gi, '').split(/[\/\-–]/).map(function (s) { s = s.trim(); return /^(prep|f|p|foundation)$/i.test(s) ? 0 : parseInt(s, 10); }).filter(function (n) { return n >= 0 && n <= 12; });
   if (!ys.length) ys = [0];
   return [Math.min.apply(null, ys), Math.max.apply(null, ys)];
 }
@@ -2265,7 +2387,7 @@ function buildWb(ExcelJS, a) {
     var ws = sheet(x.name); title2(ws, x.title, x.sub || '', x.cols.length);
     header(ws, 5, x.cols.map(function (k) { return k.h; }), x.cols.map(function (k) { return k.w || 14; }), 36);
     var pre = x.pre || [];
-    if (x.matrix) { pre = []; var lv = P.levelNames.length ? P.levelNames : ['F–6']; x.matrix.rows.forEach(function (ra) { lv.forEach(function (l) { pre.push([ra, l]); }); }); }
+    if (x.matrix) { pre = []; var lv = P.levelNames.length ? P.levelNames : [P.band]; x.matrix.rows.forEach(function (ra) { lv.forEach(function (l) { pre.push([ra, l]); }); }); }
     var n = Math.max(x.rows || 0, pre.length + (x.matrix ? 0 : 5)), last = 5 + n;
     for (var r3 = 6; r3 <= last; r3++) {
       x.cols.forEach(function (k, j) {
@@ -2403,16 +2525,16 @@ function buildWb(ExcelJS, a) {
   return wb;
 }
 
-var API = { startOf: startOf, EXPLORE_READY: EXPLORE_READY, vtlmText: vtlmText, customTemplate: customTemplate, TEMPLATES: TEMPLATES, AREAS: AREAS, lvYears: lvYears, lvName: lvName, normTeam: normTeam, personLabel: personLabel, BYID: BYID, TERMS: TERMS, termLabel: termLabel, wkDate: wkDate, defaults: defaults, plan: plan, buildWorkbook: buildWorkbook };
+var API = { SCH: SCH, bandRange: bandRange, bandFor: bandFor, schOf: schOf, overlap: overlap, startOf: startOf, EXPLORE_READY: EXPLORE_READY, vtlmText: vtlmText, customTemplate: customTemplate, TEMPLATES: TEMPLATES, AREAS: AREAS, lvYears: lvYears, lvName: lvName, normTeam: normTeam, personLabel: personLabel, BYID: BYID, TERMS: TERMS, termLabel: termLabel, wkDate: wkDate, defaults: defaults, plan: plan, buildWorkbook: buildWorkbook };
 if (typeof module !== 'undefined') module.exports = API; else root.Planner = API;
 })(typeof window !== 'undefined' ? window : this);
 </script>
 <script>(function () {
 var P = window.Planner, $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
-var ROLES = ['U.L./Curric. Leader', 'Principal', 'Assistant Principal', 'Leading Teacher', 'Learning Specialist', 'Curriculum Leader', 'Unit Leaders', 'Instructional Coach', 'Literacy Leader', 'Numeracy Leader', 'Business Manager'];
+var ROLES = ['U.L./Curric. Leader', 'Principal', 'Assistant Principal', 'Leading Teacher', 'Learning Specialist', 'Curriculum Leader', 'Unit Leaders', 'Learning Area Leader', 'Year Level Coordinator', 'Sub-school Leader', 'Instructional Coach', 'Literacy Leader', 'Numeracy Leader', 'Business Manager'];
 var AREA_SHORT = { lead: 'Overall lead', pl: 'PL and meetings', coach: 'Coaching', walks: 'Learning walks and data', ops: 'CRT cover, bookings, visits', res: 'Resources' };
 var ALL_BUT_OPS = ['lead', 'pl', 'coach', 'walks', 'res'];
-var state = { explore: null, review: null, custom: null, levels: null, team: null, teamSplit: false, focus: [], base: null, edits: { f: {}, cyc: {}, act: {}, add: [], move: {} }, colours: null };
+var state = { sch: 'p', explore: null, review: null, custom: null, levels: null, team: null, teamSplit: false, focus: [], base: null, edits: { f: {}, cyc: {}, act: {}, add: [], move: {} }, colours: null };
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 3500); }
 function val(n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : null; }
@@ -2431,15 +2553,35 @@ $$('nav button').forEach(function (b) { b.onclick = function () { go(b.dataset.t
 $$('[data-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
 
 /* classes: single levels and any composite split */
-var LV_OPTS = []; [1, 2, 3].forEach(function (span) { for (var y = 0; y + span - 1 <= 6; y++) LV_OPTS.push([y, y + span - 1]); });
-var LV_PRESETS = { single: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]], pairs: [[0, 0], [1, 2], [3, 4], [5, 6]], odd: [[0, 1], [2, 3], [4, 6]] };
+/* school type: primary F–6, secondary 7–12, or P–12. Composites stay inside primary (F–6) or secondary (7–12). */
+var LV_ALL = []; [1, 2, 3].forEach(function (span) { [[0, 6], [7, 12]].forEach(function (R) { for (var y = R[0]; y + span - 1 <= R[1]; y++) LV_ALL.push([y, y + span - 1]); }); });
+function lvOpts() { var R = P.SCH[state.sch] || P.SCH.p; return LV_ALL.filter(function (o) { return o[0] >= R[0] && o[1] <= R[1]; }).sort(function (a, b) { return a[1] - a[0] - (b[1] - b[0]) || a[0] - b[0]; }); }
+var LV_PRESETS = { single: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]], pairs: [[0, 0], [1, 2], [3, 4], [5, 6]], odd: [[0, 1], [2, 3], [4, 6]],
+  sec: [[7, 7], [8, 8], [9, 9], [10, 10], [11, 11], [12, 12]], sec710: [[7, 7], [8, 8], [9, 9], [10, 10]], secpairs: [[7, 8], [9, 10], [11, 12]],
+  p12: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, 7], [8, 8], [9, 9], [10, 10], [11, 11], [12, 12]] };
+var LV_PRESET_BY = { p: [['single', 'Single year levels'], ['pairs', 'F, 1/2, 3/4, 5/6'], ['odd', 'F/1, 2/3, 4/5/6']], s: [['sec', 'Years 7–12'], ['sec710', 'Years 7–10'], ['secpairs', '7/8, 9/10, 11/12']], ps: [['p12', 'Prep to Year 12'], ['single', 'Prep to Year 6 only'], ['sec', 'Years 7–12 only']] };
+var SCH_DEF = { p: 'single', s: 'sec', ps: 'p12' }, SCH_NAME = { p: 'primary', s: 'secondary', ps: 'P–12' };
+function paintSch() {
+  $$('#schSeg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.sch === state.sch); });
+  $('#lvPresets').innerHTML = 'Start from: ' + LV_PRESET_BY[state.sch].map(function (x) { return '<button type="button" class="linkbtn" data-lvp="' + x[0] + '">' + x[1] + '</button>'; }).join(' · ');
+  $$('[data-lvp]').forEach(function (b) { b.onclick = function () { state.levels = lvRows(LV_PRESETS[b.dataset.lvp]); paintLevels(); save(); $$('#classes .cls')[0].focus(); }; });
+  $('#lvHelp').textContent = state.sch === 's' ? 'For each year level, enter the number of classes (e.g. home groups, or classes in the learning area in focus). Combined classes such as 11/12 can be chosen from the list. Leave Classes blank if you are not sure.' : state.sch === 'ps' ? 'Choose any split from the level list, including composites such as 4/5/6 or 11/12. Leave Classes blank if you are not sure.' : 'Choose any split from the level list, including three-year composites such as 4/5/6. Leave Classes blank if you are not sure.';
+}
+function setSch(k, keepLevels) {
+  if (!P.SCH[k]) k = 'p'; var was = state.sch; state.sch = k; var R = P.SCH[k];
+  if (!keepLevels) { var fit = (state.levels || []).filter(function (l) { return l.y1 >= R[0] && l.y2 <= R[1]; }); state.levels = fit.length && was === k ? fit : lvRows(LV_PRESETS[SCH_DEF[k]]); }
+  paintSch(); paintLevels(); paintFocusCards();
+  var drop = state.focus.filter(function (f) { return P.BYID[f] && !P.bandFor(P.BYID[f].band, k); });
+  if (drop.length && !keepLevels) { state.focus = state.focus.filter(function (f) { return drop.indexOf(f) < 0; }); state.base = null; paintFocus(); toast(drop.map(function (f) { return P.BYID[f].t; }).join(' and ') + (drop.length > 1 ? ' are' : ' is') + ' not for ' + SCH_NAME[k] + ' schools, so ' + (drop.length > 1 ? 'they were' : 'it was') + ' removed from this plan.'); }
+}
+$$('#schSeg button').forEach(function (b) { b.onclick = function () { if (b.dataset.sch !== state.sch) { setSch(b.dataset.sch); save(); } }; });
 function lvRows(list) { return list.map(function (x) { return { y1: x[0], y2: x[1], n: '' }; }); }
 function paintLevels() {
-  if (!state.levels || !state.levels.length) state.levels = lvRows(LV_PRESETS.single);
+  if (!state.levels || !state.levels.length) state.levels = lvRows(LV_PRESETS[SCH_DEF[state.sch] || 'single']);
   var seen = {}, dup = false;
   $('#classes').innerHTML = '<div class="h">Level or composite</div><div class="h">Classes</div><div class="h"></div>' + state.levels.map(function (l, i) {
     var k = l.y1 + '-' + l.y2; if (seen[k]) dup = true; seen[k] = 1;
-    return '<div class="lvsel"><select data-li="' + i + '" aria-label="Level">' + LV_OPTS.map(function (o) { return '<option value="' + o[0] + '-' + o[1] + '"' + (o[0] === l.y1 && o[1] === l.y2 ? ' selected' : '') + '>' + P.lvName(o[0], o[1]) + (o[1] > o[0] ? ' (composite)' : '') + '</option>'; }).join('') + '</select></div>' +
+    return '<div class="lvsel"><select data-li="' + i + '" aria-label="Level">' + lvOpts().map(function (o) { return '<option value="' + o[0] + '-' + o[1] + '"' + (o[0] === l.y1 && o[1] === l.y2 ? ' selected' : '') + '>' + P.lvName(o[0], o[1]) + (o[1] > o[0] ? ' (composite)' : '') + '</option>'; }).join('') + '</select></div>' +
       '<input type="number" min="0" value="' + (l.n === '' || l.n === undefined ? '' : l.n) + '" data-ln="' + i + '" class="cls" aria-label="' + P.lvName(l.y1, l.y2) + ' classes">' +
       '<button type="button" class="lvdel" data-ld="' + i + '" aria-label="Remove ' + P.lvName(l.y1, l.y2) + '"' + (state.levels.length < 2 ? ' disabled' : '') + '>×</button>';
   }).join('');
@@ -2449,8 +2591,7 @@ function paintLevels() {
   $$('#classes .cls').forEach(function (n) { n.oninput = function () { state.levels[+n.dataset.ln].n = n.value === '' ? '' : +n.value; save(); }; });
   $$('#classes .lvdel').forEach(function (b) { b.onclick = function () { state.levels.splice(+b.dataset.ld, 1); paintLevels(); save(); }; });
 }
-$('#lvAdd').onclick = function () { var last = state.levels[state.levels.length - 1], y = last ? Math.min(6, last.y2 + 1) : 0; state.levels.push({ y1: y, y2: y, n: '' }); paintLevels(); save(); var s = $$('#classes select'); s[s.length - 1].focus(); };
-$$('[data-lvp]').forEach(function (b) { b.onclick = function () { state.levels = lvRows(LV_PRESETS[b.dataset.lvp]); paintLevels(); save(); $$('#classes .cls')[0].focus(); }; });
+$('#lvAdd').onclick = function () { var R = P.SCH[state.sch], last = state.levels[state.levels.length - 1], y = last ? Math.min(R[1], last.y2 + 1) : R[0]; state.levels.push({ y1: y, y2: y, n: '' }); paintLevels(); save(); var s = $$('#classes select'); s[s.length - 1].focus(); };
 
 /* focus cards grouped by topic, with search */
 var TOPICS = ['Literacy', 'Maths', 'Teaching and engagement', 'Whole-school systems'];
@@ -2462,23 +2603,30 @@ TOPICS.forEach(function (g) {
   var h = '<div class="topic" data-topic="' + esc(g) + '"><div class="grp">' + esc(g) + '</div><div class="grid">';
   groups[g].forEach(function (f) {
     var hay = [f.t, f.d, f.why || '', g, f.band, P.vtlmText(f), 'vtlm', (f.cycles || []).map(function (c) { return c.n; }).join(' ')].join(' ').toLowerCase();
-    h += '<label class="card focus" data-k="' + f.id + '" data-s="' + esc(hay) + '"><input type="checkbox" value="' + f.id + '"><span class="tick">✓</span><div class="t">' + esc(f.t) + '</div><div class="d">' + esc(f.d) + '</div><div class="meta">' + f.cycles.length + ' cycles · ' + (f.mode === 'walk' ? 'learning walks' : 'evidence checks') + ' · ' + f.band + '</div>' + (f.vtlm ? '<div class="vtl" title="' + esc(P.vtlmText(f)) + '">VTLM 2.0: ' + esc(f.vtlm.map(function (e) { return e[0]; }).join(' · ')) + '</div>' : '') + (f.curric ? '<span class="badge">Needs a documented curriculum</span>' : '') + '</label>';
+    h += '<label class="card focus" data-k="' + f.id + '" data-s="' + esc(hay) + '"><input type="checkbox" value="' + f.id + '"><span class="tick">✓</span><div class="t">' + esc(f.t) + '</div><div class="d">' + esc(f.d) + '</div><div class="meta">' + f.cycles.length + ' cycles · ' + (f.mode === 'walk' ? 'learning walks' : 'evidence checks') + ' · <span class="fband">' + f.band + '</span></div>' + (f.vtlm ? '<div class="vtl" title="' + esc(P.vtlmText(f)) + '">VTLM 2.0: ' + esc(f.vtlm.map(function (e) { return e[0]; }).join(' · ')) + '</div>' : '') + (f.curric ? '<span class="badge">Needs a documented curriculum</span>' : '') + '</label>';
   });
   $('#focusGrid').insertAdjacentHTML('beforeend', h + '</div></div>');
 });
 var curTopic = 'All';
+/* only focuses that suit the school type are listed; the band shown is cut to the school's levels */
+function paintFocusCards() {
+  $$('.focus').forEach(function (c) { var T = P.BYID[c.dataset.k]; if (!T) return; var b = P.bandFor(T.band, state.sch); c.dataset.fit = b ? '1' : ''; var e = c.querySelector('.fband'); if (e) e.textContent = b || T.band; });
+  $$('.tchip').forEach(function (c) { var g = c.dataset.topic, n = g === 'All' ? 0 : $$('.topic[data-topic="' + g + '"] .focus[data-fit="1"]').length, sp = c.querySelector('span'); if (sp) sp.textContent = n; c.classList.toggle('hide', g !== 'All' && !n); });
+  filterFocus();
+}
 function filterFocus() {
   var q = $('#focusSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
   $$('.topic').forEach(function (sec) {
     var n = 0, topicOk = curTopic === 'All' || sec.dataset.topic === curTopic;
     sec.querySelectorAll('.focus').forEach(function (c) {
-      var ok = topicOk && q.every(function (w) { return c.dataset.s.indexOf(w) >= 0; });
+      var ok = topicOk && c.dataset.fit !== '' && q.every(function (w) { return c.dataset.s.indexOf(w) >= 0; });
       c.classList.toggle('hide', !ok); if (ok) n++;
     });
     sec.classList.toggle('hide', !n); shown += n;
   });
   $('#searchNone').classList.toggle('hide', shown > 0);
-  $('#searchCount').textContent = (q.length || curTopic !== 'All') ? shown + ' of ' + P.TEMPLATES.length + ' focuses' : P.TEMPLATES.length + ' focuses';
+  var tot = $$('.focus[data-fit="1"]').length;
+  $('#searchCount').textContent = ((q.length || curTopic !== 'All') ? shown + ' of ' + tot : tot) + ' focuses for ' + SCH_NAME[state.sch] + ' schools';
 }
 $('#focusSearch').addEventListener('input', filterFocus);
 $('#searchClear').onclick = function () { $('#focusSearch').value = ''; curTopic = 'All'; $$('.tchip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.topic === 'All'); }); filterFocus(); $('#focusSearch').focus(); };
@@ -2506,7 +2654,7 @@ function paintBase() {
 /* ---------- create your own focus ---------- */
 var draft = null, IMPORT_LINK = '<div class="hint" style="margin-top:6px">Got a focus file from another school? <label class="linkbtn" for="importFocus" tabindex="0" role="button">Open a focus file</label></div>';
 function syncCustom() { if (state.custom && state.custom.t) P.BYID.custom = P.customTemplate(state.custom); else delete P.BYID.custom; }
-function blankDraft() { return { t: '', d: '', why: '', band: 'F–6', mode: 'walk', otr: false, curric: false, cycles: [{ n: '', s: '', lf: '' }, { n: '', s: '', lf: '' }] }; }
+function blankDraft() { return { t: '', d: '', why: '', band: schBand(), mode: 'walk', otr: false, curric: false, cycles: [{ n: '', s: '', lf: '' }, { n: '', s: '', lf: '' }] }; }
 function paintCustomCard() {
   var w = $('#customWrap'), c = state.custom;
   if (!c) { w.innerHTML = '<button type="button" class="card newfocus" id="newFocus"><span class="plus" aria-hidden="true">+</span><span><b>Create your own focus</b><span class="d">For a focus that is not in the list. Name it, add the practices in order and what a visit should see. The tool builds the timeline and tracker the same way.</span></span></button>'; w.insertAdjacentHTML('beforeend', IMPORT_LINK); $('#newFocus').onclick = function () { openBuilder(); }; return; }
@@ -2526,7 +2674,7 @@ function closeBuilder() { draft = null; $('#builder').classList.add('hide'); $('
 function paintBuilder() {
   var d = draft;
   $('#bName').value = d.t; $('#bDesc').value = d.d; $('#bWhy').value = d.why;
-  $('#bBand').value = d.band; $$('input[name="bMode"]').forEach(function (i) { i.checked = i.value === d.mode; });
+  paintBandOpts(d.band); $('#bBand').value = d.band; $$('input[name="bMode"]').forEach(function (i) { i.checked = i.value === d.mode; });
   $('#bOtr').checked = !!d.otr; $('#bOtrRow').classList.toggle('hide', d.mode !== 'walk'); $('#bCurric').checked = !!d.curric;
   $('#bPractices').innerHTML = d.cycles.map(function (x, i) {
     return '<div class="bp" data-i="' + i + '"><div class="bph"><span class="bpn">' + (i + 1) + '</span><input type="text" data-b="n" value="' + esc(x.n) + '" placeholder="Practice ' + (i + 1) + ' name, e.g. ' + (i === 0 ? 'Talk stems' : 'Partner talk routine') + '" aria-label="Practice ' + (i + 1) + ' name">' +
@@ -2550,6 +2698,8 @@ $('#bName').oninput = function () { draft.t = this.value; };
 $('#bDesc').oninput = function () { draft.d = this.value; };
 $('#bWhy').oninput = function () { draft.why = this.value; };
 $('#bBand').onchange = function () { draft.band = this.value; };
+function bandOpts() { return { p: [['F–6', 'Whole school (F–6)'], ['F–2', 'F–2'], ['3–6', '3–6']], s: [['7–12', 'Whole school (7–12)'], ['7–10', '7–10'], ['7–9', '7–9'], ['10–12', '10–12'], ['11–12', '11–12 (senior)']], ps: [['F–12', 'Whole school (F–12)'], ['F–6', 'Primary (F–6)'], ['7–12', 'Secondary (7–12)'], ['F–2', 'F–2'], ['3–6', '3–6'], ['7–10', '7–10'], ['11–12', '11–12 (senior)']] }[state.sch]; }
+function paintBandOpts(cur) { var o = bandOpts(); if (cur && !o.some(function (x) { return x[0] === cur; })) o = o.concat([[cur, cur]]); $('#bBand').innerHTML = o.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(''); }
 $$('input[name="bMode"]').forEach(function (i) { i.onchange = function () { draft.mode = i.value; paintBuilder(); }; });
 $('#bOtr').onchange = function () { draft.otr = this.checked; };
 $('#bCurric').onchange = function () { draft.curric = this.checked; };
@@ -2687,8 +2837,9 @@ function refreshSug() {
     '<span class="sgl">Starters:</span>' + ['Our data shows ', 'Staff told us ', 'Students need to ', 'This delivers our AIP goal to '].map(function (s) { return chip('starter', s.trim() + '…', ' data-v="' + esc(s) + '"'); }).join('');
   /* levels, where seen, OTR */
   var all = toks(draft.t + ' ' + draft.d + ' ' + named.join(' '));
-  var band = SG.top ? SG.top.band : 'F–6'; if (all.some(function (t) { return /^(phonic|prep|foundation|handwrit|decod)/.test(t); })) band = 'F–2';
-  $('#sgBand').innerHTML = qName.length && band !== draft.band ? '<span class="sgl">Suggested:</span>' + chip('band', band === 'F–6' ? 'Whole school (F–6)' : band, ' data-v="' + band + '"') : '';
+  var band = SG.top ? (P.bandFor(SG.top.band, state.sch) ? SG.top.band : schBand()) : schBand(); if (state.sch !== 's' && all.some(function (t) { return /^(phonic|prep|foundation|handwrit|decod)/.test(t); })) band = 'F–2';
+  if (state.sch === 'ps' && band === 'F–12') band = schBand(); if (!bandOpts().some(function (x) { return x[0] === band; })) { var br = P.bandFor(band, state.sch); band = bandOpts().some(function (x) { return x[0] === br; }) ? br : schBand(); }
+  $('#sgBand').innerHTML = qName.length && band !== draft.band ? '<span class="sgl">Suggested:</span>' + chip('band', band === schBand() ? 'Whole school (' + band + ')' : band, ' data-v="' + band + '"') : '';
   var modeS = (SG.top && SG.top.mode === 'check') || all.some(function (t) { return CHECK_WORDS[t]; }) ? 'check' : 'walk';
   var otrS = modeS === 'walk' && (all.some(function (t) { return OTR_WORDS[t]; }) || (SG.top && SG.top.otr));
   $('#sgMode').innerHTML = (qName.length && modeS !== draft.mode ? '<span class="sgl">Suggested:</span>' + chip('mode', modeS === 'walk' ? 'In classrooms' : 'In meetings, documents or systems', ' data-v="' + modeS + '"') : '') +
@@ -3171,7 +3322,7 @@ $('#importFocus').onchange = function (e) {
     try {
       var j = JSON.parse(r.result), f = j && j.kind === 'focus' ? j.focus : (j && j.custom ? j.custom : j);
       if (!f || !String(f.t || '').trim() || !Array.isArray(f.cycles) || !f.cycles.length) throw new Error('bad');
-      var clean = { t: String(f.t).slice(0, 120), d: String(f.d || '').slice(0, 300), why: String(f.why || '').slice(0, 1500), band: ['F–6', 'F–2', '3–6'].indexOf(f.band) >= 0 ? f.band : 'F–6', mode: f.mode === 'check' ? 'check' : 'walk', otr: !!f.otr, curric: !!f.curric,
+      var clean = { t: String(f.t).slice(0, 120), d: String(f.d || '').slice(0, 300), why: String(f.why || '').slice(0, 1500), band: /^(F|\d+)–\d+$/.test(f.band || '') ? f.band : 'F–12', mode: f.mode === 'check' ? 'check' : 'walk', otr: !!f.otr, curric: !!f.curric,
         cycles: f.cycles.slice(0, 20).map(function (x) { return { n: String(x.n || '').slice(0, 120), s: String(x.s || '').slice(0, 1000), lf: Array.isArray(x.lf) ? x.lf.join('\n') : String(x.lf || '').slice(0, 600) }; }) };
       openBuilder(); draft = clean; paintBuilder();
       toast('Focus opened' + (j.from ? ' from ' + j.from : '') + '. Check it, change anything you like, then Save my focus.' + (state.custom ? ' Saving replaces your current own focus.' : ''));
@@ -3506,6 +3657,7 @@ function renderTlCards(p) {
   }).join('');
 }
 
+function schBand() { var R = P.SCH[state.sch] || P.SCH.p; return (R[0] === 0 ? 'F' : R[0]) + '–' + R[1]; }
 /* start term options */
 P.TERMS.forEach(function (t, i) { if (i === 0) return; $('#start').insertAdjacentHTML('beforeend', '<option value="' + i + '">' + P.termLabel(t.k) + (t.est ? ' (dates estimated)' : '') + '</option>'); });
 
@@ -3514,7 +3666,7 @@ function answers() {
   var lv = (state.levels || []).map(function (l) { return { lv: P.lvName(l.y1, l.y2), y1: l.y1, y2: l.y2, n: l.n === undefined ? '' : l.n, comp: l.y2 > l.y1 }; });
   var used = lv.filter(function (l) { return +l.n > 0; });
   if (!used.length) used = lv.map(function (l) { return { lv: l.lv, y1: l.y1, y2: l.y2, n: '', comp: l.comp }; });
-  return { school: $('#school').value.trim(), students: $('#students').value, team: state.team, teamSplit: state.teamSplit, leader: (P.normTeam({ team: state.team }).filter(function (x) { return x.areas.indexOf('lead') >= 0; })[0] || {}).role, support: $('#support').value, kis: $('#kis').value.trim(), levels: used,
+  return { sch: state.sch, school: $('#school').value.trim(), students: $('#students').value, team: state.team, teamSplit: state.teamSplit, leader: (P.normTeam({ team: state.team }).filter(function (x) { return x.areas.indexOf('lead') >= 0; })[0] || {}).role, support: $('#support').value, kis: $('#kis').value.trim(), levels: used,
     rawLevels: lv, focus: state.focus.slice(), startIdx: +$('#start').value, startMode: val('smode') || 'term', startDate: $('#startDate').value || '', len: +val('len'), prep: val('prep') === 'yes', cyc: +val('cyc'), meet: +val('meet'), walk: +val('walk'), coach: val('coach'), base: state.base, curric: val('curric'), explore: state.explore, edits: state.edits, colours: state.colours, custom: state.custom, review: state.review };
 }
 function apply(a) {
@@ -3522,7 +3674,7 @@ function apply(a) {
   var raw = a.rawLevels || [];
   if (raw.length && raw[0].y1 !== undefined) state.levels = raw.map(function (l) { return { y1: +l.y1, y2: +l.y2, n: l.n }; });
   else { var had = raw.filter(function (l) { return +l.n > 0; }); state.levels = had.length ? had.map(function (l) { var y = P.lvYears(l); return { y1: y[0], y2: y[1], n: +l.n }; }) : null; }
-  paintLevels();
+  setSch(P.schOf(a), true);
   state.custom = a.custom && a.custom.t ? a.custom : null; syncCustom();
   state.focus = (a.focus || []).filter(function (k) { return P.BYID[k]; }); state.base = a.base || null;
   if (a.startIdx) $('#start').value = a.startIdx;
@@ -4150,7 +4302,7 @@ window.addEventListener('appinstalled', function () { $('#installBtn').classList
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
 
 $('#howN').textContent = P.TEMPLATES.length;
-filterFocus();
+paintFocusCards();
 go('t0');
 glossAll();
 })();

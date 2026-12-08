@@ -2,7 +2,7 @@
    The page itself is fetched fresh when online (so updates arrive straight away) and
    kept in the cache for offline use. Bump VERSION if the list of files changes.
    Other apps share this address (samuelkerr48-sm.github.io), so only this app's own caches ('planner-…') are ever deleted. */
-var VERSION = 'planner-v2';
+var VERSION = 'planner-v3';
 var CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));

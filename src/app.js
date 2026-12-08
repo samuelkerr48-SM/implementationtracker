@@ -1,9 +1,9 @@
 (function () {
 var P = window.Planner, $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
-var ROLES = ['U.L./Curric. Leader', 'Principal', 'Assistant Principal', 'Leading Teacher', 'Learning Specialist', 'Curriculum Leader', 'Unit Leaders', 'Instructional Coach', 'Literacy Leader', 'Numeracy Leader', 'Business Manager'];
+var ROLES = ['U.L./Curric. Leader', 'Principal', 'Assistant Principal', 'Leading Teacher', 'Learning Specialist', 'Curriculum Leader', 'Unit Leaders', 'Learning Area Leader', 'Year Level Coordinator', 'Sub-school Leader', 'Instructional Coach', 'Literacy Leader', 'Numeracy Leader', 'Business Manager'];
 var AREA_SHORT = { lead: 'Overall lead', pl: 'PL and meetings', coach: 'Coaching', walks: 'Learning walks and data', ops: 'CRT cover, bookings, visits', res: 'Resources' };
 var ALL_BUT_OPS = ['lead', 'pl', 'coach', 'walks', 'res'];
-var state = { explore: null, review: null, custom: null, levels: null, team: null, teamSplit: false, focus: [], base: null, edits: { f: {}, cyc: {}, act: {}, add: [], move: {} }, colours: null };
+var state = { sch: 'p', explore: null, review: null, custom: null, levels: null, team: null, teamSplit: false, focus: [], base: null, edits: { f: {}, cyc: {}, act: {}, add: [], move: {} }, colours: null };
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 3500); }
 function val(n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : null; }
@@ -22,15 +22,35 @@ $$('nav button').forEach(function (b) { b.onclick = function () { go(b.dataset.t
 $$('[data-go]').forEach(function (b) { b.onclick = function () { go(b.dataset.go); }; });
 
 /* classes: single levels and any composite split */
-var LV_OPTS = []; [1, 2, 3].forEach(function (span) { for (var y = 0; y + span - 1 <= 6; y++) LV_OPTS.push([y, y + span - 1]); });
-var LV_PRESETS = { single: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]], pairs: [[0, 0], [1, 2], [3, 4], [5, 6]], odd: [[0, 1], [2, 3], [4, 6]] };
+/* school type: primary F–6, secondary 7–12, or P–12. Composites stay inside primary (F–6) or secondary (7–12). */
+var LV_ALL = []; [1, 2, 3].forEach(function (span) { [[0, 6], [7, 12]].forEach(function (R) { for (var y = R[0]; y + span - 1 <= R[1]; y++) LV_ALL.push([y, y + span - 1]); }); });
+function lvOpts() { var R = P.SCH[state.sch] || P.SCH.p; return LV_ALL.filter(function (o) { return o[0] >= R[0] && o[1] <= R[1]; }).sort(function (a, b) { return a[1] - a[0] - (b[1] - b[0]) || a[0] - b[0]; }); }
+var LV_PRESETS = { single: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]], pairs: [[0, 0], [1, 2], [3, 4], [5, 6]], odd: [[0, 1], [2, 3], [4, 6]],
+  sec: [[7, 7], [8, 8], [9, 9], [10, 10], [11, 11], [12, 12]], sec710: [[7, 7], [8, 8], [9, 9], [10, 10]], secpairs: [[7, 8], [9, 10], [11, 12]],
+  p12: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6], [7, 7], [8, 8], [9, 9], [10, 10], [11, 11], [12, 12]] };
+var LV_PRESET_BY = { p: [['single', 'Single year levels'], ['pairs', 'F, 1/2, 3/4, 5/6'], ['odd', 'F/1, 2/3, 4/5/6']], s: [['sec', 'Years 7–12'], ['sec710', 'Years 7–10'], ['secpairs', '7/8, 9/10, 11/12']], ps: [['p12', 'Prep to Year 12'], ['single', 'Prep to Year 6 only'], ['sec', 'Years 7–12 only']] };
+var SCH_DEF = { p: 'single', s: 'sec', ps: 'p12' }, SCH_NAME = { p: 'primary', s: 'secondary', ps: 'P–12' };
+function paintSch() {
+  $$('#schSeg button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.sch === state.sch); });
+  $('#lvPresets').innerHTML = 'Start from: ' + LV_PRESET_BY[state.sch].map(function (x) { return '<button type="button" class="linkbtn" data-lvp="' + x[0] + '">' + x[1] + '</button>'; }).join(' · ');
+  $$('[data-lvp]').forEach(function (b) { b.onclick = function () { state.levels = lvRows(LV_PRESETS[b.dataset.lvp]); paintLevels(); save(); $$('#classes .cls')[0].focus(); }; });
+  $('#lvHelp').textContent = state.sch === 's' ? 'For each year level, enter the number of classes (e.g. home groups, or classes in the learning area in focus). Combined classes such as 11/12 can be chosen from the list. Leave Classes blank if you are not sure.' : state.sch === 'ps' ? 'Choose any split from the level list, including composites such as 4/5/6 or 11/12. Leave Classes blank if you are not sure.' : 'Choose any split from the level list, including three-year composites such as 4/5/6. Leave Classes blank if you are not sure.';
+}
+function setSch(k, keepLevels) {
+  if (!P.SCH[k]) k = 'p'; var was = state.sch; state.sch = k; var R = P.SCH[k];
+  if (!keepLevels) { var fit = (state.levels || []).filter(function (l) { return l.y1 >= R[0] && l.y2 <= R[1]; }); state.levels = fit.length && was === k ? fit : lvRows(LV_PRESETS[SCH_DEF[k]]); }
+  paintSch(); paintLevels(); paintFocusCards();
+  var drop = state.focus.filter(function (f) { return P.BYID[f] && !P.bandFor(P.BYID[f].band, k); });
+  if (drop.length && !keepLevels) { state.focus = state.focus.filter(function (f) { return drop.indexOf(f) < 0; }); state.base = null; paintFocus(); toast(drop.map(function (f) { return P.BYID[f].t; }).join(' and ') + (drop.length > 1 ? ' are' : ' is') + ' not for ' + SCH_NAME[k] + ' schools, so ' + (drop.length > 1 ? 'they were' : 'it was') + ' removed from this plan.'); }
+}
+$$('#schSeg button').forEach(function (b) { b.onclick = function () { if (b.dataset.sch !== state.sch) { setSch(b.dataset.sch); save(); } }; });
 function lvRows(list) { return list.map(function (x) { return { y1: x[0], y2: x[1], n: '' }; }); }
 function paintLevels() {
-  if (!state.levels || !state.levels.length) state.levels = lvRows(LV_PRESETS.single);
+  if (!state.levels || !state.levels.length) state.levels = lvRows(LV_PRESETS[SCH_DEF[state.sch] || 'single']);
   var seen = {}, dup = false;
   $('#classes').innerHTML = '<div class="h">Level or composite</div><div class="h">Classes</div><div class="h"></div>' + state.levels.map(function (l, i) {
     var k = l.y1 + '-' + l.y2; if (seen[k]) dup = true; seen[k] = 1;
-    return '<div class="lvsel"><select data-li="' + i + '" aria-label="Level">' + LV_OPTS.map(function (o) { return '<option value="' + o[0] + '-' + o[1] + '"' + (o[0] === l.y1 && o[1] === l.y2 ? ' selected' : '') + '>' + P.lvName(o[0], o[1]) + (o[1] > o[0] ? ' (composite)' : '') + '</option>'; }).join('') + '</select></div>' +
+    return '<div class="lvsel"><select data-li="' + i + '" aria-label="Level">' + lvOpts().map(function (o) { return '<option value="' + o[0] + '-' + o[1] + '"' + (o[0] === l.y1 && o[1] === l.y2 ? ' selected' : '') + '>' + P.lvName(o[0], o[1]) + (o[1] > o[0] ? ' (composite)' : '') + '</option>'; }).join('') + '</select></div>' +
       '<input type="number" min="0" value="' + (l.n === '' || l.n === undefined ? '' : l.n) + '" data-ln="' + i + '" class="cls" aria-label="' + P.lvName(l.y1, l.y2) + ' classes">' +
       '<button type="button" class="lvdel" data-ld="' + i + '" aria-label="Remove ' + P.lvName(l.y1, l.y2) + '"' + (state.levels.length < 2 ? ' disabled' : '') + '>×</button>';
   }).join('');
@@ -40,8 +60,7 @@ function paintLevels() {
   $$('#classes .cls').forEach(function (n) { n.oninput = function () { state.levels[+n.dataset.ln].n = n.value === '' ? '' : +n.value; save(); }; });
   $$('#classes .lvdel').forEach(function (b) { b.onclick = function () { state.levels.splice(+b.dataset.ld, 1); paintLevels(); save(); }; });
 }
-$('#lvAdd').onclick = function () { var last = state.levels[state.levels.length - 1], y = last ? Math.min(6, last.y2 + 1) : 0; state.levels.push({ y1: y, y2: y, n: '' }); paintLevels(); save(); var s = $$('#classes select'); s[s.length - 1].focus(); };
-$$('[data-lvp]').forEach(function (b) { b.onclick = function () { state.levels = lvRows(LV_PRESETS[b.dataset.lvp]); paintLevels(); save(); $$('#classes .cls')[0].focus(); }; });
+$('#lvAdd').onclick = function () { var R = P.SCH[state.sch], last = state.levels[state.levels.length - 1], y = last ? Math.min(R[1], last.y2 + 1) : R[0]; state.levels.push({ y1: y, y2: y, n: '' }); paintLevels(); save(); var s = $$('#classes select'); s[s.length - 1].focus(); };
 
 /* focus cards grouped by topic, with search */
 var TOPICS = ['Literacy', 'Maths', 'Teaching and engagement', 'Whole-school systems'];
@@ -53,23 +72,30 @@ TOPICS.forEach(function (g) {
   var h = '<div class="topic" data-topic="' + esc(g) + '"><div class="grp">' + esc(g) + '</div><div class="grid">';
   groups[g].forEach(function (f) {
     var hay = [f.t, f.d, f.why || '', g, f.band, P.vtlmText(f), 'vtlm', (f.cycles || []).map(function (c) { return c.n; }).join(' ')].join(' ').toLowerCase();
-    h += '<label class="card focus" data-k="' + f.id + '" data-s="' + esc(hay) + '"><input type="checkbox" value="' + f.id + '"><span class="tick">✓</span><div class="t">' + esc(f.t) + '</div><div class="d">' + esc(f.d) + '</div><div class="meta">' + f.cycles.length + ' cycles · ' + (f.mode === 'walk' ? 'learning walks' : 'evidence checks') + ' · ' + f.band + '</div>' + (f.vtlm ? '<div class="vtl" title="' + esc(P.vtlmText(f)) + '">VTLM 2.0: ' + esc(f.vtlm.map(function (e) { return e[0]; }).join(' · ')) + '</div>' : '') + (f.curric ? '<span class="badge">Needs a documented curriculum</span>' : '') + '</label>';
+    h += '<label class="card focus" data-k="' + f.id + '" data-s="' + esc(hay) + '"><input type="checkbox" value="' + f.id + '"><span class="tick">✓</span><div class="t">' + esc(f.t) + '</div><div class="d">' + esc(f.d) + '</div><div class="meta">' + f.cycles.length + ' cycles · ' + (f.mode === 'walk' ? 'learning walks' : 'evidence checks') + ' · <span class="fband">' + f.band + '</span></div>' + (f.vtlm ? '<div class="vtl" title="' + esc(P.vtlmText(f)) + '">VTLM 2.0: ' + esc(f.vtlm.map(function (e) { return e[0]; }).join(' · ')) + '</div>' : '') + (f.curric ? '<span class="badge">Needs a documented curriculum</span>' : '') + '</label>';
   });
   $('#focusGrid').insertAdjacentHTML('beforeend', h + '</div></div>');
 });
 var curTopic = 'All';
+/* only focuses that suit the school type are listed; the band shown is cut to the school's levels */
+function paintFocusCards() {
+  $$('.focus').forEach(function (c) { var T = P.BYID[c.dataset.k]; if (!T) return; var b = P.bandFor(T.band, state.sch); c.dataset.fit = b ? '1' : ''; var e = c.querySelector('.fband'); if (e) e.textContent = b || T.band; });
+  $$('.tchip').forEach(function (c) { var g = c.dataset.topic, n = g === 'All' ? 0 : $$('.topic[data-topic="' + g + '"] .focus[data-fit="1"]').length, sp = c.querySelector('span'); if (sp) sp.textContent = n; c.classList.toggle('hide', g !== 'All' && !n); });
+  filterFocus();
+}
 function filterFocus() {
   var q = $('#focusSearch').value.trim().toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
   $$('.topic').forEach(function (sec) {
     var n = 0, topicOk = curTopic === 'All' || sec.dataset.topic === curTopic;
     sec.querySelectorAll('.focus').forEach(function (c) {
-      var ok = topicOk && q.every(function (w) { return c.dataset.s.indexOf(w) >= 0; });
+      var ok = topicOk && c.dataset.fit !== '' && q.every(function (w) { return c.dataset.s.indexOf(w) >= 0; });
       c.classList.toggle('hide', !ok); if (ok) n++;
     });
     sec.classList.toggle('hide', !n); shown += n;
   });
   $('#searchNone').classList.toggle('hide', shown > 0);
-  $('#searchCount').textContent = (q.length || curTopic !== 'All') ? shown + ' of ' + P.TEMPLATES.length + ' focuses' : P.TEMPLATES.length + ' focuses';
+  var tot = $$('.focus[data-fit="1"]').length;
+  $('#searchCount').textContent = ((q.length || curTopic !== 'All') ? shown + ' of ' + tot : tot) + ' focuses for ' + SCH_NAME[state.sch] + ' schools';
 }
 $('#focusSearch').addEventListener('input', filterFocus);
 $('#searchClear').onclick = function () { $('#focusSearch').value = ''; curTopic = 'All'; $$('.tchip').forEach(function (c) { c.setAttribute('aria-pressed', c.dataset.topic === 'All'); }); filterFocus(); $('#focusSearch').focus(); };
@@ -97,7 +123,7 @@ function paintBase() {
 /* ---------- create your own focus ---------- */
 var draft = null, IMPORT_LINK = '<div class="hint" style="margin-top:6px">Got a focus file from another school? <label class="linkbtn" for="importFocus" tabindex="0" role="button">Open a focus file</label></div>';
 function syncCustom() { if (state.custom && state.custom.t) P.BYID.custom = P.customTemplate(state.custom); else delete P.BYID.custom; }
-function blankDraft() { return { t: '', d: '', why: '', band: 'F–6', mode: 'walk', otr: false, curric: false, cycles: [{ n: '', s: '', lf: '' }, { n: '', s: '', lf: '' }] }; }
+function blankDraft() { return { t: '', d: '', why: '', band: schBand(), mode: 'walk', otr: false, curric: false, cycles: [{ n: '', s: '', lf: '' }, { n: '', s: '', lf: '' }] }; }
 function paintCustomCard() {
   var w = $('#customWrap'), c = state.custom;
   if (!c) { w.innerHTML = '<button type="button" class="card newfocus" id="newFocus"><span class="plus" aria-hidden="true">+</span><span><b>Create your own focus</b><span class="d">For a focus that is not in the list. Name it, add the practices in order and what a visit should see. The tool builds the timeline and tracker the same way.</span></span></button>'; w.insertAdjacentHTML('beforeend', IMPORT_LINK); $('#newFocus').onclick = function () { openBuilder(); }; return; }
@@ -117,7 +143,7 @@ function closeBuilder() { draft = null; $('#builder').classList.add('hide'); $('
 function paintBuilder() {
   var d = draft;
   $('#bName').value = d.t; $('#bDesc').value = d.d; $('#bWhy').value = d.why;
-  $('#bBand').value = d.band; $$('input[name="bMode"]').forEach(function (i) { i.checked = i.value === d.mode; });
+  paintBandOpts(d.band); $('#bBand').value = d.band; $$('input[name="bMode"]').forEach(function (i) { i.checked = i.value === d.mode; });
   $('#bOtr').checked = !!d.otr; $('#bOtrRow').classList.toggle('hide', d.mode !== 'walk'); $('#bCurric').checked = !!d.curric;
   $('#bPractices').innerHTML = d.cycles.map(function (x, i) {
     return '<div class="bp" data-i="' + i + '"><div class="bph"><span class="bpn">' + (i + 1) + '</span><input type="text" data-b="n" value="' + esc(x.n) + '" placeholder="Practice ' + (i + 1) + ' name, e.g. ' + (i === 0 ? 'Talk stems' : 'Partner talk routine') + '" aria-label="Practice ' + (i + 1) + ' name">' +
@@ -141,6 +167,8 @@ $('#bName').oninput = function () { draft.t = this.value; };
 $('#bDesc').oninput = function () { draft.d = this.value; };
 $('#bWhy').oninput = function () { draft.why = this.value; };
 $('#bBand').onchange = function () { draft.band = this.value; };
+function bandOpts() { return { p: [['F–6', 'Whole school (F–6)'], ['F–2', 'F–2'], ['3–6', '3–6']], s: [['7–12', 'Whole school (7–12)'], ['7–10', '7–10'], ['7–9', '7–9'], ['10–12', '10–12'], ['11–12', '11–12 (senior)']], ps: [['F–12', 'Whole school (F–12)'], ['F–6', 'Primary (F–6)'], ['7–12', 'Secondary (7–12)'], ['F–2', 'F–2'], ['3–6', '3–6'], ['7–10', '7–10'], ['11–12', '11–12 (senior)']] }[state.sch]; }
+function paintBandOpts(cur) { var o = bandOpts(); if (cur && !o.some(function (x) { return x[0] === cur; })) o = o.concat([[cur, cur]]); $('#bBand').innerHTML = o.map(function (x) { return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join(''); }
 $$('input[name="bMode"]').forEach(function (i) { i.onchange = function () { draft.mode = i.value; paintBuilder(); }; });
 $('#bOtr').onchange = function () { draft.otr = this.checked; };
 $('#bCurric').onchange = function () { draft.curric = this.checked; };
@@ -278,8 +306,9 @@ function refreshSug() {
     '<span class="sgl">Starters:</span>' + ['Our data shows ', 'Staff told us ', 'Students need to ', 'This delivers our AIP goal to '].map(function (s) { return chip('starter', s.trim() + '…', ' data-v="' + esc(s) + '"'); }).join('');
   /* levels, where seen, OTR */
   var all = toks(draft.t + ' ' + draft.d + ' ' + named.join(' '));
-  var band = SG.top ? SG.top.band : 'F–6'; if (all.some(function (t) { return /^(phonic|prep|foundation|handwrit|decod)/.test(t); })) band = 'F–2';
-  $('#sgBand').innerHTML = qName.length && band !== draft.band ? '<span class="sgl">Suggested:</span>' + chip('band', band === 'F–6' ? 'Whole school (F–6)' : band, ' data-v="' + band + '"') : '';
+  var band = SG.top ? (P.bandFor(SG.top.band, state.sch) ? SG.top.band : schBand()) : schBand(); if (state.sch !== 's' && all.some(function (t) { return /^(phonic|prep|foundation|handwrit|decod)/.test(t); })) band = 'F–2';
+  if (state.sch === 'ps' && band === 'F–12') band = schBand(); if (!bandOpts().some(function (x) { return x[0] === band; })) { var br = P.bandFor(band, state.sch); band = bandOpts().some(function (x) { return x[0] === br; }) ? br : schBand(); }
+  $('#sgBand').innerHTML = qName.length && band !== draft.band ? '<span class="sgl">Suggested:</span>' + chip('band', band === schBand() ? 'Whole school (' + band + ')' : band, ' data-v="' + band + '"') : '';
   var modeS = (SG.top && SG.top.mode === 'check') || all.some(function (t) { return CHECK_WORDS[t]; }) ? 'check' : 'walk';
   var otrS = modeS === 'walk' && (all.some(function (t) { return OTR_WORDS[t]; }) || (SG.top && SG.top.otr));
   $('#sgMode').innerHTML = (qName.length && modeS !== draft.mode ? '<span class="sgl">Suggested:</span>' + chip('mode', modeS === 'walk' ? 'In classrooms' : 'In meetings, documents or systems', ' data-v="' + modeS + '"') : '') +
@@ -762,7 +791,7 @@ $('#importFocus').onchange = function (e) {
     try {
       var j = JSON.parse(r.result), f = j && j.kind === 'focus' ? j.focus : (j && j.custom ? j.custom : j);
       if (!f || !String(f.t || '').trim() || !Array.isArray(f.cycles) || !f.cycles.length) throw new Error('bad');
-      var clean = { t: String(f.t).slice(0, 120), d: String(f.d || '').slice(0, 300), why: String(f.why || '').slice(0, 1500), band: ['F–6', 'F–2', '3–6'].indexOf(f.band) >= 0 ? f.band : 'F–6', mode: f.mode === 'check' ? 'check' : 'walk', otr: !!f.otr, curric: !!f.curric,
+      var clean = { t: String(f.t).slice(0, 120), d: String(f.d || '').slice(0, 300), why: String(f.why || '').slice(0, 1500), band: /^(F|\d+)–\d+$/.test(f.band || '') ? f.band : 'F–12', mode: f.mode === 'check' ? 'check' : 'walk', otr: !!f.otr, curric: !!f.curric,
         cycles: f.cycles.slice(0, 20).map(function (x) { return { n: String(x.n || '').slice(0, 120), s: String(x.s || '').slice(0, 1000), lf: Array.isArray(x.lf) ? x.lf.join('\n') : String(x.lf || '').slice(0, 600) }; }) };
       openBuilder(); draft = clean; paintBuilder();
       toast('Focus opened' + (j.from ? ' from ' + j.from : '') + '. Check it, change anything you like, then Save my focus.' + (state.custom ? ' Saving replaces your current own focus.' : ''));
@@ -1097,6 +1126,7 @@ function renderTlCards(p) {
   }).join('');
 }
 
+function schBand() { var R = P.SCH[state.sch] || P.SCH.p; return (R[0] === 0 ? 'F' : R[0]) + '–' + R[1]; }
 /* start term options */
 P.TERMS.forEach(function (t, i) { if (i === 0) return; $('#start').insertAdjacentHTML('beforeend', '<option value="' + i + '">' + P.termLabel(t.k) + (t.est ? ' (dates estimated)' : '') + '</option>'); });
 
@@ -1105,7 +1135,7 @@ function answers() {
   var lv = (state.levels || []).map(function (l) { return { lv: P.lvName(l.y1, l.y2), y1: l.y1, y2: l.y2, n: l.n === undefined ? '' : l.n, comp: l.y2 > l.y1 }; });
   var used = lv.filter(function (l) { return +l.n > 0; });
   if (!used.length) used = lv.map(function (l) { return { lv: l.lv, y1: l.y1, y2: l.y2, n: '', comp: l.comp }; });
-  return { school: $('#school').value.trim(), students: $('#students').value, team: state.team, teamSplit: state.teamSplit, leader: (P.normTeam({ team: state.team }).filter(function (x) { return x.areas.indexOf('lead') >= 0; })[0] || {}).role, support: $('#support').value, kis: $('#kis').value.trim(), levels: used,
+  return { sch: state.sch, school: $('#school').value.trim(), students: $('#students').value, team: state.team, teamSplit: state.teamSplit, leader: (P.normTeam({ team: state.team }).filter(function (x) { return x.areas.indexOf('lead') >= 0; })[0] || {}).role, support: $('#support').value, kis: $('#kis').value.trim(), levels: used,
     rawLevels: lv, focus: state.focus.slice(), startIdx: +$('#start').value, startMode: val('smode') || 'term', startDate: $('#startDate').value || '', len: +val('len'), prep: val('prep') === 'yes', cyc: +val('cyc'), meet: +val('meet'), walk: +val('walk'), coach: val('coach'), base: state.base, curric: val('curric'), explore: state.explore, edits: state.edits, colours: state.colours, custom: state.custom, review: state.review };
 }
 function apply(a) {
@@ -1113,7 +1143,7 @@ function apply(a) {
   var raw = a.rawLevels || [];
   if (raw.length && raw[0].y1 !== undefined) state.levels = raw.map(function (l) { return { y1: +l.y1, y2: +l.y2, n: l.n }; });
   else { var had = raw.filter(function (l) { return +l.n > 0; }); state.levels = had.length ? had.map(function (l) { var y = P.lvYears(l); return { y1: y[0], y2: y[1], n: +l.n }; }) : null; }
-  paintLevels();
+  setSch(P.schOf(a), true);
   state.custom = a.custom && a.custom.t ? a.custom : null; syncCustom();
   state.focus = (a.focus || []).filter(function (k) { return P.BYID[k]; }); state.base = a.base || null;
   if (a.startIdx) $('#start').value = a.startIdx;
@@ -1741,7 +1771,7 @@ window.addEventListener('appinstalled', function () { $('#installBtn').classList
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
 
 $('#howN').textContent = P.TEMPLATES.length;
-filterFocus();
+paintFocusCards();
 go('t0');
 glossAll();
 })();

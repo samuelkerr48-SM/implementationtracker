@@ -18,7 +18,7 @@
 <header>
   <span class="logo" id="logo"></span>
   <div><h1>Implementation Planner</h1><div class="sub"><span id="hdrPlan" class="hplan"></span><span id="hdrSchool">Made by the regional workforce to support schools</span></div></div>
-  <span class="mockflag" style="margin-left:auto">Version 1.0</span>
+  <span class="mockflag" style="margin-left:auto">Version 1.1</span>
   <button class="theme hide" id="installBtn" type="button">⬇ Install app</button>
   <button class="theme" id="colourBtn" aria-haspopup="true" aria-expanded="false" aria-controls="colourPanel">Colours</button>
   <button class="theme" id="themeBtn" aria-label="Switch light or dark">◐ Light / dark</button>
@@ -102,7 +102,7 @@
   <div class="grid">
     <div class="card">
       <label class="f" for="school">School name</label>
-      <input type="text" id="school" placeholder="e.g. Riverbend Primary School">
+      <input type="text" id="school" placeholder="e.g. Riverbend College">
       <div class="hint">Shown on the tracker only. Learning walk data never records class or teacher names.</div>
       <label class="f" style="margin-top:12px" for="students">Students (approx.)</label>
       <input type="number" id="students" min="1" placeholder="e.g. 80">
@@ -111,12 +111,15 @@
       </div>
     </div>
     <div class="card">
-      <label class="f">Classes</label>
-      <div class="lvp">Start from: <button type="button" class="linkbtn" data-lvp="single">Single year levels</button> · <button type="button" class="linkbtn" data-lvp="pairs">F, 1/2, 3/4, 5/6</button> · <button type="button" class="linkbtn" data-lvp="odd">F/1, 2/3, 4/5/6</button></div>
+      <label class="f">School type</label>
+      <div class="seg" id="schSeg" role="group" aria-label="School type"><button type="button" data-sch="p" aria-pressed="true">Primary (F–6)</button><button type="button" data-sch="s" aria-pressed="false">Secondary (7–12)</button><button type="button" data-sch="ps" aria-pressed="false">P–12</button></div>
+      <div class="hint">Sets the year levels and lists only the focuses that suit this school.</div>
+      <label class="f" style="margin-top:12px">Classes</label>
+      <div class="lvp" id="lvPresets"></div>
       <div class="classes" id="classes"></div>
       <button type="button" class="btn ghost sm" id="lvAdd" style="margin-top:8px">+ Add a level</button>
       <div class="hint" id="lvNote"></div>
-      <div class="hint">Choose any split from the level list, including three-year composites such as 4/5/6. Leave Classes blank if you are not sure.</div>
+      <div class="hint" id="lvHelp"></div>
     </div>
     <div class="card wide">
       <label class="f">Leadership team</label>
@@ -152,7 +155,7 @@
       <div><label class="f" for="bWhy">Why this focus (optional)</label><textarea id="bWhy" rows="4" placeholder="The data or evidence that led to it, e.g. our Prep oral language screener and student voice."></textarea><div class="sgrow" id="sgWhy"></div></div>
     </div>
     <div class="g2" style="margin-top:10px">
-      <div><label class="f" for="bBand">Which levels?</label><select id="bBand"><option value="F–6">Whole school (F–6)</option><option value="F–2">F–2</option><option value="3–6">3–6</option></select><div class="sgrow" id="sgBand"></div>
+      <div><label class="f" for="bBand">Which levels?</label><select id="bBand"></select><div class="sgrow" id="sgBand"></div>
         <label class="cxl" style="margin-top:10px"><input type="checkbox" id="bCurric"> Needs a documented curriculum first</label></div>
       <div><label class="f">Where will you see it?</label>
         <div class="opts"><label><input type="radio" name="bMode" value="walk"><span>In classrooms (learning walks)</span></label><label><input type="radio" name="bMode" value="check"><span>In meetings, documents or systems (evidence checks)</span></label></div>

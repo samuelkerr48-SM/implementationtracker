@@ -3,6 +3,8 @@
 Made by the regional workforce to support schools. Schools do not use the planner directly:
 regional staff work through it with a school's leaders and give the school the files it produces.
 
+Choose the school type (primary F–6, secondary 7–12 or P–12) and its classes; the focus library then
+lists only the focuses that suit that school, with year levels cut to the school's levels.
 Pick a focus (or create your own), answer a few key questions, and the planner lays out the
 cycles, meetings and learning walks term by term. From there you can download:
 

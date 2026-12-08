@@ -38,7 +38,7 @@ var FILLER = { n: 'Embed and sustain', s: 'Refresh the weakest practices from ea
 function defaults() {
   return { school: '', leader: 'U.L./Curric. Leader', students: '', support: 'no', kis: '',
     levels: [{lv:'Prep',n:'',comp:false},{lv:'Year 1',n:'',comp:false},{lv:'Year 2',n:'',comp:false},{lv:'Year 3',n:'',comp:false},{lv:'Year 4',n:'',comp:false},{lv:'Year 5',n:'',comp:false},{lv:'Year 6',n:'',comp:false}],
-    focus: ['tcr'], startIdx: 1, len: 4, prep: true, cyc: 5, meet: 3, walk: 3, coach: 'opt', base: null, curric: 'partly' };
+    sch: 'p', focus: ['tcr'], startIdx: 1, len: 4, prep: true, cyc: 5, meet: 3, walk: 3, coach: 'opt', base: null, curric: 'partly' };
 }
 
 /* ---------- planning ---------- */
@@ -54,7 +54,7 @@ function customTemplate(c) {
   });
   if (!cyc.length) cyc = [{ n: 'First practice', s: 'Agree the steps that will be done the same way every time.', lf: defLf.slice() }];
   var t = String(c.t || '').trim() || 'Our focus';
-  return { id: 'custom', group: 'Your own', t: t, band: ['F–6', 'F–2', '3–6'].indexOf(c.band) >= 0 ? c.band : 'F–6', mode: mode, curric: !!c.curric, otr: otr, own: true,
+  return { id: 'custom', group: 'Your own', t: t, band: /^(F|\d+)–\d+$/.test(c.band || '') ? c.band : 'F–12', mode: mode, curric: !!c.curric, otr: otr, own: true,
     d: String(c.d || '').trim() || 'A focus created by the school.',
     why: String(c.why || '').trim() || 'Why this matters for our students: add the data and evidence that led to this focus.',
     toa: ['leaders give clear guidance, PL time and support for one practice at a time,', 'teachers will use the agreed ' + t + ' practices consistently in every ' + (mode === 'walk' ? 'lesson' : 'team') + ',', 'students will benefit in ways we can see in our data.'],
@@ -126,12 +126,14 @@ function plan(a) {
   function who(area) { return jn.apply(null, people(area)) || lead; }
   function whoOr(area, fb) { return jn.apply(null, people(area)) || fb; }
   var wPL = who('pl'), wCoach = who('coach'), wWalk = who('walks'), wRes = who('res'), wOps = whoOr('ops', 'Principal');
-  var band = F.every(function (f) { return f.band === 'F–2'; }) ? 'F–2' : (F.every(function (f) { return f.band === '3–6'; }) ? '3–6' : 'F–6');
+  var sch = schOf(a), SR = SCH[sch], fr = F.map(function (f) { return bandRange(f.band); });
+  var BR = [Math.max(SR[0], Math.min.apply(null, fr.map(function (r) { return r[0]; }))), Math.min(SR[1], Math.max.apply(null, fr.map(function (r) { return r[1]; })))];
+  if (BR[0] > BR[1]) BR = SR.slice();
+  var band = BR[0] === BR[1] ? lvName(BR[0], BR[0]) : rangeLabel(BR[0], BR[1]);
   var levels = (a.levels || []).filter(function (l) { return (l.lv || l.y1 !== undefined) && (l.n === '' || l.n === null || l.n === undefined || +l.n > 0); })
     .map(function (l) { var y = lvYears(l); return { lv: lvName(y[0], y[1]), n: l.n === undefined ? '' : l.n, y1: y[0], y2: y[1], comp: y[1] > y[0] }; })
     .sort(function (x, y) { return x.y1 - y.y1 || x.y2 - y.y2; });
-  if (band === 'F–2') levels = levels.filter(function (l) { return l.y1 <= 2; });
-  if (band === '3–6') levels = levels.filter(function (l) { return l.y2 >= 3; });
+  levels = levels.filter(function (l) { return overlap([l.y1, l.y2], BR); });
   var levelNames = levels.map(function (l) { return l.lv; });
   var classes = levels.reduce(function (s, l) { return s + (+l.n || 0); }, 0);
   var composite = levels.some(function (l) { return l.comp && (l.n === '' || +l.n > 0); });
@@ -237,7 +239,7 @@ function plan(a) {
 
   /* key dates */
   var events = [];
-  terms.forEach(function (t) { F.forEach(function (f) { (f.events || []).forEach(function (e) { if (e.tn === t.tn && e.w1 <= t.weeks && inPlan(t, e.w2) && inPlan(t, e.w1)) events.push({ term: t, w1: e.w1, w2: Math.min(e.w2, t.weeks), t: e.t }); }); }); });
+  terms.forEach(function (t) { F.forEach(function (f) { (f.events || []).forEach(function (e) { if (e.lv && !overlap(bandRange(e.lv), BR)) return; if (e.tn === t.tn && e.w1 <= t.weeks && inPlan(t, e.w2) && inPlan(t, e.w1)) events.push({ term: t, w1: e.w1, w2: Math.min(e.w2, t.weeks), t: e.t }); }); }); });
   var seen = {}; events = events.filter(function (e) { var k = e.term.k + e.t; if (seen[k]) return false; seen[k] = 1; return true; });
 
   /* actions */
@@ -331,8 +333,9 @@ function plan(a) {
   var suggest = [];
   F.forEach(function (f) { (f.suggest || []).forEach(function (id) { if (a.focus.indexOf(id) < 0 && suggest.indexOf(id) < 0 && BYID[id]) suggest.push(id); }); });
   if (needCurric && a.focus.indexOf('curriculum') < 0 && suggest.indexOf('curriculum') < 0) suggest.unshift('curriculum');
+  suggest = suggest.filter(function (id) { return bandFor(BYID[id].band, sch); });
 
-  return { start: st, endW: endW, explore: X, exploreTerm: xt, exploreW: xw, exploreReady: nReady, F: F, lead: lead, team: team, whoPL: wPL, whoOps: wOps, band: band, levels: levels, levelNames: levelNames, classes: classes, composite: composite, terms: terms, prepTerm: prepTerm, sustainTerm: sustainTerm, allTerms: allTerms,
+  return { start: st, endW: endW, explore: X, exploreTerm: xt, exploreW: xw, exploreReady: nReady, F: F, lead: lead, team: team, whoPL: wPL, whoOps: wOps, band: band, bandRange: BR, sch: sch, levels: levels, levelNames: levelNames, classes: classes, composite: composite, terms: terms, prepTerm: prepTerm, sustainTerm: sustainTerm, allTerms: allTerms,
     cycles: cycles, leftover: leftover, meetings: meetings, walks: walks, baseWalk: baseWalk, moved: Object.keys(MV).length, events: events, actions: A, warnings: warn, suggest: suggest,
     stale: stale, skipped: skipped, review: RV, mode: mode, walkName: walkName, walkWord: walkWord, otr: otr, coach: coach, base: base, needCurric: needCurric };
 }
@@ -352,9 +355,17 @@ function AREA_TEXT(k, P) {
   return ({ lead: 'owns the plan and decides at each checkpoint with the Principal', pl: 'runs meetings and PL: launches each cycle, models the codified steps', coach: 'leads instructional coaching' + (P.coach === 'none' ? ' (if added)' : ''),
     walks: 'runs ' + P.walkWord + 's, collects and summarises the data', ops: 'organises the PL cycle: calendar, CRT cover, rooms and school visits', res: 'prepares resources, guides, planning templates and induction' })[k] || k;
 }
+/* bands: 'F–6', '7–10', 'F–12' etc. as a range of year levels (F = 0) */
+var SCH = { p: [0, 6], s: [7, 12], ps: [0, 12] };
+function bandRange(b) { var m = String(b || '').match(/^(F|\d+)\s*[–-]\s*(\d+)$/); if (!m) return [0, 12]; return [m[1] === 'F' ? 0 : +m[1], +m[2]]; }
+function rangeLabel(lo, hi) { return (lo === 0 ? 'F' : lo) + '–' + hi; }
+function overlap(r1, r2) { return r1[0] <= r2[1] && r2[0] <= r1[1]; }
+/* the levels a focus covers in this school: its band cut to the school's range */
+function bandFor(b, sch) { var r = bandRange(b), s = SCH[sch] || SCH.p; if (!overlap(r, s)) return null; var lo = Math.max(r[0], s[0]), hi = Math.min(r[1], s[1]); return lo === hi ? lvName(lo, lo) : rangeLabel(lo, hi); }
+function schOf(a) { if (a && SCH[a.sch]) return a.sch; var lv = (a && a.levels) || [], lo = 99, hi = -1; lv.forEach(function (l) { var y = lvYears(l); lo = Math.min(lo, y[0]); hi = Math.max(hi, y[1]); }); return hi < 0 ? 'p' : lo >= 7 ? 's' : hi >= 7 ? 'ps' : 'p'; }
 function lvYears(l) {
   if (l.y1 !== undefined && l.y1 !== null && l.y1 !== '') return [+l.y1, l.y2 === undefined || l.y2 === '' ? +l.y1 : +l.y2];
-  var ys = String(l.lv || '').replace(/Year\s*/gi, '').split(/[\/\-–]/).map(function (s) { s = s.trim(); return /^(prep|f|p|foundation)$/i.test(s) ? 0 : parseInt(s, 10); }).filter(function (n) { return n >= 0 && n <= 6; });
+  var ys = String(l.lv || '').replace(/Year\s*/gi, '').split(/[\/\-–]/).map(function (s) { s = s.trim(); return /^(prep|f|p|foundation)$/i.test(s) ? 0 : parseInt(s, 10); }).filter(function (n) { return n >= 0 && n <= 12; });
   if (!ys.length) ys = [0];
   return [Math.min.apply(null, ys), Math.max.apply(null, ys)];
 }
@@ -599,7 +610,7 @@ function buildWb(ExcelJS, a) {
     var ws = sheet(x.name); title2(ws, x.title, x.sub || '', x.cols.length);
     header(ws, 5, x.cols.map(function (k) { return k.h; }), x.cols.map(function (k) { return k.w || 14; }), 36);
     var pre = x.pre || [];
-    if (x.matrix) { pre = []; var lv = P.levelNames.length ? P.levelNames : ['F–6']; x.matrix.rows.forEach(function (ra) { lv.forEach(function (l) { pre.push([ra, l]); }); }); }
+    if (x.matrix) { pre = []; var lv = P.levelNames.length ? P.levelNames : [P.band]; x.matrix.rows.forEach(function (ra) { lv.forEach(function (l) { pre.push([ra, l]); }); }); }
     var n = Math.max(x.rows || 0, pre.length + (x.matrix ? 0 : 5)), last = 5 + n;
     for (var r3 = 6; r3 <= last; r3++) {
       x.cols.forEach(function (k, j) {
@@ -737,6 +748,6 @@ function buildWb(ExcelJS, a) {
   return wb;
 }
 
-var API = { startOf: startOf, EXPLORE_READY: EXPLORE_READY, vtlmText: vtlmText, customTemplate: customTemplate, TEMPLATES: TEMPLATES, AREAS: AREAS, lvYears: lvYears, lvName: lvName, normTeam: normTeam, personLabel: personLabel, BYID: BYID, TERMS: TERMS, termLabel: termLabel, wkDate: wkDate, defaults: defaults, plan: plan, buildWorkbook: buildWorkbook };
+var API = { SCH: SCH, bandRange: bandRange, bandFor: bandFor, schOf: schOf, overlap: overlap, startOf: startOf, EXPLORE_READY: EXPLORE_READY, vtlmText: vtlmText, customTemplate: customTemplate, TEMPLATES: TEMPLATES, AREAS: AREAS, lvYears: lvYears, lvName: lvName, normTeam: normTeam, personLabel: personLabel, BYID: BYID, TERMS: TERMS, termLabel: termLabel, wkDate: wkDate, defaults: defaults, plan: plan, buildWorkbook: buildWorkbook };
 if (typeof module !== 'undefined') module.exports = API; else root.Planner = API;
 })(typeof window !== 'undefined' ? window : this);
