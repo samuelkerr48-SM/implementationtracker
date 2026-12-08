@@ -338,14 +338,14 @@ function paintOwnFit() {
   var box = $('#ownFit'); if (!box) return;
   if (state.focus.indexOf('custom') < 0 || !state.custom) { box.innerHTML = ''; return; }
   var a = answers(), n = P.BYID.custom.cycles.length, cur = P.plan(a), best = null, opts = [];
-  [1, 2, 4, 6].forEach(function (len) { [4, 5, 10].forEach(function (cyc) {
+  LENS.forEach(function (len) { [3, 4, 5, 6, 10].forEach(function (cyc) {
     var t = {}; for (var k in a) t[k] = a[k]; t.len = len; t.cyc = cyc; t.edits = { f: {}, cyc: {}, act: {}, add: [], move: {} };
     var p = P.plan(t); if (!p || p.leftover.length) return;
     var extra = p.cycles.length - n, sc = extra * 10 + (cyc === 5 ? 0 : 3) + len;
     opts.push({ len: len, cyc: cyc, cycles: p.cycles.length, extra: extra, sc: sc });
   }); });
   opts.sort(function (x, y) { return x.sc - y.sc; }); best = opts[0];
-  var LEN = { 1: '1 term', 2: '1 semester', 4: '12 months', 6: '18 months' }, CYC = { 4: '4-week cycles', 5: '5-week cycles', 10: 'term-long cycles' };
+  var LEN = LENL, CYC = {}; CYCS.forEach(function (c) { CYC[c] = cycName(c); });
   var now = cur ? (cur.leftover.length ? cur.leftover.length + ' of your practices do not fit the current settings.' : 'Current settings give ' + cur.cycles.length + ' cycles: your ' + n + ' practice' + (n > 1 ? 's' : '') + (cur.cycles.length > n ? ' plus ' + (cur.cycles.length - n) + ' to revisit and embed them' : '') + '.') : '';
   var isBest = best && best.len === a.len && best.cyc === a.cyc;
   box.innerHTML = '<div class="card ownfit"><b>Your focus: ' + esc(P.BYID.custom.t) + '</b> has ' + n + ' practice' + (n > 1 ? 's' : '') + '. ' + esc(now) +
@@ -727,7 +727,9 @@ $('#newPlan').onclick = function () { newPlan({}, 't1'); };
 $('.hmopen').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#loadFile').click(); } });
 
 /* ---------- step summaries, ticks and running totals ---------- */
-var LENL = { 1: '1 term', 2: '1 semester', 4: '12 months', 6: '18 months' };
+var LENS = [1, 2, 4, 6, 8], CYCS = [2, 3, 4, 5, 6, 10];
+function cycName(c) { return c >= 10 ? 'term-long cycles' : c + '-week cycles'; }
+var LENL = { 1: '1 term', 2: '1 semester', 4: '12 months', 6: '18 months', 8: '2 years' };
 function paintSums() {
   var p = cur(), a = answers(), max = p ? (p.max || 1) : 0;
   var cls = (state.levels || []).reduce(function (s, l) { return s + (+l.n || 0); }, 0), leads = (state.team || []).length;
@@ -742,7 +744,7 @@ function paintSums() {
   var txt = pl ? 'So far: ' + pl.cycles.length + ' cycles · ' + pl.meetings.length + ' meetings · ' + pl.walks.length + (pl.mode === 'check' ? ' evidence checks' : ' learning walks') + (pl.leftover.length ? ' · ' + pl.leftover.length + ' practice(s) do not fit' : '') : 'Choose a focus to see the plan take shape.';
   $$('.sofar').forEach(function (s) { s.textContent = txt; });
   $('#hdrPlan').textContent = p ? planTitle(a) : '';
-  if (pl) [1, 2, 4, 6].forEach(function (len) {
+  if (pl) LENS.forEach(function (len) {
     var t = {}; for (var k2 in a) t[k2] = a[k2]; t.len = len; t.edits = { f: a.edits.f, cyc: a.edits.cyc, act: {}, add: [], move: {} };
     var q = P.plan(t), el = $('.cnt[data-len="' + len + '"]'); if (!q || !el) return;
     el.textContent = q.cycles.length + ' cycles' + (q.leftover.length ? ' · ' + q.leftover.length + ' won’t fit' : '');
@@ -750,7 +752,7 @@ function paintSums() {
 }
 
 /* ---------- Your plan: adjust panel (side by side on a computer) ---------- */
-var ADJ = [['Plan length', 'len', [[1, 'Term'], [2, 'Semester'], [4, '12 mths'], [6, '18 mths']]], ['Cycle length', 'cyc', [[4, '4 wks'], [5, '5 wks'], [10, 'Term']]], ['Meetings a term', 'meet', [[1, '1'], [2, '2'], [3, '2–3'], [5, '2-weekly']]], ['Learning walks a term', 'walk', [[1, '1'], [2, '2'], [3, '3']]], ['Coaching', 'coach', [['none', 'None'], ['opt', 'Optional'], ['all', 'Everyone']]]];
+var ADJ = [['Plan length', 'len', [[1, 'Term'], [2, 'Sem.'], [4, '1 yr'], [6, '18 mo'], [8, '2 yrs']]], ['Cycle length (weeks)', 'cyc', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [10, 'Term']]], ['Meetings a term', 'meet', [[1, '1'], [2, '2'], [3, '2–3'], [5, '2-weekly']]], ['Learning walks a term', 'walk', [[1, '1'], [2, '2'], [3, '3']]], ['Coaching', 'coach', [['none', 'None'], ['opt', 'Optional'], ['all', 'Everyone']]]];
 function paintAdjust() {
   var a = answers();
   $('#adjustBody').innerHTML = ADJ.map(function (g) {
@@ -841,7 +843,7 @@ function apply(a) {
 function hdr() { var v = $('#school').value.trim(); $('#hdrSchool').textContent = v || 'Made by the regional workforce to support schools'; try { paintSums(); } catch (e) {} }
 $('#school').oninput = function () { hdr(); save(); };
 function moreSum() {
-  var a = answers(), cyc = { 4: '4-week cycles', 5: '5-week cycles', 10: 'term-long cycles' }[a.cyc] || '', coach = { none: 'no coaching', opt: 'optional coaching', all: 'coaching for every teacher' }[a.coach] || '';
+  var a = answers(), cyc = a.cyc ? cycName(a.cyc) : '', coach = { none: 'no coaching', opt: 'optional coaching', all: 'coaching for every teacher' }[a.coach] || '';
   $('#moreSum').textContent = [a.prep === false ? 'prepare in Weeks 1–2' : 'prepare the term before', cyc, a.walk + ' learning walk' + (a.walk > 1 ? 's' : '') + ' a term', coach, { yes: 'curriculum agreed', partly: 'curriculum in progress', no: 'curriculum not yet agreed' }[a.curric]].filter(Boolean).join(' · ');
 }
 document.addEventListener('change', function () { try { moreSum(); } catch (e) {} });
@@ -1208,8 +1210,8 @@ function renderIdeas(p, a) {
   var I = [], n = countEdits();
   function add(t, b, fn) { I.push({ t: t, b: b, fn: fn }); }
   if (p.leftover.length) {
-    var need = p.leftover.length, opts = [1, 2, 4, 6].filter(function (x) { return x > a.len; });
-    if (opts.length) add(need + ' cycle(s) do not fit (' + p.leftover.map(function (x) { return x.c.n; }).join(', ') + '). A longer plan brings them in.', 'Make it ' + ({ 2: '1 semester', 4: '12 months', 6: '18 months' })[opts[0]], function () { setVal('len', opts[0]); });
+    var need = p.leftover.length, opts = LENS.filter(function (x) { return x > a.len; });
+    if (opts.length) add(need + ' cycle(s) do not fit (' + p.leftover.map(function (x) { return x.c.n; }).join(', ') + '). A longer plan brings them in.', 'Make it ' + LENL[opts[0]], function () { setVal('len', opts[0]); });
     if (a.cyc > 4) add('Shorter cycles fit more practices in, but leave less time for each to become a habit.', 'Use 4-week cycles', function () { setVal('cyc', 4); });
   }
   if (!n.why) add('The Theory of Action is generic. Staff own it more when it names your students, your data and what teachers will do.', 'Edit Theory of Action', function () { openSection('why'); });

@@ -5,12 +5,13 @@
 var TEMPLATES = root.TEMPLATES || (typeof require !== 'undefined' ? require('./templates.js').TEMPLATES : []);
 var BYID = {}; TEMPLATES.forEach(function (t) { BYID[t.id] = t; });
 
-/* ---------- term dates (2026–2027 official; later estimated) ---------- */
+/* ---------- term dates (2026–2027 official; 2028–2030 estimated) ---------- */
 var TERMS = [
  ['2026 T4','2026-10-05','2026-12-18',0],
  ['2027 T1','2027-01-27','2027-03-25',0],['2027 T2','2027-04-12','2027-06-25',0],['2027 T3','2027-07-12','2027-09-17',0],['2027 T4','2027-10-04','2027-12-17',0],
  ['2028 T1','2028-01-28','2028-03-31',1],['2028 T2','2028-04-18','2028-06-30',1],['2028 T3','2028-07-17','2028-09-22',1],['2028 T4','2028-10-09','2028-12-20',1],
- ['2029 T1','2029-01-29','2029-03-29',1],['2029 T2','2029-04-16','2029-06-29',1],['2029 T3','2029-07-16','2029-09-21',1],['2029 T4','2029-10-08','2029-12-20',1]
+ ['2029 T1','2029-01-29','2029-03-29',1],['2029 T2','2029-04-16','2029-06-29',1],['2029 T3','2029-07-16','2029-09-21',1],['2029 T4','2029-10-08','2029-12-20',1],
+ ['2030 T1','2030-01-29','2030-04-05',1],['2030 T2','2030-04-23','2030-06-28',1],['2030 T3','2030-07-15','2030-09-20',1],['2030 T4','2030-10-07','2030-12-20',1]
 ].map(function (a) {
   var f = new Date(a[1] + 'T00:00:00Z'), l = new Date(a[2] + 'T00:00:00Z');
   var mon = new Date(f.getTime() - ((f.getUTCDay() + 6) % 7) * 864e5);
@@ -98,7 +99,7 @@ function plan(a) {
     var w = (ti === 0 && !prepTerm) ? 3 : 1;
     while (w <= t.weeks) {
       var ln = Math.min(L, t.weeks - w + 1), rem = t.weeks - (w + ln - 1);
-      if (rem > 0 && rem < 3) ln = t.weeks - w + 1;
+      if (rem > 0 && rem < Math.min(3, L)) ln = t.weeks - w + 1;
       var fj = qi - queue.length, src = queue.length ? queue[fj % queue.length] : null;
       var it = queue[qi] || { f: src ? src.f : F[0], key: 'fill:' + fj, c: src && fj < queue.length ? { n: 'Revisit and embed: ' + src.c.n, s: 'Use ' + (src.f.mode === 'walk' ? 'learning walk' : 'evidence check') + ' data to strengthen this practice where it is weakest; re-model, rehearse and coach; induct new staff.', lf: src.c.lf } : FILLER };
       var ce = (E.cyc || {})[it.key] || {};

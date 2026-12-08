@@ -632,7 +632,7 @@ body.has-ban .toast{bottom:110px}
   <div class="card ess">
     <div class="q"><label class="f" for="start">When does delivery start?</label><select id="start"></select></div>
     <div class="q"><label class="f">How long is the plan?</label>
-      <div class="opts"><label><input type="radio" name="len" value="1"><span>1 term <small class="cnt" data-len="1"></small></span></label><label><input type="radio" name="len" value="2"><span>1 semester <small class="cnt" data-len="2"></small></span></label><label><input type="radio" name="len" value="4" checked><span>12 months <small class="cnt" data-len="4"></small></span></label><label><input type="radio" name="len" value="6"><span>18 months <small class="cnt" data-len="6"></small></span></label></div></div>
+      <div class="opts"><label><input type="radio" name="len" value="1"><span>1 term <small class="cnt" data-len="1"></small></span></label><label><input type="radio" name="len" value="2"><span>1 semester <small class="cnt" data-len="2"></small></span></label><label><input type="radio" name="len" value="4" checked><span>12 months <small class="cnt" data-len="4"></small></span></label><label><input type="radio" name="len" value="6"><span>18 months <small class="cnt" data-len="6"></small></span></label><label><input type="radio" name="len" value="8"><span>2 years <small class="cnt" data-len="8"></small></span></label></div></div></div>
     <div class="q"><label class="f">Meetings per term for this work</label>
       <div class="opts"><label><input type="radio" name="meet" value="1"><span>1</span></label><label><input type="radio" name="meet" value="2"><span>2</span></label><label><input type="radio" name="meet" value="3" checked><span>2–3</span></label><label><input type="radio" name="meet" value="5"><span>Every 2 weeks</span></label></div>
       <div class="hint">Cycles that start between meetings launch with a short briefing and a one-page guide.</div></div>
@@ -644,7 +644,8 @@ body.has-ban .toast{bottom:110px}
         <div class="q"><label class="f">Prepare in the term before?</label>
           <div class="opts"><label><input type="radio" name="prep" value="yes" checked><span>Yes</span></label><label><input type="radio" name="prep" value="no"><span>No, prepare in Weeks 1–2</span></label></div></div>
         <div class="q"><label class="f">How long is each cycle?</label>
-          <div class="opts"><label><input type="radio" name="cyc" value="4"><span>4 weeks</span></label><label><input type="radio" name="cyc" value="5" checked><span>5 weeks</span></label><label><input type="radio" name="cyc" value="10"><span>A term</span></label></div></div>
+          <div class="opts"><label><input type="radio" name="cyc" value="2"><span>2 weeks</span></label><label><input type="radio" name="cyc" value="3"><span>3 weeks</span></label><label><input type="radio" name="cyc" value="4"><span>4 weeks</span></label><label><input type="radio" name="cyc" value="5" checked><span>5 weeks</span></label><label><input type="radio" name="cyc" value="6"><span>6 weeks</span></label><label><input type="radio" name="cyc" value="10"><span>A term</span></label></div>
+          <div class="hint">Cycles stay inside a term. Shorter cycles fit more practices in but leave less time for each to become a habit; 4–6 weeks suits most practices.</div></div></div>
       </div>
       <div class="card">
         <div class="q"><label class="f">Learning walks (or evidence checks) per term</label>
@@ -1375,6 +1376,27 @@ var TEMPLATES = [
  measures:[["Families who understand how to support learning at home","Family survey",0.8],["Families receiving a positive contact each term","Contact log",0.9],["Attendance at information sessions","Session records",null]],
  suggest:["attendance","transitions"],sources:["EEF (2018), Working with Parents to Support Children's Learning"]},
 
+/* ---------------- ADDED: VLP MATHS TOOLS ---------------- */
+{id:"vlptools",group:"Maths",high:false,t:"VLP Maths Tools",band:"F–6",mode:"walk",curric:true,otr:true,
+ d:"Using the VLP Maths Tools in every class: the Repository for the year overview, lesson planners and slides; the Daily Review for retrieval; the Quadrant Check to check what is sticking; the Number Fact Fluency tool; and school edits shared through the school folder.",
+ why:"The Victorian Lesson Plans give every teacher a sequenced, explicit maths program, and the VLP Maths Tools make it practical: one year overview, ready lesson planners and slides, daily retrieval built from lessons already taught, and regular checks of what students remember. Using the tools the same way across the school keeps the curriculum consistent and frees teachers' time for preparing to teach and responding to data.",
+ toa:["leaders set up the VLP Maths Tools and the school folder, agree the year overview and give teams time to plan with them,","teachers will plan and teach from the VLP sequences, open lessons with the Daily Review, use the Quadrant Check and fluency practice, and share their changes as school edits,","students will be taught a consistent, sequenced maths program, remember more of it, and gaps will be found and closed sooner."],
+ base:["VLP Tools Setup checklist (what is in place)","Learning walk: current maths lessons","Staff survey: confidence with the tools","PAT Maths"],
+ cycles:[
+  {n:"Set up the tools and the school folder",s:"Open the VLP Maths Tools (Primary) from the GitHub link; add the VLP files once in each browser; connect the Teaching and Learning folder by dragging it in; check VLP Resources holds the data file, Lesson slides and Retrieval slides.",lf:["Every teacher can open the tools","VLP files added in each teacher's browser","School folder connected","Slides open from VLP Resources"]},
+  {n:"Agree the year overview",s:"Each level team checks the year overview against the school's plan, reorders units only where the sequence check allows, and the leader saves it as a school edit.",lf:["Year overview agreed for each level","Sequence check shows no broken links","Composite classes have an agreed overview","Saved as a school edit"]},
+  {n:"Plan and teach from the Repository",s:"Teams download the lesson planner and VLP lesson slides for the coming week, prepare to teach together, and teach the lessons as written before adapting them.",lf:["Lesson matches the year overview","VLP lesson slides used","Planner prepared before teaching","Inclusion adjustments planned (some students, specific students)"]},
+  {n:"Daily Review in every lesson",s:"Open each maths lesson with the Daily Review built from lessons already taught; keep Interleave on; every student responds; teacher acts on errors.",lf:["Lesson opens with the Daily Review","Slides come from lessons already taught","Every student responds","Teacher acts on errors"]},
+  {n:"Quadrant Check and responding",s:"Make a Quadrant Check (this week, 2 weeks ago, 4 weeks ago, a year ago) every 2–3 weeks; mark it in the tool; use the traffic lights to reteach, add to review or backfill.",lf:["Quadrant Check given on schedule","Results marked in the tool","Red and amber lessons retaught or added to review","Results discussed in the team"]},
+  {n:"Number fact fluency",s:"Use the Number Fact Fluency tool for daily practice sheets at each student's level; check fluency every few weeks and move students on.",lf:["Daily fluency practice","Sheets matched to each student's level","Fluency checked on schedule","Every student practises"]},
+  {n:"School edits and shared changes",s:"Teachers suggest changes and their own lessons for the school when they save; the leader reviews Proposed edits and saves school edits so every teacher refreshes to the same version.",lf:["Teachers' changes proposed through the tool","Leader reviews proposed edits","School edits saved for all teachers","Teachers refresh to the shared version"]}],
+ measures:[["Classes teaching from the agreed VLP year overview","Learning walks",1],["Maths lessons opening with the Daily Review","Learning walks",0.9],["Lessons green (80% or more) on the Quadrant Check","Quadrant Check results",0.7],["PAT Maths: at or above expected","PAT Maths",null]],
+ events:[{tn:4,w1:5,w2:7,t:"PAT Maths"}],
+ extras:[{name:"VLP Tools Setup",title:"VLP Maths Tools set-up by level",sub:"One row per level or team. Choose a status for each step.",rows:20,
+  cols:[{h:"Level / team",w:12,t:"levels"},{h:"Tools open on every teacher's computer",w:13,t:"list",o:["Not started","In progress","Done"]},{h:"VLP files added",w:11,t:"list",o:["Not started","In progress","Done"]},{h:"School folder connected",w:11,t:"list",o:["Not started","In progress","Done"]},{h:"Year overview agreed",w:11,t:"list",o:["Not started","Draft","Agreed"]},{h:"Daily Review in use",w:10,t:"list",o:["Y","N"]},{h:"Quadrant Check in use",w:10,t:"list",o:["Y","N"]},{h:"Fluency tool in use",w:10,t:"list",o:["Y","N"]},{h:"Notes",w:30}],
+  summary:[{label:"Year overview agreed",col:5,vals:["Not started","Draft","Agreed"]},{label:"Daily Review in use",col:6,vals:["Y","N"]}]}],
+ suggest:["smaths","fluency","retrieval"],sources:["Victorian Lesson Plans: mathematics (Arc)","VLP Maths Tools setup guide and Quick Brief","VTLM 2.0 Planning: develop and deliver quality curriculum materials (Arc)"]},
+
 /* ---------------- EXISTING (built earlier) ---------------- */
 {id:'retrieval',group:'Maths',high:false,t:'Instructional model + retrieval practice (maths)',band:'F–6',mode:'walk',curric:true,otr:true,
  d:'I do, we do, you do, starting with a daily review: spaced, interleaved retrieval built from the VLP retrieval resources.',
@@ -1443,12 +1465,13 @@ if (typeof module !== 'undefined') module.exports = { TEMPLATES };
 var TEMPLATES = root.TEMPLATES || (typeof require !== 'undefined' ? require('./templates.js').TEMPLATES : []);
 var BYID = {}; TEMPLATES.forEach(function (t) { BYID[t.id] = t; });
 
-/* ---------- term dates (2026–2027 official; later estimated) ---------- */
+/* ---------- term dates (2026–2027 official; 2028–2030 estimated) ---------- */
 var TERMS = [
  ['2026 T4','2026-10-05','2026-12-18',0],
  ['2027 T1','2027-01-27','2027-03-25',0],['2027 T2','2027-04-12','2027-06-25',0],['2027 T3','2027-07-12','2027-09-17',0],['2027 T4','2027-10-04','2027-12-17',0],
  ['2028 T1','2028-01-28','2028-03-31',1],['2028 T2','2028-04-18','2028-06-30',1],['2028 T3','2028-07-17','2028-09-22',1],['2028 T4','2028-10-09','2028-12-20',1],
- ['2029 T1','2029-01-29','2029-03-29',1],['2029 T2','2029-04-16','2029-06-29',1],['2029 T3','2029-07-16','2029-09-21',1],['2029 T4','2029-10-08','2029-12-20',1]
+ ['2029 T1','2029-01-29','2029-03-29',1],['2029 T2','2029-04-16','2029-06-29',1],['2029 T3','2029-07-16','2029-09-21',1],['2029 T4','2029-10-08','2029-12-20',1],
+ ['2030 T1','2030-01-29','2030-04-05',1],['2030 T2','2030-04-23','2030-06-28',1],['2030 T3','2030-07-15','2030-09-20',1],['2030 T4','2030-10-07','2030-12-20',1]
 ].map(function (a) {
   var f = new Date(a[1] + 'T00:00:00Z'), l = new Date(a[2] + 'T00:00:00Z');
   var mon = new Date(f.getTime() - ((f.getUTCDay() + 6) % 7) * 864e5);
@@ -1536,7 +1559,7 @@ function plan(a) {
     var w = (ti === 0 && !prepTerm) ? 3 : 1;
     while (w <= t.weeks) {
       var ln = Math.min(L, t.weeks - w + 1), rem = t.weeks - (w + ln - 1);
-      if (rem > 0 && rem < 3) ln = t.weeks - w + 1;
+      if (rem > 0 && rem < Math.min(3, L)) ln = t.weeks - w + 1;
       var fj = qi - queue.length, src = queue.length ? queue[fj % queue.length] : null;
       var it = queue[qi] || { f: src ? src.f : F[0], key: 'fill:' + fj, c: src && fj < queue.length ? { n: 'Revisit and embed: ' + src.c.n, s: 'Use ' + (src.f.mode === 'walk' ? 'learning walk' : 'evidence check') + ' data to strengthen this practice where it is weakest; re-model, rehearse and coach; induct new staff.', lf: src.c.lf } : FILLER };
       var ce = (E.cyc || {})[it.key] || {};
@@ -2460,14 +2483,14 @@ function paintOwnFit() {
   var box = $('#ownFit'); if (!box) return;
   if (state.focus.indexOf('custom') < 0 || !state.custom) { box.innerHTML = ''; return; }
   var a = answers(), n = P.BYID.custom.cycles.length, cur = P.plan(a), best = null, opts = [];
-  [1, 2, 4, 6].forEach(function (len) { [4, 5, 10].forEach(function (cyc) {
+  LENS.forEach(function (len) { [3, 4, 5, 6, 10].forEach(function (cyc) {
     var t = {}; for (var k in a) t[k] = a[k]; t.len = len; t.cyc = cyc; t.edits = { f: {}, cyc: {}, act: {}, add: [], move: {} };
     var p = P.plan(t); if (!p || p.leftover.length) return;
     var extra = p.cycles.length - n, sc = extra * 10 + (cyc === 5 ? 0 : 3) + len;
     opts.push({ len: len, cyc: cyc, cycles: p.cycles.length, extra: extra, sc: sc });
   }); });
   opts.sort(function (x, y) { return x.sc - y.sc; }); best = opts[0];
-  var LEN = { 1: '1 term', 2: '1 semester', 4: '12 months', 6: '18 months' }, CYC = { 4: '4-week cycles', 5: '5-week cycles', 10: 'term-long cycles' };
+  var LEN = LENL, CYC = {}; CYCS.forEach(function (c) { CYC[c] = cycName(c); });
   var now = cur ? (cur.leftover.length ? cur.leftover.length + ' of your practices do not fit the current settings.' : 'Current settings give ' + cur.cycles.length + ' cycles: your ' + n + ' practice' + (n > 1 ? 's' : '') + (cur.cycles.length > n ? ' plus ' + (cur.cycles.length - n) + ' to revisit and embed them' : '') + '.') : '';
   var isBest = best && best.len === a.len && best.cyc === a.cyc;
   box.innerHTML = '<div class="card ownfit"><b>Your focus: ' + esc(P.BYID.custom.t) + '</b> has ' + n + ' practice' + (n > 1 ? 's' : '') + '. ' + esc(now) +
@@ -2849,7 +2872,9 @@ $('#newPlan').onclick = function () { newPlan({}, 't1'); };
 $('.hmopen').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#loadFile').click(); } });
 
 /* ---------- step summaries, ticks and running totals ---------- */
-var LENL = { 1: '1 term', 2: '1 semester', 4: '12 months', 6: '18 months' };
+var LENS = [1, 2, 4, 6, 8], CYCS = [2, 3, 4, 5, 6, 10];
+function cycName(c) { return c >= 10 ? 'term-long cycles' : c + '-week cycles'; }
+var LENL = { 1: '1 term', 2: '1 semester', 4: '12 months', 6: '18 months', 8: '2 years' };
 function paintSums() {
   var p = cur(), a = answers(), max = p ? (p.max || 1) : 0;
   var cls = (state.levels || []).reduce(function (s, l) { return s + (+l.n || 0); }, 0), leads = (state.team || []).length;
@@ -2864,7 +2889,7 @@ function paintSums() {
   var txt = pl ? 'So far: ' + pl.cycles.length + ' cycles · ' + pl.meetings.length + ' meetings · ' + pl.walks.length + (pl.mode === 'check' ? ' evidence checks' : ' learning walks') + (pl.leftover.length ? ' · ' + pl.leftover.length + ' practice(s) do not fit' : '') : 'Choose a focus to see the plan take shape.';
   $$('.sofar').forEach(function (s) { s.textContent = txt; });
   $('#hdrPlan').textContent = p ? planTitle(a) : '';
-  if (pl) [1, 2, 4, 6].forEach(function (len) {
+  if (pl) LENS.forEach(function (len) {
     var t = {}; for (var k2 in a) t[k2] = a[k2]; t.len = len; t.edits = { f: a.edits.f, cyc: a.edits.cyc, act: {}, add: [], move: {} };
     var q = P.plan(t), el = $('.cnt[data-len="' + len + '"]'); if (!q || !el) return;
     el.textContent = q.cycles.length + ' cycles' + (q.leftover.length ? ' · ' + q.leftover.length + ' won’t fit' : '');
@@ -2872,7 +2897,7 @@ function paintSums() {
 }
 
 /* ---------- Your plan: adjust panel (side by side on a computer) ---------- */
-var ADJ = [['Plan length', 'len', [[1, 'Term'], [2, 'Semester'], [4, '12 mths'], [6, '18 mths']]], ['Cycle length', 'cyc', [[4, '4 wks'], [5, '5 wks'], [10, 'Term']]], ['Meetings a term', 'meet', [[1, '1'], [2, '2'], [3, '2–3'], [5, '2-weekly']]], ['Learning walks a term', 'walk', [[1, '1'], [2, '2'], [3, '3']]], ['Coaching', 'coach', [['none', 'None'], ['opt', 'Optional'], ['all', 'Everyone']]]];
+var ADJ = [['Plan length', 'len', [[1, 'Term'], [2, 'Sem.'], [4, '1 yr'], [6, '18 mo'], [8, '2 yrs']]], ['Cycle length (weeks)', 'cyc', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [10, 'Term']]], ['Meetings a term', 'meet', [[1, '1'], [2, '2'], [3, '2–3'], [5, '2-weekly']]], ['Learning walks a term', 'walk', [[1, '1'], [2, '2'], [3, '3']]], ['Coaching', 'coach', [['none', 'None'], ['opt', 'Optional'], ['all', 'Everyone']]]];
 function paintAdjust() {
   var a = answers();
   $('#adjustBody').innerHTML = ADJ.map(function (g) {
@@ -2963,7 +2988,7 @@ function apply(a) {
 function hdr() { var v = $('#school').value.trim(); $('#hdrSchool').textContent = v || 'Made by the regional workforce to support schools'; try { paintSums(); } catch (e) {} }
 $('#school').oninput = function () { hdr(); save(); };
 function moreSum() {
-  var a = answers(), cyc = { 4: '4-week cycles', 5: '5-week cycles', 10: 'term-long cycles' }[a.cyc] || '', coach = { none: 'no coaching', opt: 'optional coaching', all: 'coaching for every teacher' }[a.coach] || '';
+  var a = answers(), cyc = a.cyc ? cycName(a.cyc) : '', coach = { none: 'no coaching', opt: 'optional coaching', all: 'coaching for every teacher' }[a.coach] || '';
   $('#moreSum').textContent = [a.prep === false ? 'prepare in Weeks 1–2' : 'prepare the term before', cyc, a.walk + ' learning walk' + (a.walk > 1 ? 's' : '') + ' a term', coach, { yes: 'curriculum agreed', partly: 'curriculum in progress', no: 'curriculum not yet agreed' }[a.curric]].filter(Boolean).join(' · ');
 }
 document.addEventListener('change', function () { try { moreSum(); } catch (e) {} });
@@ -3330,8 +3355,8 @@ function renderIdeas(p, a) {
   var I = [], n = countEdits();
   function add(t, b, fn) { I.push({ t: t, b: b, fn: fn }); }
   if (p.leftover.length) {
-    var need = p.leftover.length, opts = [1, 2, 4, 6].filter(function (x) { return x > a.len; });
-    if (opts.length) add(need + ' cycle(s) do not fit (' + p.leftover.map(function (x) { return x.c.n; }).join(', ') + '). A longer plan brings them in.', 'Make it ' + ({ 2: '1 semester', 4: '12 months', 6: '18 months' })[opts[0]], function () { setVal('len', opts[0]); });
+    var need = p.leftover.length, opts = LENS.filter(function (x) { return x > a.len; });
+    if (opts.length) add(need + ' cycle(s) do not fit (' + p.leftover.map(function (x) { return x.c.n; }).join(', ') + '). A longer plan brings them in.', 'Make it ' + LENL[opts[0]], function () { setVal('len', opts[0]); });
     if (a.cyc > 4) add('Shorter cycles fit more practices in, but leave less time for each to become a habit.', 'Use 4-week cycles', function () { setVal('cyc', 4); });
   }
   if (!n.why) add('The Theory of Action is generic. Staff own it more when it names your students, your data and what teachers will do.', 'Edit Theory of Action', function () { openSection('why'); });
