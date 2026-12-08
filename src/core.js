@@ -52,21 +52,29 @@ function customTemplate(c) {
 }
 
 /* ---------- cycle layout: 4–10 teaching weeks, carrying on after the holidays where needed ---------- */
-var MINCYC = 4;
-function layCycles(terms, ti, w, L, max) {
+var MINCYC = 4, MAXOWN = 20;
+function layCycles(terms, ti, w, L, max, ovAt) {
   var out = [];
   function left(t0, w0) { var s = terms[t0].weeks - w0 + 1; for (var j = t0 + 1; j < terms.length; j++) s += terms[j].weeks; return s; }
   while (ti < terms.length && out.length < max) {
     if (w > terms[ti].weeks) { ti++; w = 1; continue; }
-    var total = left(ti, w), len = Math.min(L, total);
-    if (total - len > 0 && total - len < MINCYC) len = total;       /* no stub shorter than the minimum at the end of the plan */
+    var ov = ovAt ? ovAt(out.length) : null, own = !!(ov && (ov.len || ov.tk));
+    if (ov && ov.tk) {                                                  /* a chosen start: only ever later than where the last cycle ended */
+      var oi = -1; for (var q = 0; q < terms.length; q++) if (terms[q].k === ov.tk) oi = q;
+      var ow = Math.max(1, Math.min(+ov.w || 1, oi >= 0 ? terms[oi].weeks : 1));
+      if (oi > ti || (oi === ti && ow > w)) { ti = oi; w = ow; }
+    }
+    var total = left(ti, w), len = Math.min(ov && ov.len ? Math.max(MINCYC, Math.min(MAXOWN, +ov.len)) : L, total);
+    if (!own && total - len > 0 && total - len < MINCYC) len = total;  /* no stub shorter than the minimum at the end of the plan */
     var ct = ti, cw = w, rem = len;
     while (rem > terms[ct].weeks - cw + 1) { rem -= terms[ct].weeks - cw + 1; ct++; cw = 1; }
     var ew = cw + rem - 1;
-    if (ct > ti && ew <= 2 && len - ew >= MINCYC) { ct--; ew = terms[ct].weeks; }  /* spills only 1–2 weeks past the holidays: end at the term's end */
-    var tail = terms[ct].weeks - ew;
-    if (tail > 0 && tail <= 2) ew = terms[ct].weeks;                   /* 1–2 weeks left in the term: finish the term */
-    out.push({ term: terms[ti], w1: w, endTerm: terms[ct], e2: ew, tlist: terms.slice(ti, ct + 1) });
+    if (!own) {
+      if (ct > ti && ew <= 2 && len - ew >= MINCYC) { ct--; ew = terms[ct].weeks; }  /* spills only 1–2 weeks past the holidays: end at the term's end */
+      var tail = terms[ct].weeks - ew;
+      if (tail > 0 && tail <= 2) ew = terms[ct].weeks;                 /* 1–2 weeks left in the term: finish the term */
+    }
+    out.push({ term: terms[ti], w1: w, endTerm: terms[ct], e2: ew, tlist: terms.slice(ti, ct + 1), own: own });
     ti = ct; w = ew + 1;
   }
   return out;
@@ -129,29 +137,19 @@ function plan(a) {
   var queue = [], maxc = Math.max.apply(null, F.map(function (f) { return f.cycles.length; }));
   for (var i = 0; i < maxc; i++) F.forEach(function (f) { if (f.cycles[i]) queue.push({ f: f, c: f.cycles[i], key: f.id + ':' + i }); });
   var cycles = [], qi = 0, L = Math.max(MINCYC, Math.min(10, +a.cyc || 5));
-  layCycles(terms, 0, prepTerm ? 1 : 3, L, 1e9).forEach(function (pl) {
+  var CL = E.cl || {};
+  function keyAt(i) { return queue[i] ? queue[i].key : 'fill:' + (i - queue.length); }
+  layCycles(terms, 0, prepTerm ? 1 : 3, L, 1e9, function (i) { return CL[keyAt(i)]; }).forEach(function (pl) {
     var fj = qi - queue.length, src = queue.length ? queue[fj % queue.length] : null;
     var it = queue[qi] || { f: src ? src.f : F[0], key: 'fill:' + fj, c: src && fj < queue.length ? { n: 'Revisit and embed: ' + src.c.n, s: 'Use ' + (src.f.mode === 'walk' ? 'learning walk' : 'evidence check') + ' data to strengthen this practice where it is weakest; re-model, rehearse and coach; induct new staff.', lf: src.c.lf } : FILLER };
     var ce = (E.cyc || {})[it.key] || {};
     var cyc = { id: 'C' + (cycles.length + 1), key: it.key, f: it.f, orig: it.c, edited: !!(ce.n || ce.s || ce.lf),
       n: ce.n || it.c.n, s: ce.s || it.c.s, lf: it.c.lf.map(function (x, j) { return ce.lf && ce.lf[j] ? ce.lf[j] : x; }) };
-    placeCycle(cyc, pl); cycles.push(cyc); qi++;
+    placeCycle(cyc, pl); cyc.moved = pl.own; cycles.push(cyc); qi++;
   });
   var leftover = queue.slice(qi);
 
-  /* school moves on the timeline: cycle start/end within its term (neighbours stretch or shrink to fit) */
   var MV = E.move || {};
-  cycles.forEach(function (c, j) {
-    var o = MV['c:' + c.key]; if (!o || c.t2) return;
-    var W = c.term.weeks, prev = cycles[j - 1] && cycles[j - 1].term === c.term && !cycles[j - 1].t2 ? cycles[j - 1] : null, next = cycles[j + 1] && cycles[j + 1].term === c.term ? cycles[j + 1] : null;
-    var w1 = Math.max(1, Math.min(+o.w1 || c.w1, W)), w2 = Math.max(w1, Math.min(+o.w2 || c.w2, W));
-    if (prev && w1 <= prev.w1) w1 = prev.w1 + 1;
-    if (next && w2 >= next.w2) w2 = next.w2 - 1;
-    if (w2 < w1) return;
-    c.w1 = w1; c.w2 = w2; c.e2 = w2; c.moved = true; cycWhen(c);
-    if (prev) { prev.w2 = prev.e2 = w1 - 1; cycWhen(prev); }
-    if (next) { next.w1 = w2 + 1; cycWhen(next); }
-  });
 
   /* review: cycles marked done keep their place; skipped ones drop out; the rest can restart from a chosen week */
   var RV = a.review || {}, rvDone = RV.done || {}, rvSkip = RV.skip || {}, skipped = [];
@@ -168,7 +166,7 @@ function plan(a) {
       if (lastDone && (tIndex(lastDone.endTerm) > tIndex(fromT) || (lastDone.endTerm === fromT && lastDone.e2 >= w))) { ti = terms.indexOf(lastDone.endTerm); w = lastDone.e2 + 1; if (ti < 0) ti = 0; }
       var pool = rest.filter(function (c) { return c.key.indexOf('fill:') !== 0; }).concat(leftover.map(function (q) { return { f: q.f, key: q.key, orig: q.c, n: q.c.n, s: q.c.s, lf: q.c.lf }; })).concat(rest.filter(function (c) { return c.key.indexOf('fill:') === 0; }));
       var placed = [], idx = 0;
-      layCycles(terms, ti, w, L, pool.length).forEach(function (pl) { var it2 = pool[idx++]; placeCycle(it2, pl); it2.moved = false; placed.push(it2); });
+      layCycles(terms, ti, w, L, pool.length, function (i) { var k = pool[i] && pool[i].key, o = k && CL[k]; return o ? { len: o.len } : null; }).forEach(function (pl) { var it2 = pool[idx++]; placeCycle(it2, pl); it2.moved = pl.own; placed.push(it2); });
       leftover = pool.slice(idx).filter(function (q) { return q.key.indexOf('fill:') !== 0; }).map(function (q) { return { f: q.f, key: q.key, c: { n: q.n, s: q.s, lf: q.lf } }; });
       rest = placed;
     }

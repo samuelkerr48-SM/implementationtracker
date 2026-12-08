@@ -508,3 +508,18 @@ body.has-ban .toast{bottom:110px}
 .fpbar{display:block;border-radius:2.5pt;padding:1.5pt 3pt;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .fpc,.fpbar.fpc{background:var(--sea)}.fpbar.fpc.done{opacity:.5}
 .fpp,.fpbar.fpp{background:#8a96a6}.fpm,.fpbar.fpm{background:var(--deep)}.fpw,.fpbar.fpw{background:#e07a2e}.fpe,.fpbar.fpe{background:#c2410c}
+
+/* ---- change a cycle's weeks (timeline popover and Cycles editor) ---- */
+.tl .chip.cedit{cursor:pointer}
+.tl .chip.cedit:not(.drag):focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.cycpop{position:fixed;z-index:70;width:min(420px,calc(100vw - 16px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 14px 36px rgba(0,0,0,.22)}
+.cph{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}.cph span{font-size:12px;opacity:.75;flex:1}
+.cpx{all:unset;cursor:pointer;font-size:20px;line-height:1;padding:0 4px;opacity:.7}.cpx:hover{opacity:1}
+.cycpop input[type=text]{font-size:13px;padding:6px 8px}
+.cycpop .lf{margin-bottom:4px}
+.cpf{display:flex;gap:8px;align-items:center;margin-top:10px}.cpf .sp{flex:1}
+.cwk{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:12.5px;margin:0 0 6px}
+.cwk label{display:flex;gap:6px;align-items:center;font-weight:600;color:var(--deep)}
+.cwk select{width:auto;padding:5px 6px}.cwk input[type=number]{width:58px;padding:5px 6px}
+.cwkend{color:var(--sea);font-weight:700}
+.ecyc .cwk{background:var(--foam);border-radius:10px;padding:8px 10px;margin:0 0 10px}
