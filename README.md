@@ -12,6 +12,9 @@ cycles, meetings and learning walks term by term. From there you can download:
 - calendar dates (.ics) for Outlook or Google Calendar
 
 Plans are kept in the browser on the computer being used. Nothing is sent anywhere.
+Connect a SharePoint or OneDrive folder on Home (drag it in from File Explorer) to back every plan
+up automatically into Backups, restore from it on another computer, and save downloads into a folder
+for each school and focus.
 Use **Save my answers** in Your plan to keep a copy or move a plan to another computer.
 
 ## Using it

@@ -5,7 +5,7 @@
 var TEMPLATES = [
 
 /* ---------------- HIGH DEMAND ---------------- */
-{id:'phonics',group:'Literacy',high:true,t:'Phonics Plus (F–2)',band:'F–2',mode:'walk',curric:true,otr:false,
+{id:'phonics',vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Revisit and review"]]],group:'Literacy',high:true,t:'Phonics Plus (F–2)',band:'F–2',mode:'walk',curric:true,otr:false,
  d:'At least 25 minutes of daily explicit phonics and phonemic awareness in F–2, following the school scope and sequence. Mandatory from 2027.',
  why:'Systematic synthetic phonics is the most effective way to teach children to decode. Under Phonics Plus, at least 25 minutes of daily explicit phonics and phonemic awareness in F–2 is required from 2027, and the Year 1 Phonics Check is held in Term 3.',
  toa:['leaders protect 25+ minutes of daily phonics and support teachers with one routine at a time,','every F–2 teacher will deliver a consistent, explicit phonics lesson that follows the school scope and sequence,','students will decode and spell accurately and automatically, and more will meet the Year 1 Phonics Check benchmark.'],
@@ -24,7 +24,7 @@ var TEMPLATES = [
  suggest:['assess','mtss'],
  sources:['DET Phonics Plus: 25 minutes daily explicit phonics and PA F–2 from 2027','Victorian Year 1 Phonics Check (Term 3, Weeks 4–6)']},
 
-{id:'fluency',group:'Maths',high:true,t:'Number fact fluency',band:'F–6',mode:'walk',curric:true,otr:true,
+{id:'fluency',vtlm:[["Supported application", ["Vary practice", "Revisit and review"]]],group:'Maths',high:true,t:'Number fact fluency',band:'F–6',mode:'walk',curric:true,otr:true,
  d:'A daily fluency routine following the school facts sequence, regular fluency checks, and using the data to target practice.',
  why:'Automatic recall of number facts frees working memory for problem solving. The Victorian Mathematics Position Statement emphasises automatic recall, and short daily practice following a sequence builds it.',
  toa:['leaders agree a facts sequence and protect 5–10 minutes of daily fluency practice,','teachers will teach facts through strategies, practise them daily and check fluency regularly,','students will recall year-level facts automatically.'],
@@ -40,7 +40,7 @@ var TEMPLATES = [
  extras:[{name:'Fluency Check Log',title:'Fluency checks',sub:'One row per class per check. % automatic calculates.',rows:60,cols:[{h:'Date',w:11,t:'date'},{h:'Level',w:10,t:'levels'},{h:'Fact set',w:22},{h:'Students checked',w:11,t:'num'},{h:'Students automatic',w:12,t:'num'},{h:'% automatic',w:11,f:'=IF(OR(D{r}="",D{r}=0),"",E{r}/D{r})',fmt:'0%'},{h:'Notes',w:40}]}],
  suggest:['massess'],sources:['Victorian Mathematics Position Statement (2025): automatic recall of number facts','VLP fluency resources (Arc)']},
 
-{id:'mtss',group:'Whole-school systems',high:true,t:'MTSS (literacy and maths)',band:'F–6',mode:'check',checkName:'Intervention and data meeting checks',curric:false,otr:false,
+{id:'mtss',vtlm:[["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:'Whole-school systems',high:true,t:'MTSS (literacy and maths)',band:'F–6',mode:'check',checkName:'Intervention and data meeting checks',curric:false,otr:false,
  d:'Universal screening, data meetings and decision rules, Tier 2 and Tier 3 intervention, and progress monitoring across literacy and maths.',
  why:'In a Multi-Tiered System of Supports, strong Tier 1 teaching meets the needs of most students (about 80%). Screening and regular data meetings find students who need more, and Tier 2 and Tier 3 support is matched to their needs and monitored.',
  toa:['leaders set up screening, data meetings, decision rules and protected intervention time,','teachers and intervention staff will identify students early and deliver targeted, monitored support,','fewer students will fall behind and students in intervention will close gaps faster.'],
@@ -58,7 +58,7 @@ var TEMPLATES = [
    summary:[{label:'Progress',col:13,vals:['Goal met','Progressing','Review']},{label:'Status',col:15,vals:['Active','Exited to Tier 1']}]}],
  suggest:['assess','massess'],sources:['VTLM 2.0 Planning: Enact a Multi-Tiered System of Supports (Arc)']},
 
-{id:'massess',group:'Maths',high:true,t:'Maths assessment schedule',band:'F–6',mode:'check',checkName:'Assessment use checks',curric:true,otr:false,
+{id:'massess',vtlm:[["Explicit teaching", ["Monitor progress"]], ["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:'Maths',high:true,t:'Maths assessment schedule',band:'F–6',mode:'check',checkName:'Assessment use checks',curric:true,otr:false,
  d:'Audit current maths assessments, agree a schedule (screening, fluency checks, unit checks, PAT Maths, progress monitoring) and run the data cycle.',
  why:'An assessment schedule is only useful if every assessment answers a question and changes teaching. Auditing what is used, then agreeing a lean schedule, frees time and gives data that teachers act on.',
  toa:['leaders audit current maths assessments and agree a lean schedule,','teachers will use screening, fluency checks, unit checks and in-lesson checks to adjust teaching,','students who need help will be found early, and teaching will respond to evidence.'],
@@ -78,7 +78,7 @@ var TEMPLATES = [
  suggest:['mtss','fluency'],sources:['Approach mirrors Emina McLean\'s assessment schedule principles (utility, efficacy, time, cost/benefit)']},
 
 /* ---------------- SYSTEMS ---------------- */
-{id:'curriculum',group:'Whole-school systems',high:false,t:'Documented curriculum',band:'F–6',mode:'check',checkName:'Curriculum document checks',curric:false,otr:false,
+{id:'curriculum',vtlm:[["Planning", ["Lead a whole-school curriculum approach", "Develop and deliver quality curriculum materials"]]],group:'Whole-school systems',high:false,t:'Documented curriculum',band:'F–6',mode:'check',checkName:'Curriculum document checks',curric:false,otr:false,
  d:'VLP yearly overviews, scope and sequences, curriculum area maps and an audit against Victorian Curriculum 2.0, stored in one place.',
  why:'Teachers can only space practice, build knowledge and check coverage when the curriculum is written down and shared. VTLM 2.0 Planning starts with leading a whole-school curriculum approach.',
  toa:['leaders set clear expectations, time and a template for curriculum documents,','teams will document and audit what is taught in every learning area and level,','every teacher will know what has been taught before and what comes next.'],
@@ -96,7 +96,7 @@ var TEMPLATES = [
   summary:[{label:'Yearly overview',col:3,vals:['Not started','Draft','Agreed']},{label:'Scope and sequence',col:4,vals:['Not started','Draft','Agreed']},{label:'Curriculum area map',col:5,vals:['Not started','Draft','Agreed']},{label:'Audited (VC 2.0)',col:6,vals:['Not started','In progress','Done']}]}],
  suggest:[],sources:['VTLM 2.0 Planning: Lead a whole-school curriculum approach (Arc)','Optional tools: Curriculum Area Map Creator; VC Curriculum Audit']},
 
-{id:'plc',group:'Whole-school systems',high:false,t:'PLC / Data Wise inquiry cycles',band:'F–6',mode:'check',checkName:'PLC meeting checks',curric:false,otr:false,
+{id:'plc',vtlm:[["Planning", ["Lead a whole-school curriculum approach"]]],group:'Whole-school systems',high:false,t:'PLC / Data Wise inquiry cycles',band:'F–6',mode:'check',checkName:'PLC meeting checks',curric:false,otr:false,
  d:'Teams, norms and protocols, then Data Wise cycles: data overview, student data, examining instruction, action plan, act and assess.',
  why:'Data Wise (Boudett, City and Murnane) gives teams a structured cycle: prepare, inquire, act. Teams move from data to a learner-centred problem, then a problem of practice, then an action plan they assess.',
  toa:['leaders protect PLC time and give teams a clear inquiry cycle and protocols,','teams will use evidence to find a learner-centred problem and a problem of practice, and act on it,','teaching will improve where students most need it.'],
@@ -112,7 +112,7 @@ var TEMPLATES = [
  extras:[{name:'PLC Cycle Log',title:'PLC inquiry cycle log',sub:'One row per team per cycle.',rows:30,cols:[{h:'Team',w:12,t:'levels'},{h:'Cycle no.',w:8,t:'num'},{h:'Start date',w:11,t:'date'},{h:'Data used',w:22},{h:'Learner-centred problem',w:30},{h:'Problem of practice',w:30},{h:'Shared action',w:30},{h:'Evidence of progress',w:26},{h:'Status',w:13,t:'list',o:['In progress','Complete']}],summary:[{label:'Status',col:9,vals:['In progress','Complete']}]}],
  suggest:['curriculum'],sources:['Boudett, City and Murnane, Data Wise (Harvard Education Press)']},
 
-{id:'coaching',group:'Whole-school systems',high:false,t:'Instructional coaching program',band:'F–6',mode:'check',checkName:'Coaching conversation checks',curric:false,otr:false,forceCoach:true,
+{id:'coaching',vtlm:[["Planning", ["Lead a whole-school curriculum approach"]]],group:'Whole-school systems',high:false,t:'Instructional coaching program',band:'F–6',mode:'check',checkName:'Coaching conversation checks',curric:false,otr:false,forceCoach:true,
  d:'Coaching roles and model, timetable, observation and one action step, debrief and practice, and using coaching records.',
  why:'Short coaching cycles focused on one observable action step, practised in the debrief and followed up quickly, help teachers turn PL into everyday practice. VTLM 2.0 Planning includes observation and instructional coaching protocols.',
  toa:['leaders set up a non-evaluative coaching model with protected time,','every teacher will receive regular observation, one clear action step and practice,','agreed teaching practices will be used consistently.'],
@@ -127,7 +127,7 @@ var TEMPLATES = [
  measures:[['Teachers coached at least once each cycle','Coaching log',1],['Follow-ups done within a week','Coaching log',0.8],['Staff agree coaching helps their teaching','Staff survey',0.8]],
  suggest:['tcr','participation'],sources:['VTLM 2.0 Planning: observation and instructional coaching protocols (Arc)','Optional tool: Blueprint coaching tool']},
 
-{id:'pcms',group:'Teaching and engagement',high:false,t:'Classroom management (PCMS)',band:'F–6',mode:'walk',curric:false,otr:true,
+{id:'pcms',vtlm:[["Enabling learning", ["Positive Classroom Management Strategies"]]],group:'Teaching and engagement',high:false,t:'Classroom management (PCMS)',band:'F–6',mode:'walk',curric:false,otr:true,
  d:'DET\'s 8 Positive Classroom Management Strategies: expectations, routines, encouraging and discouraging behaviour, active supervision, OTR, sequencing and choice, task difficulty.',
  why:'The PCMS are DET\'s eight evidence-informed classroom practices from School-wide Positive Behaviour Support. They are most effective when implemented consistently across the whole school.',
  toa:['leaders support whole-school implementation of the PCMS one practice at a time,','teachers will teach expectations and routines and use the practices consistently,','classrooms will be calmer and students will spend more time learning.'],
@@ -145,7 +145,7 @@ var TEMPLATES = [
  suggest:['tcr'],sources:['DET Positive Classroom Management Strategies (PCMS): 8 practices, SWPBS']},
 
 /* ---------------- TEACHING ---------------- */
-{id:'responsive',group:'Teaching and engagement',high:false,t:'Responsive teaching / checking for understanding',band:'F–6',mode:'walk',curric:false,otr:true,
+{id:'responsive',vtlm:[["Explicit teaching", ["Monitor progress"]]],group:'Teaching and engagement',high:false,t:'Responsive teaching / checking for understanding',band:'F–6',mode:'walk',curric:false,otr:true,
  d:'Prepare to Teach planning, whole-class checks, hinge questions, responding in the moment, and exit checks that shape the next lesson.',
  why:'Teachers can only respond to what they see. Planning what to check, checking every student, and deciding to re-explain, practise more or move on makes teaching responsive in every lesson.',
  toa:['leaders give teachers time and a simple protocol to prepare what they will check,','teachers will check every student\'s understanding and respond in the moment and the next lesson,','misconceptions will be caught early and more students will succeed.'],
@@ -160,7 +160,7 @@ var TEMPLATES = [
  measures:[['Lessons with a whole-class check','Learning walks',0.9],['Teacher acts on the check','Learning walks',0.8],['Whole-class OTR %','Learning walks',0.7]],
  suggest:['tcr','participation'],sources:['Prepare to Teach protocol','VTLM 2.0 Explicit teaching']},
 
-{id:'twr',group:'Literacy',high:false,t:'Sentence-level writing (The Writing Revolution)',band:'F–6',mode:'walk',curric:false,otr:false,
+{id:'twr',vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Apply learning and build mastery"]]],group:'Literacy',high:false,t:'Sentence-level writing (The Writing Revolution)',band:'F–6',mode:'walk',curric:false,otr:false,
  d:'Sentence activities embedded in content: fragments and kernels, because/but/so, subordinating conjunctions, appositives, sentence combining, single-paragraph outlines.',
  why:'Sentence-level instruction improves both writing and comprehension, and writing about content consolidates knowledge. The Writing Revolution (Hochman and Wexler) embeds short, explicit sentence activities in content lessons.',
  toa:['leaders support one sentence strategy at a time, embedded in content,','teachers will model and practise sentence activities daily using unit content,','students will write clear, varied sentences and well-planned paragraphs about what they learn.'],
@@ -175,7 +175,7 @@ var TEMPLATES = [
  measures:[['Students meeting the sentence rubric standard','Writing samples',null],['Lessons with a sentence activity using content','Learning walks',0.8]],
  suggest:['knowledge','qta'],sources:['Hochman and Wexler, The Writing Revolution']},
 
-{id:'knowledge',group:'Teaching and engagement',high:false,t:'Knowledge-rich curriculum',band:'F–6',mode:'walk',curric:true,otr:false,
+{id:'knowledge',vtlm:[["Planning", ["Develop and deliver quality curriculum materials"]], ["Supported application", ["Revisit and review"]]],group:'Teaching and engagement',high:false,t:'Knowledge-rich curriculum',band:'F–6',mode:'walk',curric:true,otr:false,
  d:'Sequenced knowledge units in humanities and science, knowledge organisers, explicit vocabulary, read-alouds, retrieval of unit knowledge and writing about content.',
  why:'Reading comprehension depends heavily on background knowledge and vocabulary. A sequenced, knowledge-rich curriculum builds both, and gives students something worth reading and writing about.',
  toa:['leaders support sequenced knowledge units and the time to plan them,','teachers will teach core knowledge and vocabulary explicitly, read complex texts aloud and have students retrieve and write about it,','students will build connected knowledge that supports reading and writing.'],
@@ -191,7 +191,7 @@ var TEMPLATES = [
  extras:[{name:'Knowledge Unit Map',title:'Knowledge Unit Map',sub:'One row per unit.',rows:40,cols:[{h:'Level',w:10,t:'levels'},{h:'Term',w:8,t:'list',o:['T1','T2','T3','T4']},{h:'Learning area',w:16,t:'list',o:['History','Geography','Science','Civics','Other']},{h:'Unit',w:26},{h:'Core texts',w:26},{h:'Key vocabulary',w:26},{h:'Knowledge organiser',w:12,t:'list',o:['Not started','Draft','Done']},{h:'Status',w:12,t:'list',o:['Not started','Planned','Taught']},{h:'Notes',w:26}],summary:[{label:'Knowledge organiser',col:7,vals:['Not started','Draft','Done']}]}],
  suggest:['curriculum','twr'],sources:['VTLM 2.0 Elements of learning: knowledge and memory']},
 
-{id:'retrievalws',group:'Teaching and engagement',high:false,t:'Whole-school retrieval and daily review',band:'F–6',mode:'walk',curric:true,otr:true,
+{id:'retrievalws',vtlm:[["Supported application", ["Revisit and review", "Vary practice"]]],group:'Teaching and engagement',high:false,t:'Whole-school retrieval and daily review',band:'F–6',mode:'walk',curric:true,otr:true,
  d:'Daily review in every lesson across maths, literacy and knowledge units: spaced, interleaved, low-stakes, every student responding.',
  why:'Retrieving knowledge strengthens memory, especially when practice is spaced over time and mixed across topics. A daily review at the start of lessons makes this routine across the school.',
  toa:['leaders agree a daily review routine and protect time to plan reviews,','teachers will open lessons with spaced, interleaved retrieval that every student answers,','students will remember more of what they have been taught.'],
@@ -206,7 +206,7 @@ var TEMPLATES = [
  measures:[['OTR per minute in the daily review','Learning walks',8],['Retrieval fidelity','Learning walks',0.8],['Lessons opening with a daily review','Learning walks',0.9]],
  suggest:['curriculum'],sources:['DET PCMS Practice 6: review material 8–12 OTR per minute at about 90% accuracy']},
 
-{id:'vtlm',group:'Whole-school systems',high:false,t:'VTLM 2.0 roll-out',band:'F–6',mode:'walk',curric:false,otr:false,
+{id:'vtlm',vtlm:[["Planning", ["Lead a whole-school curriculum approach"]], ["Enabling learning", ["Positive Classroom Management Strategies"]], ["Explicit teaching", ["Focus the learning", "Explicit explanation and modelling", "Monitor progress"]], ["Supported application", ["Revisit and review"]]],group:'Whole-school systems',high:false,t:'VTLM 2.0 roll-out',band:'F–6',mode:'walk',curric:false,otr:false,
  d:'Work through the elements of learning and the four elements of teaching: Planning, Enabling learning, Explicit teaching, Supported application.',
  why:'VTLM 2.0 has explicit teaching at its core. It has two sets of elements: elements of learning (how students learn) and elements of teaching (Planning, Enabling learning, Explicit teaching, Supported application).',
  toa:['leaders build shared understanding of VTLM 2.0 and focus on one element at a time,','teachers will use the agreed practices for each element in every lesson,','teaching will match how students learn, and outcomes will improve.'],
@@ -224,7 +224,7 @@ var TEMPLATES = [
 
 
 /* ---------------- ADDED: PREPARE TO TEACH, NOVEL STUDIES, ENABLING LEARNING ---------------- */
-{id:'p2t',group:'Teaching and engagement',high:false,t:'Prepare to Teach (intellectual preparation)',band:'F–6',mode:'walk',curric:true,otr:false,
+{id:'p2t',vtlm:[["Planning", ["Develop and deliver quality curriculum materials"]], ["Explicit teaching", ["Explicit explanation and modelling", "Monitor progress"]]],group:'Teaching and engagement',high:false,t:'Prepare to Teach (intellectual preparation)',band:'F–6',mode:'walk',curric:true,otr:false,
  d:'Protected time and a shared protocol to internalise each lesson before teaching it: know the unit, do the task, anticipate misconceptions, plan the checks, rehearse.',
  why:'Teachers teach more clearly and respond better when they have done the thinking first. Intellectual preparation means knowing where a lesson fits in the unit, completing the task yourself, writing an exemplar, anticipating errors and planning the checks, so the lesson is delivered with precision rather than improvised.',
  toa:['leaders protect weekly preparation time and give teams a simple Prepare to Teach protocol,','teachers will internalise each lesson before teaching it, with an exemplar, likely misconceptions and planned checks,','explanations will be clearer, errors will be caught sooner and more students will succeed.'],
@@ -242,7 +242,7 @@ var TEMPLATES = [
   summary:[{label:'Exemplar written',col:5,vals:['Y','N']},{label:'Checks planned',col:7,vals:['Y','N']}]}],
  suggest:['responsive','curriculum','coaching'],sources:['Prepare to Teach protocol','VTLM 2.0 Planning: Develop and deliver quality curriculum materials, plan how to deliver the curriculum (Arc)','Victorian Lesson Plans (Arc)']},
 
-{id:'novel',group:'Literacy',high:false,t:'Novel studies (whole-class texts)',band:'3–6',mode:'walk',curric:true,otr:false,
+{id:'novel',vtlm:[["Planning", ["Develop and deliver quality curriculum materials"]], ["Explicit teaching", ["Explicit explanation and modelling", "Monitor progress"]]],group:'Literacy',high:false,t:'Novel studies (whole-class texts)',band:'3–6',mode:'walk',curric:true,otr:false,
  d:'A sequenced set of whole-class novels read by every student, with vocabulary and knowledge building, planned questions, writing about the text and a common end-of-text task.',
  why:'Reading complex, whole texts together gives every student access to rich language, knowledge and ideas, rather than only the texts they can read alone. A shared, sequenced novel program with explicit vocabulary, planned questions and writing about the text builds comprehension and writing at the same time.',
  toa:['leaders agree a sequenced set of whole-class novels with copies and planning time for every level,','teachers will read the novel with all students, teach vocabulary and background knowledge, ask planned questions and have students write about the text,','students will understand and write about complex texts with evidence, and comprehension will improve.'],
@@ -259,7 +259,7 @@ var TEMPLATES = [
   summary:[{label:'Status',col:9,vals:['Planned','Teaching','Taught']},{label:'Class set in school',col:6,vals:['Y','N']}]}],
  suggest:['twr','qta','knowledge'],sources:['VLP English text study sequences (Arc)','Ochre Education novel study units (optional)','McKeown, Beck and Blake (2009), Questioning the Author','Hochman and Wexler, The Writing Revolution']},
 
-{id:'enabling',group:'Teaching and engagement',high:false,t:'Enabling learning (VTLM 2.0)',band:'F–6',mode:'walk',curric:false,otr:false,
+{id:'enabling',vtlm:[["Enabling learning", ["Inclusive learning", "Positive Classroom Management Strategies", "Enable student self-regulation and self-efficacy", "Cultural responsiveness"]]],group:'Teaching and engagement',high:false,t:'Enabling learning (VTLM 2.0)',band:'F–6',mode:'walk',curric:false,otr:false,
  d:'The VTLM 2.0 Enabling learning element: inclusive learning, positive classroom management, student self-regulation and self-efficacy, and cultural responsiveness.',
  why:'Enabling learning is the VTLM 2.0 element of teaching that creates the conditions for learning: positive relationships, cultural responsiveness, classroom expectations and management techniques that foster self-regulation and self-efficacy and a learning-focused environment.',
  toa:['leaders build shared practices for enabling learning and focus on one at a time,','teachers will set high expectations, build relationships and routines, and teach students to regulate their emotions and their learning,','every student will feel they belong, spend more time learning and take more control of their learning.'],
@@ -278,7 +278,7 @@ var TEMPLATES = [
 /* ---------------- ADDED: FURTHER FOCUSES (Dec 2026) ---------------- */
 
 /* Literacy */
-{id:"readflu",group:"Literacy",high:false,t:"Reading fluency",band:"F–6",mode:"walk",curric:false,otr:true,
+{id:"readflu",vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Vary practice"]]],group:"Literacy",high:false,t:"Reading fluency",band:"F–6",mode:"walk",curric:false,otr:true,
  d:"Daily whole-class fluency practice once students can decode: teacher modelling, choral and echo reading, repeated reading with a partner, and regular oral reading fluency checks.",
  why:"Fluent reading frees attention for understanding. Students who read accurately but slowly comprehend less. Short, daily, repeated reading of grade-level text, with modelling and feedback, is one of the most reliable ways to build fluency, and it bridges phonics and comprehension.",
  toa:["leaders give every class a daily fluency routine, grade-level passages and a schedule of fluency checks,","teachers will model fluent reading and lead daily choral, echo and partner repeated reading with feedback,","students will read grade-level text accurately, at a good pace and with expression, and comprehension will improve."],
@@ -294,9 +294,9 @@ var TEMPLATES = [
  events:[{tn:1,w1:2,w2:4,t:"ORF benchmark (beginning of year)"},{tn:2,w1:8,w2:10,t:"ORF benchmark (middle of year)"},{tn:4,w1:6,w2:8,t:"ORF benchmark (end of year)"}],
  extras:[{name:"Reading Fluency Log",title:"Reading Fluency Log",sub:"One row per class per check. Record class averages only; keep student-level results in your assessment system.",rows:60,
   cols:[{h:"Level",w:10,t:"levels"},{h:"Check",w:14,t:"list",o:["Beginning","Middle","End","Progress check"]},{h:"Date",w:11,t:"date"},{h:"Students assessed",w:10,t:"num"},{h:"Average WCPM",w:10,t:"num"},{h:"% at or above benchmark",w:12,t:"num"},{h:"Next step",w:34}]}],
- suggest:["phonics","literacy","novel"],sources:["Rasinski, The Fluent Reader","Hasbrouck and Tindal (2017), oral reading fluency norms","DIBELS 8th Edition"]},
+ suggest:["phonics","literacy","novel"],sources:["Rasinski, The Fluent Reader","Hasbrouck and Tindal (2017), An update to compiled ORF norms","DIBELS 8th Edition"]},
 
-{id:"spelling",group:"Literacy",high:false,t:"Spelling and morphology",band:"3–6",mode:"walk",curric:true,otr:true,
+{id:"spelling",vtlm:[["Explicit teaching", ["Explicit explanation and modelling"]], ["Supported application", ["Revisit and review"]]],group:"Literacy",high:false,t:"Spelling and morphology",band:"3–6",mode:"walk",curric:true,otr:true,
  d:"Explicit, sequenced teaching of spelling patterns, rules and morphemes (prefixes, suffixes, roots), with daily practice and spaced review, instead of weekly word lists to memorise.",
  why:"Spelling depends on knowing how sounds, patterns and meaning units work, not on visual memory alone. Teaching morphology explicitly improves spelling, vocabulary and reading of longer words in the upper primary years.",
  toa:["leaders agree a spelling and morphology scope and sequence with a common lesson routine,","teachers will teach one pattern or morpheme explicitly, have every student practise it and review it over time,","students will spell and read multisyllabic words more accurately and work out unfamiliar word meanings."],
@@ -309,9 +309,9 @@ var TEMPLATES = [
   {n:"Spaced review",s:"Review earlier patterns and morphemes in the daily review; reteach where errors persist.",lf:["Earlier patterns reviewed","Every student responds","Errors addressed","Review is brief"]},
   {n:"Spelling in writing",s:"Students apply taught patterns when editing their own writing; teacher feedback names the pattern.",lf:["Editing for taught patterns","Feedback names the pattern","Students correct their own errors","Word wall or chart referred to"]}],
  measures:[["Students at or above expected on the spelling assessment","Spelling assessment",0.75],["Accuracy on taught patterns in dictation","Dictation checks",0.85],["Lessons following the agreed routine","Learning walks",0.9]],
- suggest:["twr","vocab","readflu"],sources:["Moats, Speech to Print","Bowers and Kirby (2010), morphological instruction","Hochman and Wexler, The Writing Revolution"]},
+ suggest:["twr","vocab","readflu"],sources:["Moats, Speech to Print","Bowers, Kirby and Deacon (2010), The effects of morphological instruction on literacy skills: a systematic review, Review of Educational Research 80(2)","Hochman and Wexler, The Writing Revolution"]},
 
-{id:"vocab",group:"Literacy",high:false,t:"Vocabulary instruction",band:"F–6",mode:"walk",curric:false,otr:true,
+{id:"vocab",vtlm:[["Explicit teaching", ["Explicit explanation and modelling"]], ["Supported application", ["Revisit and review"]]],group:"Literacy",high:false,t:"Vocabulary instruction",band:"F–6",mode:"walk",curric:false,otr:true,
  d:"Choosing high-value words to teach, a common explicit routine for teaching each word, and planned revisiting so words stick and are used in speaking and writing.",
  why:"Vocabulary is closely linked to reading comprehension and to learning in every subject. Students who start with fewer words fall further behind unless words are taught explicitly and revisited often.",
  toa:["leaders agree how words are chosen and a common routine for teaching them,","teachers will explicitly teach 3–5 words per text or unit and revisit them through review and use,","students will understand and use a wider range of words in reading, talk and writing."],
@@ -326,7 +326,7 @@ var TEMPLATES = [
  measures:[["Students who know taught words (end-of-unit check)","Vocabulary check",0.8],["Lessons using the explicit word routine","Learning walks",0.9],["PAT Reading: at or above expected","PAT-R",null]],
  suggest:["novel","knowledge","oral"],sources:["Beck, McKeown and Kucan, Bringing Words to Life","Quigley, Closing the Vocabulary Gap"]},
 
-{id:"oral",group:"Literacy",high:false,t:"Oral language",band:"F–2",mode:"walk",curric:false,otr:true,
+{id:"oral",vtlm:[["Explicit teaching", ["Scaffold practice"]], ["Enabling learning", ["Inclusive learning"]]],group:"Literacy",high:false,t:"Oral language",band:"F–2",mode:"walk",curric:false,otr:true,
  d:"Structured talk in every lesson: sentence stems, assigned talk partners, teaching listening and speaking in full sentences, with vocabulary taught through talk.",
  why:"Oral language is the foundation for reading comprehension and writing. Many students start school with limited experience of extended, precise talk. Structured, explicit talk routines give every student daily practice.",
  toa:["leaders give staff common talk routines, stems and a simple oral language screener,","teachers will use stems, partner talk and full-sentence responses in every lesson,","students will speak and listen with more precise vocabulary and sentences, supporting reading and writing."],
@@ -338,9 +338,9 @@ var TEMPLATES = [
   {n:"Vocabulary through talk",s:"Pre-teach 3–5 words; students say, define and use them aloud in talk tasks across the week.",lf:["Words pre-taught","Students say the words","Words used in talk","Teacher corrects use"]},
   {n:"Retell and explain",s:"Students retell a text or explain a process in order using sequence words, with a visual prompt, to a partner then the class.",lf:["Visual prompt used","Sequence words used","Partner rehearsal first","Teacher gives feedback"]}],
  measures:[["Students at or above expected on the oral language screener","Screener",0.8],["Lessons with structured partner talk","Learning walks",0.9],["Students answering in full sentences","Learning walks",0.8]],
- suggest:["phonics","vocab","handwriting"],sources:["EEF (2018), Preparing for Literacy","Snow (2016), oral language and literacy","Hochman and Wexler, The Writing Revolution"]},
+ suggest:["phonics","vocab","handwriting"],sources:["EEF (2018), Preparing for Literacy","Snow (2016), Language is literacy is language, International Journal of Speech-Language Pathology 18(3)","Hochman and Wexler, The Writing Revolution"]},
 
-{id:"handwriting",group:"Literacy",high:false,t:"Handwriting",band:"F–2",mode:"walk",curric:true,otr:false,
+{id:"handwriting",vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Vary practice"]]],group:"Literacy",high:false,t:"Handwriting",band:"F–2",mode:"walk",curric:true,otr:false,
  d:"Explicit teaching of pencil grip, posture and letter formation by family, with short daily practice linked to phonics, building to fluent, legible handwriting.",
  why:"Fluent handwriting frees working memory for spelling and composing. Students who form letters slowly or inconsistently write less and with less quality. Explicit teaching and brief daily practice build automaticity.",
  toa:["leaders agree a handwriting script, letter-family sequence and a daily routine,","teachers will explicitly teach grip, posture and letter formation and run short daily practice,","students will write letters correctly and fluently, so they can focus on what they write."],
@@ -352,9 +352,9 @@ var TEMPLATES = [
   {n:"Words and sentences",s:"Practise taught letters in words and short dictated sentences with correct spacing and sizing.",lf:["Words and sentences written","Spacing correct","Letter size consistent","Teacher feedback given"]},
   {n:"Fluency",s:"Short timed copying to build speed while keeping legibility; track progress each term.",lf:["Timed practice","Legibility maintained","Progress tracked","Students see their progress"]}],
  measures:[["Students forming all letters correctly","Formation check",0.85],["Students meeting the letters-per-minute benchmark","Fluency check",0.75],["Lessons with daily handwriting practice","Learning walks",0.9]],
- suggest:["phonics","oral"],sources:["Santangelo and Graham (2016), meta-analysis of handwriting instruction","Victorian Curriculum 2.0 English: handwriting"]},
+ suggest:["phonics","oral"],sources:["Santangelo and Graham (2016), A comprehensive meta-analysis of handwriting instruction, Educational Psychology Review 28","Victorian Curriculum F–10 Version 2.0: English"]},
 
-{id:"extwriting",group:"Literacy",high:false,t:"Paragraph and extended writing",band:"3–6",mode:"walk",curric:true,otr:false,
+{id:"extwriting",vtlm:[["Explicit teaching", ["Scaffold practice"]], ["Supported application", ["Apply learning and build mastery"]]],group:"Literacy",high:false,t:"Paragraph and extended writing",band:"3–6",mode:"walk",curric:true,otr:false,
  d:"Building from sentences to paragraphs and multi-paragraph writing: single- and multiple-paragraph outlines, topic and concluding sentences, transitions, and writing about texts and content.",
  why:"Once students can write strong sentences, they need explicit teaching of how to plan and organise extended writing. Outlines and explicit paragraph structure reduce load on working memory and improve the quality of writing across subjects.",
  toa:["leaders agree a sequence for paragraph and extended writing and common planning templates,","teachers will model planning with outlines and explicitly teach paragraph structure and revision,","students will plan and write organised paragraphs and longer pieces about what they are learning."],
@@ -369,7 +369,7 @@ var TEMPLATES = [
  measures:[["Students at or above the standard on the common writing task","Moderated task",0.75],["Lessons using outlines before writing","Learning walks",0.85],["Students planning before writing","Writing samples",0.9]],
  suggest:["twr","moderation","novel"],sources:["Hochman and Wexler, The Writing Revolution","Graham et al. (2012), Teaching Elementary School Students to Be Effective Writers (IES practice guide)"]},
 
-{id:"moderation",group:"Literacy",high:false,t:"Writing moderation",band:"F–6",mode:"check",curric:false,otr:false,
+{id:"moderation",vtlm:[["Explicit teaching", ["Monitor progress"]], ["Planning", ["Lead a whole-school curriculum approach"]]],group:"Literacy",high:false,t:"Writing moderation",band:"F–6",mode:"check",curric:false,otr:false,
  d:"Common writing tasks, comparative judgement or rubric moderation in teams, an exemplar bank, and using the results to plan teaching.",
  why:"Teachers judge writing differently unless they look at work together. Regular moderation against agreed standards makes judgements consistent and fair, and shows what to teach next.",
  toa:["leaders schedule common writing tasks and moderation sessions with an agreed rubric and exemplars,","teachers will moderate together, agree standards and use the results to plan teaching,","students will receive consistent feedback and teaching aimed at their next step, and writing will improve."],
@@ -387,7 +387,7 @@ var TEMPLATES = [
  suggest:["twr","extwriting","assess"],sources:["Christodoulou, Making Good Progress? (comparative judgement)","Victorian Curriculum 2.0 English achievement standards"]},
 
 /* Maths */
-{id:"placevalue",group:"Maths",high:false,t:"Place value",band:"F–6",mode:"walk",curric:true,otr:true,
+{id:"placevalue",vtlm:[["Explicit teaching", ["Explicit explanation and modelling"]], ["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:"Maths",high:false,t:"Place value",band:"F–6",mode:"walk",curric:true,otr:true,
  d:"A whole-school focus on place value: assessing with a place value assessment (e.g. PVAT), teaching with concrete, representational and abstract models, consistent place value language, and targeted reteaching.",
  why:"Place value underpins almost all later number work, including operations, decimals and estimation. Gaps here are common and compound over time. Assessing early and teaching with consistent models and language closes them.",
  toa:["leaders schedule a place value assessment and agree common models and language for every level,","teachers will teach place value with concrete, representational and abstract models and reteach from the assessment data,","students will understand and use place value accurately, supporting calculation and problem solving."],
@@ -403,9 +403,9 @@ var TEMPLATES = [
  events:[{tn:1,w1:3,w2:5,t:"Place value assessment (Form A)"},{tn:3,w1:3,w2:5,t:"Place value assessment (Form B)"}],
  extras:[{name:"Place Value Log",title:"Place Value Assessment Log",sub:"One row per class per assessment. Record class results; keep student-level item analysis in the assessment spreadsheet.",rows:40,
   cols:[{h:"Level",w:10,t:"levels"},{h:"Form",w:8,t:"list",o:["A","B"]},{h:"Date",w:11,t:"date"},{h:"Students assessed",w:10,t:"num"},{h:"% at or above expected",w:12,t:"num"},{h:"Weakest concept",w:26},{h:"Reteach planned",w:10,t:"list",o:["Y","N"]},{h:"Notes",w:28}]}],
- suggest:["smaths","massess","mathsvocab"],sources:["Victorian Department of Education, Mathematics Teaching Toolkit: place value","EEF (2017), Improving Mathematics in Key Stages 2 and 3"]},
+ suggest:["smaths","massess","mathsvocab"],sources:["Victorian Lesson Plans: mathematics (Arc)","EEF (2017), Improving Mathematics in Key Stages 2 and 3"]},
 
-{id:"workedex",group:"Maths",high:false,t:"Worked examples and problem solving",band:"F–6",mode:"walk",curric:false,otr:true,
+{id:"workedex",vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Apply learning and build mastery"]]],group:"Maths",high:false,t:"Worked examples and problem solving",band:"F–6",mode:"walk",curric:false,otr:true,
  d:"Using worked examples, example–problem pairs and faded examples to teach new procedures and problem types, then moving to independent problem solving and application tasks.",
  why:"Novices learn more from studying worked examples than from solving problems unaided, because problem solving overloads working memory. Fading the examples, then practising, builds the knowledge students need to solve problems on their own.",
  toa:["leaders give teachers planned worked examples and example–problem pairs for each unit,","teachers will model with worked examples, pair them with similar problems and fade support,","students will learn procedures and problem types faster and solve problems independently."],
@@ -417,9 +417,9 @@ var TEMPLATES = [
   {n:"Non-examples and common errors",s:"Show a worked example with an error; students find and fix it and explain why.",lf:["Error example shown","Students find the error","Students explain why","Correct version written"]},
   {n:"Problem solving and application",s:"After the procedure is secure, students solve word problems and application tasks using a taught problem-solving routine.",lf:["Procedure secure first","Routine for problems taught","Students solve independently","Solutions explained"]}],
  measures:[["Students at or above expected on unit assessments","Unit tests",0.8],["Lessons using worked examples for new content","Learning walks",0.9],["Students correct on independent practice","Learning walks",0.8]],
- suggest:["smaths","retrieval","explicit"],sources:["Sweller and Cooper (1985), worked examples","NSW CESE (2017), Cognitive load theory: research that teachers really need to understand","AERO, Explicit instruction practice resources"]},
+ suggest:["smaths","retrieval","explicit"],sources:["Sweller and Cooper (1985), The use of worked examples as a substitute for problem solving in learning algebra","NSW CESE (2017), Cognitive load theory: research that teachers really need to understand","AERO, Teaching for how students learn: practice guides"]},
 
-{id:"mathsvocab",group:"Maths",high:false,t:"Maths vocabulary and representations",band:"F–6",mode:"walk",curric:false,otr:true,
+{id:"mathsvocab",vtlm:[["Explicit teaching", ["Explicit explanation and modelling"]], ["Planning", ["Develop and deliver quality curriculum materials"]]],group:"Maths",high:false,t:"Maths vocabulary and representations",band:"F–6",mode:"walk",curric:false,otr:true,
  d:"Precise mathematical language and a small set of consistent representations (number lines, part–part–whole, arrays, bar models) used the same way across levels.",
  why:"Mathematical language carries meaning that everyday language does not. When every class uses the same words and representations, students can build on what they learnt the year before instead of meeting a new model each year.",
  toa:["leaders agree the key vocabulary and representations for each level and how they connect,","teachers will teach the vocabulary explicitly and use the agreed representations consistently,","students will explain their maths precisely and use representations to reason and solve problems."],
@@ -434,7 +434,7 @@ var TEMPLATES = [
  suggest:["smaths","placevalue","workedex"],sources:["EEF (2017), Improving Mathematics in Key Stages 2 and 3","EEF (2020), Improving Mathematics in the Early Years and Key Stage 1"]},
 
 /* Teaching and engagement */
-{id:"explicit",group:"Teaching and engagement",high:false,t:"Explicit teaching model (I do, we do, you do)",band:"F–6",mode:"walk",curric:false,otr:true,
+{id:"explicit",vtlm:[["Explicit teaching", ["Focus the learning", "Explicit explanation and modelling", "Scaffold practice", "Monitor progress"]]],group:"Teaching and engagement",high:false,t:"Explicit teaching model (I do, we do, you do)",band:"F–6",mode:"walk",curric:false,otr:true,
  d:"A common lesson structure: clear learning intention, modelling with think-alouds, guided practice with checks, independent practice at a high success rate, and a short review.",
  why:"Explicit teaching is the most effective approach for teaching new content, especially for students who are behind. A shared lesson structure makes practice consistent across classes, so students know what to expect and teachers can support each other.",
  toa:["leaders agree a common explicit teaching structure and give time to plan and rehearse each part,","teachers will model, guide practice with checks and release to independent practice only when students succeed,","students will learn new content more securely, with high success rates in practice."],
@@ -446,9 +446,9 @@ var TEMPLATES = [
   {n:"You do: independent practice",s:"Release only when most students are succeeding; teacher circulates and gives feedback; target 80% success.",lf:["Released after checks","Teacher circulates","Feedback during practice","High success rate"]},
   {n:"Lesson close",s:"Short exit task or review question; results used to plan the next lesson.",lf:["Exit task used","Every student responds","Results checked","Next lesson adjusted"]}],
  measures:[["Lessons with all parts of the structure","Learning walks",0.85],["Students successful in independent practice","Learning walks",0.8],["Students who can say what they are learning","Student voice",0.85]],
- suggest:["tcr","responsive","workedex"],sources:["Rosenshine (2012), Principles of Instruction","Archer and Hughes (2011), Explicit Instruction","Victorian Teaching and Learning Model 2.0"]},
+ suggest:["tcr","responsive","workedex"],sources:["Rosenshine (2012), Principles of Instruction, American Educator","Archer and Hughes (2011), Explicit Instruction","AERO, Teaching for how students learn: practice guides"]},
 
-{id:"feedback",group:"Teaching and engagement",high:false,t:"Feedback",band:"F–6",mode:"walk",curric:false,otr:false,
+{id:"feedback",vtlm:[["Explicit teaching", ["Monitor progress", "Scaffold practice"]]],group:"Teaching and engagement",high:false,t:"Feedback",band:"F–6",mode:"walk",curric:false,otr:false,
  d:"Specific, timely feedback that students act on: whole-class feedback, live feedback while circulating, clear success criteria with models, and planned time to improve work.",
  why:"Feedback improves learning when it is specific, about the task, and acted on straight away. Whole-class feedback lets teachers respond to common errors quickly without hours of written marking.",
  toa:["leaders agree efficient feedback practices and reduce written marking expectations,","teachers will give specific feedback during and after lessons and plan time for students to act on it,","students will improve their work using feedback and make faster progress."],
@@ -462,7 +462,7 @@ var TEMPLATES = [
  measures:[["Lessons where students act on feedback","Learning walks",0.8],["Teachers using whole-class feedback weekly","Staff survey",0.8],["Students who can say how to improve their work","Student voice",0.8]],
  suggest:["responsive","explicit","moderation"],sources:["EEF (2021), Teacher Feedback to Improve Pupil Learning","Wiliam, Embedded Formative Assessment"]},
 
-{id:"cltdesign",group:"Teaching and engagement",high:false,t:"Lesson design informed by cognitive load theory",band:"F–6",mode:"walk",curric:false,otr:false,
+{id:"cltdesign",vtlm:[["Explicit teaching", ["Explicit explanation and modelling"]], ["Planning", ["Develop and deliver quality curriculum materials"]]],group:"Teaching and engagement",high:false,t:"Lesson design informed by cognitive load theory",band:"F–6",mode:"walk",curric:false,otr:false,
  d:"Designing lessons and resources around how memory works: cutting split attention and redundancy, chunking new content, using worked examples and building fluency so working memory is not overloaded.",
  why:"Working memory is very limited when learning something new. Lessons and slides that ask students to process too much at once slow learning. Designing with cognitive load in mind helps all students, especially those who find learning hard.",
  toa:["leaders give staff professional learning on cognitive load and agreed design principles for lessons and resources,","teachers will design slides and tasks that reduce unnecessary load and chunk new content,","students will learn new content more easily and remember more of it."],
@@ -476,7 +476,7 @@ var TEMPLATES = [
  measures:[["Lesson slides meeting the design principles","Slide audit",0.85],["Lessons with new content chunked and checked","Learning walks",0.85],["Students successful in practice","Learning walks",0.8]],
  suggest:["workedex","retrievalws","explicit"],sources:["NSW CESE (2017), Cognitive load theory: research that teachers really need to understand","Sweller, van Merriënboer and Paas (2019), Cognitive architecture and instructional design"]},
 
-{id:"routines",group:"Teaching and engagement",high:false,t:"Daily lesson routines",band:"F–6",mode:"walk",curric:false,otr:false,
+{id:"routines",vtlm:[["Enabling learning", ["Positive Classroom Management Strategies"]]],group:"Teaching and engagement",high:false,t:"Daily lesson routines",band:"F–6",mode:"walk",curric:false,otr:false,
  d:"Consistent routines for entry and greeting, do-now tasks, gaining attention, distributing materials, transitions and packing up, taught explicitly and used the same way in every class.",
  why:"Routines save learning time and reduce the load on students. When every class uses the same routines, students spend less time learning new expectations and more time learning content, and relief and specialist teachers can step in easily.",
  toa:["leaders agree a small set of whole-school routines with scripts and teach them to staff,","teachers will explicitly teach, practise and use the routines the same way every day,","students will move between activities quickly and calmly, increasing learning time."],
@@ -491,7 +491,7 @@ var TEMPLATES = [
  suggest:["pcms","swpbs","participation"],sources:["Lemov, Teach Like a Champion 3.0","EEF (2019), Improving Behaviour in Schools"]},
 
 /* Whole-school systems */
-{id:"inclusion",group:"Whole-school systems",high:false,t:"Inclusion and adjustments",band:"F–6",mode:"walk",curric:false,otr:false,
+{id:"inclusion",vtlm:[["Enabling learning", ["Inclusive learning"]], ["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:"Whole-school systems",high:false,t:"Inclusion and adjustments",band:"F–6",mode:"walk",curric:false,otr:false,
  d:"Planned, recorded adjustments for students with disability and additional needs, visual supports and chunked tasks in every class, and regular Individual Education Plan (IEP) reviews with families.",
  why:"Every student has the right to access the same learning. Planned adjustments, many of which help all students, make that possible. Recording them supports consistency, review and the Nationally Consistent Collection of Data (NCCD).",
  toa:["leaders set up a clear process for planning, recording and reviewing adjustments, with time for Student Support Groups,","teachers will plan and use adjustments in lessons and review IEP goals with families each term,","students with disability and additional needs will access and make progress in the same curriculum."],
@@ -507,7 +507,7 @@ var TEMPLATES = [
   cols:[{h:"Student (initials or ID)",w:14},{h:"Level",w:10,t:"levels"},{h:"Level of adjustment",w:16,t:"list",o:["Quality differentiated teaching","Supplementary","Substantial","Extensive"]},{h:"Key adjustments",w:34},{h:"IEP in place",w:9,t:"list",o:["Y","N"]},{h:"Last SSG / review",w:11,t:"date"},{h:"Next review",w:11,t:"date"},{h:"Status",w:12,t:"list",o:["Planned","In progress","Done"]}]}],
  suggest:["mtss","enabling","eald"],sources:["Victorian Department of Education, Disability Inclusion","Nationally Consistent Collection of Data on School Students with Disability (NCCD)"]},
 
-{id:"swpbs",group:"Whole-school systems",high:false,t:"School-wide positive behaviour support (SWPBS)",band:"F–6",mode:"walk",curric:false,otr:false,
+{id:"swpbs",vtlm:[["Enabling learning", ["Positive Classroom Management Strategies"]], ["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:"Whole-school systems",high:false,t:"School-wide positive behaviour support (SWPBS)",band:"F–6",mode:"walk",curric:false,otr:false,
  d:"A school-wide expectations matrix, expectations taught explicitly, consistent acknowledgement and responses, and regular review of behaviour data by a team.",
  why:"Clear, taught expectations and consistent responses across the school reduce problem behaviour and increase learning time. Reviewing data regularly lets the team target support where it is needed.",
  toa:["leaders establish an SWPBS team, an expectations matrix and a regular behaviour data review,","teachers will teach the expectations explicitly, acknowledge them and respond to behaviour consistently,","students will know and meet the expectations, and incidents will fall."],
@@ -521,9 +521,9 @@ var TEMPLATES = [
  measures:[["Reduction in major incidents","Behaviour data",null],["Students who can state the expectations","Student survey",0.9],["Staff using the response continuum consistently","Learning walks",0.85]],
  extras:[{name:"Behaviour Data Review",title:"Behaviour Data Review",sub:"One row per monthly data review.",rows:24,
   cols:[{h:"Date",w:11,t:"date"},{h:"Major incidents",w:10,t:"num"},{h:"Minor incidents",w:10,t:"num"},{h:"Most common behaviour",w:20},{h:"Most common location",w:18},{h:"Most common time",w:14},{h:"Actions agreed",w:34},{h:"Status",w:12,t:"list",o:["Planned","In progress","Done"]}]}],
- suggest:["pcms","routines","attendance"],sources:["Victorian Department of Education, School-wide positive behaviour support","EEF (2019), Improving Behaviour in Schools"]},
+ suggest:["pcms","routines","attendance"],sources:["Victorian Department of Education, School-wide Positive Behaviour Support (SWPBS)","EEF (2019), Improving Behaviour in Schools"]},
 
-{id:"attendance",group:"Whole-school systems",high:false,t:"Attendance",band:"F–6",mode:"check",curric:false,otr:false,
+{id:"attendance",vtlm:[["Planning", ["Enact a Multi-Tiered System of Supports"]]],vtlmNote:"Supports VTLM 2.0 indirectly: attendance is a wellbeing and engagement condition for learning, handled through the MTSS.",group:"Whole-school systems",high:false,t:"Attendance",band:"F–6",mode:"check",curric:false,otr:false,
  d:"Weekly attendance review, same-day contact for unexplained absence, attendance plans for students with chronic absence, and clear whole-school messaging.",
  why:"Students who miss school miss learning, and absence in the early years predicts later gaps. Monitoring early and responding consistently with families improves attendance.",
  toa:["leaders set up weekly attendance reviews, clear follow-up roles and regular family messaging,","staff will follow up absences the same day, work with families on attendance plans and recognise improvement,","students will attend more often and miss less learning."],
@@ -536,9 +536,9 @@ var TEMPLATES = [
  measures:[["Whole-school attendance rate","Attendance data",0.92],["Students with chronic absence (below 90%)","Attendance data",null],["Unexplained absences followed up the same day","Attendance Plans",0.95]],
  extras:[{name:"Attendance Plans",title:"Attendance Plans",sub:"One row per student on an attendance plan. Use initials or a student ID, not full names.",rows:50,
   cols:[{h:"Student (initials or ID)",w:14},{h:"Level",w:10,t:"levels"},{h:"Attendance % at start",w:11,t:"num"},{h:"Plan agreed",w:11,t:"date"},{h:"Family involved",w:9,t:"list",o:["Y","N"]},{h:"Key actions",w:32},{h:"Next review",w:11,t:"date"},{h:"Attendance % now",w:11,t:"num"},{h:"Status",w:12,t:"list",o:["Planned","In progress","Done"]}]}],
- suggest:["swpbs","family"],sources:["Victorian Department of Education, School attendance guidelines"]},
+ suggest:["swpbs","family"],sources:["Victorian Department of Education, Policy and Advisory Library: Attendance (same-day follow-up; follow-up after more than 5 days absent in a term)"]},
 
-{id:"induction",group:"Whole-school systems",high:false,t:"Induction of new staff",band:"F–6",mode:"check",curric:false,otr:false,
+{id:"induction",vtlm:[["Planning", ["Lead a whole-school curriculum approach"]]],vtlmNote:"Induction keeps the school's VTLM 2.0 practices consistent as staff change (observation and instructional coaching protocols).",group:"Whole-school systems",high:false,t:"Induction of new staff",band:"F–6",mode:"check",curric:false,otr:false,
  d:"An induction pack for the school's agreed practices, a mentor for each new staff member, observing and rehearsing the practices, and a check-in each term.",
  why:"Agreed practices fade as staff change. New and relief staff need to learn the school's way of teaching quickly. A planned induction keeps practice consistent and supports new teachers to succeed.",
  toa:["leaders prepare an induction pack and assign a mentor to every new staff member,","new staff will learn, observe and rehearse the agreed practices with their mentor,","students will experience the same quality of teaching in every class, whoever the teacher is."],
@@ -552,9 +552,9 @@ var TEMPLATES = [
  measures:[["New staff with a mentor and completed induction","Induction Checklist",1],["New staff using the agreed practices by end of Term 1","Learning walks",0.85],["New staff rating induction as useful","New staff survey",0.85]],
  extras:[{name:"Induction Checklist",title:"Induction Checklist",sub:"One row per new or relief staff member.",rows:30,
   cols:[{h:"Staff member",w:18},{h:"Role",w:14,t:"list",o:["Teacher","Graduate","Relief","Education support","Leader"]},{h:"Start date",w:11,t:"date"},{h:"Mentor",w:16},{h:"Pack shared",w:9,t:"list",o:["Y","N"]},{h:"Observation done",w:10,t:"list",o:["Y","N"]},{h:"Rehearsal done",w:10,t:"list",o:["Y","N"]},{h:"Term check-in",w:11,t:"date"},{h:"Status",w:12,t:"list",o:["Planned","In progress","Done"]}]}],
- suggest:["coaching","curriculum","routines"],sources:["AITSL, Graduate to Proficient: induction guidelines"]},
+ suggest:["coaching","curriculum","routines"],sources:["AITSL (2023), Guidelines for the Induction of Early Career Teachers in Australia"]},
 
-{id:"timetable",group:"Whole-school systems",high:false,t:"Timetabling protected learning time",band:"F–6",mode:"check",curric:false,otr:false,
+{id:"timetable",vtlm:[["Planning", ["Lead a whole-school curriculum approach"]]],vtlmNote:"Protected time is a structure within the whole-school curriculum approach.",group:"Whole-school systems",high:false,t:"Timetabling protected learning time",band:"F–6",mode:"check",curric:false,otr:false,
  d:"A whole-school timetable that protects uninterrupted literacy and maths blocks at consistent times, with specialist, assembly and support sessions scheduled around them.",
  why:"Agreed teaching time is often eroded by interruptions, withdrawals and clashes. Protecting core blocks at consistent times means every student gets the planned time, and support staff and leaders can visit or support predictably.",
  toa:["leaders design a timetable that protects literacy and maths blocks and schedules everything else around them,","teachers will start core blocks on time and teach the full block without interruptions,","students will receive the full planned teaching time in literacy and maths."],
@@ -567,9 +567,9 @@ var TEMPLATES = [
  measures:[["Planned literacy and maths minutes actually taught","Timetable audit",0.95],["Classes starting core blocks on time","Spot checks",0.9],["Students withdrawn during core blocks","Timetable audit",null]],
  extras:[{name:"Timetable Audit",title:"Timetable Audit",sub:"One row per class per audit.",rows:40,
   cols:[{h:"Level",w:10,t:"levels"},{h:"Audit date",w:11,t:"date"},{h:"Literacy minutes planned (week)",w:12,t:"num"},{h:"Literacy minutes taught",w:12,t:"num"},{h:"Maths minutes planned (week)",w:12,t:"num"},{h:"Maths minutes taught",w:12,t:"num"},{h:"Main interruptions",w:26},{h:"Action",w:24}]}],
- suggest:["literacy","smaths","mtss"],sources:["Victorian Department of Education, Victorian Teaching and Learning Model 2.0"]},
+ suggest:["literacy","smaths","mtss"],sources:["VTLM 2.0 Planning: Lead a whole-school curriculum approach (Arc)"]},
 
-{id:"transitions",group:"Whole-school systems",high:false,t:"Transitions (kinder to Prep, Year 6 to 7)",band:"F–6",mode:"check",curric:false,otr:false,
+{id:"transitions",vtlm:[["Planning", ["Enact a Multi-Tiered System of Supports"]]],vtlmNote:"Supports VTLM 2.0 indirectly: handover data feeds the MTSS and Tier 1 planning.",group:"Whole-school systems",high:false,t:"Transitions (kinder to Prep, Year 6 to 7)",band:"F–6",mode:"check",curric:false,otr:false,
  d:"Planned transition into Prep and out of Year 6: gathering and sharing information, orientation visits, family information, and a smooth start to the new year.",
  why:"Transitions are a known point of risk for learning and wellbeing. Using information from kindergarten and sharing it with secondary schools means teaching can start where students are, and students and families feel prepared.",
  toa:["leaders plan transition activities and the information that moves with students,","staff will use Transition Learning and Development Statements and handover information to plan for each student,","students will settle quickly and continue learning without a dip."],
@@ -583,9 +583,9 @@ var TEMPLATES = [
  events:[{tn:4,w1:5,w2:8,t:"Prep orientation and Year 6 transition"}],
  extras:[{name:"Transition Log",title:"Transition Log",sub:"One row per transition activity or handover.",rows:40,
   cols:[{h:"Date",w:11,t:"date"},{h:"Transition",w:14,t:"list",o:["Kinder to Prep","Year 6 to 7","Between levels"]},{h:"Activity or handover",w:30},{h:"With (kinder / secondary school)",w:22},{h:"Done",w:9,t:"list",o:["Y","N"]},{h:"Follow-up",w:30}]}],
- suggest:["family","inclusion"],sources:["Victorian Department of Education, Transition Learning and Development Statement","Victorian Department of Education, Move Up: Year 6 to 7 transition"]},
+ suggest:["family","inclusion"],sources:["Victorian Department of Education, Transition Learning and Development Statement","Victorian Department of Education, Policy and Advisory Library: Transition — Year 6 to 7"]},
 
-{id:"eald",group:"Whole-school systems",high:false,t:"EAL/D",band:"F–6",mode:"walk",curric:false,otr:true,
+{id:"eald",vtlm:[["Enabling learning", ["Inclusive learning", "Cultural responsiveness"]], ["Explicit teaching", ["Scaffold practice"]]],group:"Whole-school systems",high:false,t:"EAL/D",band:"F–6",mode:"walk",curric:false,otr:true,
  d:"Teaching academic English alongside content for students learning English as an additional language or dialect: language goals in planning, visuals, structured talk before writing, and tracking progress.",
  why:"EAL/D students need to learn English and learn in English at the same time. Planning for the language demands of each lesson, with visuals and structured talk, makes content accessible and builds academic language.",
  toa:["leaders identify EAL/D students, track their English progress and give staff planning support,","teachers will plan for the language demands of lessons and use visuals and structured talk before writing,","EAL/D students will access the curriculum and progress in English."],
@@ -597,9 +597,9 @@ var TEMPLATES = [
   {n:"Home language as a resource",s:"Invite students to connect new words to their home language; use translations where helpful.",lf:["Home language valued","Translations used","Families informed","Students make connections"]},
   {n:"Tracking English progress",s:"Assess against the EAL/D progressions each semester; use results to plan.",lf:["Progress assessed","Recorded","Used to plan","Shared with families"]}],
  measures:[["EAL/D students progressing at least one level a year","EAL/D progressions",0.8],["Lessons with planned language support","Learning walks",0.85],["EAL/D students at or above expected (PAT-R)","PAT-R",null]],
- suggest:["oral","vocab","inclusion"],sources:["Victorian Curriculum 2.0: English as an Additional Language","ACARA, EAL/D Learning Progression"]},
+ suggest:["oral","vocab","inclusion"],sources:["Victorian Curriculum F–10 Version 2.0: English as an Additional Language (EAL)","ACARA, EAL/D Learning Progression"]},
 
-{id:"family",group:"Whole-school systems",high:false,t:"Family engagement in learning",band:"F–6",mode:"check",curric:false,otr:false,
+{id:"family",vtlm:[["Enabling learning", ["Cultural responsiveness"]]],vtlmNote:"Supports VTLM 2.0 indirectly: partnerships with families support cultural responsiveness and learning at home.",group:"Whole-school systems",high:false,t:"Family engagement in learning",band:"F–6",mode:"check",curric:false,otr:false,
  d:"Explaining the school's approach to families, regular practical learning updates, celebrating progress, and hearing from families.",
  why:"Families who understand what and how their child is learning can support it at home. Clear, practical communication builds partnership and supports attendance, reading at home and wellbeing.",
  toa:["leaders plan regular, practical communication with families about learning,","staff will explain the approach, share progress and give specific ways to help at home,","families will support learning at home and students will benefit."],
@@ -613,7 +613,7 @@ var TEMPLATES = [
  suggest:["attendance","transitions"],sources:["EEF (2018), Working with Parents to Support Children's Learning"]},
 
 /* ---------------- ADDED: VLP MATHS TOOLS ---------------- */
-{id:"vlptools",group:"Maths",high:false,t:"VLP Maths Tools",band:"F–6",mode:"walk",curric:true,otr:true,
+{id:"vlptools",vtlm:[["Planning", ["Develop and deliver quality curriculum materials"]], ["Supported application", ["Revisit and review"]], ["Explicit teaching", ["Monitor progress"]]],group:"Maths",high:false,t:"VLP Maths Tools",band:"F–6",mode:"walk",curric:true,otr:true,
  d:"Using the VLP Maths Tools in every class: the Repository for the year overview, lesson planners and slides; the Daily Review for retrieval; the Quadrant Check to check what is sticking; the Number Fact Fluency tool; and school edits shared through the school folder.",
  why:"The Victorian Lesson Plans give every teacher a sequenced, explicit maths program, and the VLP Maths Tools make it practical: one year overview, ready lesson planners and slides, daily retrieval built from lessons already taught, and regular checks of what students remember. Using the tools the same way across the school keeps the curriculum consistent and frees teachers' time for preparing to teach and responding to data.",
  toa:["leaders set up the VLP Maths Tools and the school folder, agree the year overview and give teams time to plan with them,","teachers will plan and teach from the VLP sequences, open lessons with the Daily Review, use the Quadrant Check and fluency practice, and share their changes as school edits,","students will be taught a consistent, sequenced maths program, remember more of it, and gaps will be found and closed sooner."],
@@ -634,7 +634,7 @@ var TEMPLATES = [
  suggest:["smaths","fluency","retrieval"],sources:["Victorian Lesson Plans: mathematics (Arc)","VLP Maths Tools setup guide and Quick Brief","VTLM 2.0 Planning: develop and deliver quality curriculum materials (Arc)"]},
 
 /* ---------------- ADDED: CODIFIED PRACTICE PLAYBOOK ---------------- */
-{id:"playbook",group:"Whole-school systems",high:false,t:"Codified practice playbook",band:"F–6",mode:"check",checkName:"Playbook checks",curric:false,otr:false,
+{id:"playbook",vtlm:[["Planning", ["Lead a whole-school curriculum approach"]], ["Explicit teaching", ["Explicit explanation and modelling"]]],group:"Whole-school systems",high:false,t:"Codified practice playbook",band:"F–6",mode:"check",checkName:"Playbook checks",curric:false,otr:false,
  d:"Building the school's own playbook of codified teaching practices: choosing a few high-leverage practices, writing each one up the same way (why, codified steps, teacher language, look-fors, where you can adapt, video), trialling and refining it, then launching, coaching and keeping it current.",
  why:"Practices only become consistent across a school when everyone shares the same picture of what they look and sound like. A playbook writes each agreed practice down once, precisely: the steps done the same way every time, the language teachers use, what a visitor should see and where teachers can adapt. It gives PL, coaching, learning walks and induction one shared reference, so the practices survive staff changes.",
  toa:["leaders form a design team, choose a small set of high-leverage practices and give time to write, trial and refine each playbook entry,","teachers will help shape, rehearse and use the codified practices, and coaching and learning walks will use the same steps and look-fors,","every student will experience the same high-quality practices in every classroom, and the practices will last as staff change."],
@@ -651,10 +651,10 @@ var TEMPLATES = [
  extras:[{name:"Playbook Register",title:"Playbook Register",sub:"One row per practice in the playbook. Choose a status for each.",rows:30,
   cols:[{h:"Practice",w:24},{h:"VTLM 2.0 element",w:16,t:"list",o:["Planning","Enabling learning","Explicit teaching","Supported application"]},{h:"Owner",w:16},{h:"Entry status",w:12,t:"list",o:["Not started","Drafting","Trialling","Published"]},{h:"Steps and look-fors agreed",w:11,t:"list",o:["Y","N"]},{h:"Video exemplar",w:9,t:"list",o:["Y","N"]},{h:"Launched (date)",w:11,t:"date"},{h:"Fidelity at last walk %",w:10,t:"num"},{h:"Next review",w:11,t:"date"},{h:"Notes",w:28}],
   summary:[{label:"Entry status",col:4,vals:["Not started","Drafting","Trialling","Published"]}]}],
- suggest:["participation","tcr","coaching","induction"],sources:["AERO, staged approach to implementation","EEF (2024), A School's Guide to Implementation","Optional tool: Blueprint coaching tool (school playbook)","Lemov, Teach Like a Champion 3.0 (shared technique language)"]},
+ suggest:["participation","tcr","coaching","induction"],sources:["AERO (2024), Using a staged approach to implementation","Sharples, Eaton and Boughelaf (2024), A School's Guide to Implementation, EEF","Optional tool: Blueprint coaching tool (school playbook)","Lemov, Teach Like a Champion 3.0 (shared technique language)"]},
 
 /* ---------------- EXISTING (built earlier) ---------------- */
-{id:'retrieval',group:'Maths',high:false,t:'Instructional model + retrieval practice (maths)',band:'F–6',mode:'walk',curric:true,otr:true,
+{id:'retrieval',vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Revisit and review"]]],group:'Maths',high:false,t:'Instructional model + retrieval practice (maths)',band:'F–6',mode:'walk',curric:true,otr:true,
  d:'I do, we do, you do, starting with a daily review: spaced, interleaved retrieval built from the VLP retrieval resources.',
  why:'Good retrieval practice is only possible when the curriculum is documented. Starting with a daily review built from the VLP retrieval resources gives every maths lesson spaced, interleaved practice before new learning.',
  toa:['leaders agree the VLP yearly overviews and protect time to build reviews,','teachers will open every maths lesson with a daily review and then teach with I do, we do, you do,','students will remember more and learn new content more securely.'],
@@ -662,7 +662,7 @@ var TEMPLATES = [
  cycles:[{n:'Daily review routine',s:'5–10 minutes at the start of every maths lesson using the VLP retrieval resources; every student answers.',lf:['Review at the start (5–10 min)','Every student responds','Teacher acts on errors','Content from the VLP retrieval resources']},{n:'Spacing and interleaving',s:'Choose questions from earlier units and terms; mix topics.',lf:['Content from earlier units/terms','Mixed topics','Every student responds','Routine maintained']},{n:'I do: explanation and modelling',s:'Explain and model in small steps with worked examples.',lf:['Small steps with worked examples','Clear learning focus','Precise language','Daily review maintained']},{n:'We do: guided practice',s:'Guided practice with checks before independent work.',lf:['Guided practice before independent work','Checking for understanding','Errors corrected','Daily review maintained']},{n:'You do: independent practice',s:'Independent practice at high success; teacher circulates.',lf:['High success before independence','Teacher circulates and corrects','Practice matches the lesson','Daily review maintained']},{n:'Embed the whole model',s:'Full model in every lesson.',lf:['Full I do, we do, you do','Daily review maintained','Whole-class responses','Teacher acts on checks']}],
  measures:[['OTR per minute in the daily review','Learning walks',8],['Whole-class OTR %','Learning walks',0.7],['Retrieval fidelity','Learning walks',0.8]],suggest:['curriculum'],sources:['DET PCMS Practice 6 OTR targets']},
 
-{id:'tcr',group:'Teaching and engagement',high:false,t:'Teach, Check, Respond + engagement norms',band:'F–6',mode:'walk',curric:false,otr:true,
+{id:'tcr',vtlm:[["Explicit teaching", ["Focus the learning", "Explicit explanation and modelling", "Monitor progress", "Scaffold practice"]]],group:'Teaching and engagement',high:false,t:'Teach, Check, Respond + engagement norms',band:'F–6',mode:'walk',curric:false,otr:true,
  d:'Instructional approach with one participation technique every cycle. Cold call comes after the whole-class techniques.',
  why:'Teach, Check, Respond maps to VTLM 2.0: Teach is Focus the learning plus Explicit explanation and modelling; Check is Monitor progress; Respond is Scaffold practice. Participation techniques are added one at a time.',
  toa:['leaders give clear guidance, PL time and coaching on one technique at a time,','teachers will teach, check every student\'s understanding and respond in every lesson,','every student will think, respond and learn more in every lesson.'],
@@ -670,7 +670,7 @@ var TEMPLATES = [
  cycles:[{n:'Call to attention',s:'One attention signal; wait for 100%; narrate who is ready; under 5 seconds.',lf:['One attention signal','Wait for 100%','Under 5 seconds','Positive narration']},{n:'Entry routines and transitions',s:'Entry routine starts the daily review; transitions under 30 seconds.',lf:['Daily review starts on entry','Transitions under 30 s','Call to attention kept','Routines practised']},{n:'Great questions and think time',s:'Plan questions; state the response mode first; 3–5 seconds think time.',lf:['Questions to whole class','Response mode first','3–5 s think time','Call to attention kept']},{n:'Mini whiteboards',s:'Write privately; show on signal; scan every board; respond.',lf:['Write privately, show on signal','Teacher scans every board','Acts on what is seen','Routines maintained']},{n:'Choral response',s:'My turn, your turn; call and response; one cue; individual checks after.',lf:['One clear cue','All answer together','Individual checks after','Routines maintained']},{n:'Response cards and gesture voting',s:'Hinge question; all show at once; decide to move on or re-teach.',lf:['Hinge question','All show at once','Decide: move on or re-teach','Routines maintained']},{n:'Turn and talk',s:'Assigned partners; stem; timed; teacher listens in.',lf:['Assigned partners','Stem and timing','Teacher listens in','Routines maintained']},{n:'Cold call',s:'After everyone has responded, the teacher chooses a student to share; warm tone.',lf:['After everyone has responded','Range of students','Warm tone','Routines maintained']},{n:'No opt out',s:'Support, then return to the student; ask for complete answers.',lf:['Support then return to student','Complete answers','Errors corrected','Routines maintained']},{n:'Combining techniques',s:'Think time → whiteboards or talk → cold call; data shapes the next lesson.',lf:['Techniques combined','Every student responds','Check data shapes next lesson','Routines maintained']}],
  measures:[['Fidelity across look-fors','Learning walks',0.8],['Whole-class OTR %','Learning walks',0.8]],suggest:['coaching'],sources:['VTLM 2.0 Explicit teaching and Supported application']},
 
-{id:'participation',group:'Teaching and engagement',high:false,t:'Class participation techniques',band:'F–6',mode:'walk',curric:false,otr:true,
+{id:'participation',vtlm:[["Explicit teaching", ["Monitor progress"]], ["Enabling learning", ["Positive Classroom Management Strategies"]]],group:'Teaching and engagement',high:false,t:'Class participation techniques',band:'F–6',mode:'walk',curric:false,otr:true,
  d:'Asking great questions, then whole-class participation strategies, then cold call.',
  why:'Participation techniques are high-frequency, low-cost and observable. Starting with great questions and whole-class responses makes cold call safe and productive later.',
  toa:['leaders codify a shared participation toolkit and coach one phase at a time,','teachers will ask great questions, use whole-class responses and then cold call,','every student will think and respond in every lesson.'],
@@ -678,7 +678,7 @@ var TEMPLATES = [
  cycles:[{n:'Plan and ask great questions',s:'Planned, precise questions to the whole class with think time.',lf:['Planned, precise questions','Asked to the whole class','Think time','No "Does everyone understand?"']},{n:'Hinge questions',s:'Diagnostic multiple choice; collect all answers; decide.',lf:['Diagnostic multiple choice','All answers collected','Decision made','Think time']},{n:'Mini whiteboards and response cards',s:'Show on signal; scan; act.',lf:['Show on signal','Scan the room','Act on what is seen','Questions to whole class']},{n:'Choral response and turn and talk',s:'One cue; partners and stems; listen in.',lf:['Clear cue','Partners and stems','Listen in','Whole-class responses']},{n:'Cold call',s:'After everyone has responded, the teacher chooses a student to share.',lf:['After everyone has responded','No opt out','Warm tone','Range of students']},{n:'Combining techniques',s:'Agreed lesson pattern.',lf:['Agreed lesson pattern','Every student responds','Teacher acts on data','Cold call after rehearsal']}],
  measures:[['Questions to whole class','Learning walks',0.8],['Whole-class OTR %','Learning walks',0.7]],suggest:['coaching'],sources:['AERO staged approach to implementation']},
 
-{id:'literacy',group:'Literacy',high:false,t:'Structured literacy',band:'F–6',mode:'walk',curric:true,otr:false,
+{id:'literacy',vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:'Literacy',high:false,t:'Structured literacy',band:'F–6',mode:'walk',curric:true,otr:false,
  d:'Module-by-module: foundations, phonics, spelling and morphology, fluency, MTSS, vocabulary and knowledge.',
  why:'Structured literacy teaches reading and writing explicitly and systematically, in a sequence, with timely Tier 2 and 3 support.',
  toa:['leaders guide content-rich structured literacy with PL and PLCs,','teachers will deliver structured, sequential reading and writing instruction,','students will achieve stronger literacy outcomes.'],
@@ -686,7 +686,7 @@ var TEMPLATES = [
  cycles:[{n:'M1 Launch and foundations',s:'Agreed block structure; daily review; engagement norms.',lf:['Agreed block structure','Daily review','Whole-class responses','Engagement norms']},{n:'M2 Phonics and PA (F–2)',s:'25+ minutes daily SSP and PA.',lf:['25+ min daily SSP','Dictation','Decodable texts','Scope and sequence followed']},{n:'M3 Spelling and morphology (3–6)',s:'Scope and sequence; morphemes; dictation.',lf:['Scope and sequence','Morphemes taught','Dictation','Content vocabulary used']},{n:'M4 Fluency',s:'Modelled, repeated, partner reading.',lf:['Teacher models','Repeated reading','Feedback on prosody','Partner reading']},{n:'M5 MTSS',s:'Screening, data meetings, Tier 2 and 3.',lf:['Groups as planned','Targets diagnosed gap','Progress monitoring','Data meetings held']},{n:'M6 Vocabulary and knowledge',s:'Explicit vocabulary; knowledge-rich texts.',lf:['Explicit vocabulary','Knowledge-rich texts','Retrieval of unit knowledge','Writing about content']}],
  measures:[['DIBELS 8 at or above benchmark','DIBELS 8',0.8],['Fidelity','Learning walks',0.8]],suggest:['phonics','assess','mtss'],sources:['AERO staged approach; DET Phonics Plus']},
 
-{id:'smaths',group:'Maths',high:false,t:'Structured maths',band:'F–6',mode:'walk',curric:true,otr:true,
+{id:'smaths',vtlm:[["Explicit teaching", ["Explicit explanation and modelling", "Scaffold practice"]], ["Supported application", ["Vary practice"]]],group:'Maths',high:false,t:'Structured maths',band:'F–6',mode:'walk',curric:true,otr:true,
  d:'Lesson structure, number facts, worked examples, place value and MTSS.',
  why:'Explicit, well-sequenced maths teaching aligned to VTLM 2.0 and the Mathematics Position Statement.',
  toa:['leaders guide explicit maths teaching aligned to VTLM 2.0,','teachers will deliver structured lessons with worked examples and fluency practice,','students will recall facts automatically and understand key concepts.'],
@@ -694,7 +694,7 @@ var TEMPLATES = [
  cycles:[{n:'M1 Lesson structure',s:'Daily review, explicit teaching, guided, independent; about 60 min daily.',lf:['Agreed structure','Daily review','About 60 min daily','Engagement norms']},{n:'M2 Number facts fluency',s:'Daily fluency practice.',lf:['Daily fluency','Strategy then practice','All students respond','Facts sequence followed']},{n:'M3 Worked examples',s:'Think-aloud, faded examples, CFU.',lf:['Think-aloud model','Faded examples','CFU before independent','Precise vocabulary']},{n:'M4 Place value',s:'CRA sequence, place value language, number lines.',lf:['CRA sequence','Precise language','Number lines','Place value checks used']},{n:'M5 MTSS',s:'Screening and Tier 2/3 maths.',lf:['Groups as planned','Targets diagnosed gap','Progress checks','Data meetings held']}],
  measures:[['PAT Maths: at or above expected','PAT Maths',null],['Fidelity','Learning walks',0.8]],suggest:['fluency','massess','mtss'],sources:['Victorian Mathematics Position Statement; VTLM 2.0']},
 
-{id:'qta',group:'Literacy',high:false,t:'Questioning the Author (text studies)',band:'3–6',mode:'walk',curric:false,otr:false,
+{id:'qta',vtlm:[["Explicit teaching", ["Monitor progress"]], ["Supported application", ["Apply learning and build mastery"]]],group:'Literacy',high:false,t:'Questioning the Author (text studies)',band:'3–6',mode:'walk',curric:false,otr:false,
  d:'Planning text segments and queries; discussion moves; written responses.',
  why:'Questioning the Author keeps students working on the meaning of the text through open queries (McKeown, Beck and Blake 2009).',
  toa:['leaders support planning of segments and queries,','teachers will lead text discussion with queries and discussion moves,','students will understand complex texts and explain ideas with evidence.'],
@@ -702,7 +702,7 @@ var TEMPLATES = [
  cycles:[{n:'QtA foundations and planning',s:'Major understandings, obstacles, segments.',lf:['Text read in segments','Major understandings planned','Queries prepared','Partner talk before sharing']},{n:'Initiating and follow-up queries',s:'Open queries; follow-ups to the text.',lf:['Open initiating queries','Follow-ups to the text','Evidence used','All students think']},{n:'Discussion moves',s:'Marking, turning back, revoicing, recapping.',lf:['Discussion moves used','Students do most talking','Recapping','All students participate']},{n:'Written responses',s:'Written response with text evidence.',lf:['Response with evidence','All students participate','Linked to discussion','Feedback given']}],
  measures:[['End-of-text check: meeting standard','Common task',0.8],['PAT-R: at or above expected','PAT-R',null]],suggest:['twr','knowledge'],sources:['McKeown, Beck and Blake (2009)']},
 
-{id:'assess',group:'Literacy',high:false,t:'Literacy assessment schedule',band:'F–6',mode:'check',checkName:'Assessment use checks',curric:false,otr:false,
+{id:'assess',vtlm:[["Explicit teaching", ["Monitor progress"]], ["Planning", ["Enact a Multi-Tiered System of Supports"]]],group:'Literacy',high:false,t:'Literacy assessment schedule',band:'F–6',mode:'check',checkName:'Assessment use checks',curric:false,otr:false,
  d:'Audit current assessments (incl. F&P vs DIBELS, CFU and PAT-R), agree a schedule, train staff, run the data cycle.',
  why:'Every assessment should answer a question and change teaching (Emina McLean).',
  toa:['leaders audit literacy assessments and agree a lean schedule,','teachers will use screening, diagnostics and in-lesson checks to adjust teaching,','students who need help will be found early.'],

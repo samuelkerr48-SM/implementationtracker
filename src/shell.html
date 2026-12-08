@@ -66,10 +66,21 @@
       </div>
     </div>
 
+    <section class="hmacross" id="acrossBox" aria-labelledby="acT" hidden>
+      <div class="hmh"><h3 id="acT">Across your schools</h3><span class="hmcount" id="acWhen"></span></div>
+      <div id="acFlags" class="acflags"></div>
+      <div id="acList" class="acgrid"></div>
+    </section>
+
     <section class="hmplans" aria-labelledby="ypT">
       <div class="hmh"><h3 id="ypT">Your plans</h3><span class="hmcount" id="planCount"></span></div>
       <div id="planList" class="plgrid"></div>
-      <div class="hint">Keep one plan per school and focus; the school name shows on each card. Plans are kept in this browser on this computer. Use Save my answers in Your plan to keep a copy or move it to another computer.</div>
+      <div class="hint">Keep one plan per school and focus; the school name shows on each card. Plans are kept in this browser on this computer: connect a SharePoint folder below to back them up. Use Save my answers in Your plan to keep a copy or move it to another computer.</div>
+    </section>
+
+    <section class="hmsp" aria-labelledby="spT">
+      <div class="hmh"><h3 id="spT">Back up to SharePoint</h3><span class="hmcount" id="spState"></span></div>
+      <div id="spBody"></div>
     </section>
 
     <section class="hmhow" aria-labelledby="howT">
@@ -158,6 +169,22 @@
   <div id="focusGrid"></div>
   <div id="searchNone" class="card hide" style="margin-top:12px">No focus matches that search. Try a broader word, or clear the search.</div>
   <div id="focusWarn"></div>
+  <details class="more explore" id="exploreBox">
+    <summary><span class="mt">Explore: why this focus, and is the school ready?</span><span class="ms" id="exploreSum"></span></summary>
+    <div class="exbody">
+      <p class="hint" style="margin:0 0 10px">AERO's Explore stage: form a team, use data to define the need, check the evidence, and check the school is ready before committing. This goes at the front of the plan and the tracker.</p>
+      <div class="g2">
+        <div><label class="f" for="exTeam">Implementation team</label><input type="text" id="exTeam" placeholder="e.g. Principal, Literacy Leader, two classroom teachers">
+          <label class="f" for="exNeed" style="margin-top:10px">The need: what the school's data shows</label><textarea id="exNeed" rows="3" placeholder="e.g. 38% of Year 1 below the DIBELS NWF benchmark; learning walks show few whole-class responses."></textarea>
+          <label class="f" for="exGoal" style="margin-top:10px">Goal for students</label><input type="text" id="exGoal" placeholder="e.g. 80% of F–2 at or above benchmark by end of next year">
+          <label class="f" for="exEvid" style="margin-top:10px">Evidence for this approach (optional)</label><textarea id="exEvid" rows="2" placeholder="Leave blank to use the focus's sources."></textarea></div>
+        <div><label class="f">Readiness: enablers and barriers</label><div class="exready" id="exReady"></div>
+          <label class="f" style="margin-top:10px">Decision</label>
+          <div class="opts" id="exDec"><label><input type="radio" name="exDec" value="go"><span>Go</span></label><label><input type="radio" name="exDec" value="cond"><span>Go with conditions</span></label><label><input type="radio" name="exDec" value="no"><span>Not yet</span></label></div>
+          <input type="text" id="exCond" placeholder="Conditions or what needs to happen first" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </details>
   <div class="card" style="margin-top:12px">
     <label class="f" for="kis">AIP Key Improvement Strategy (optional)</label>
     <textarea id="kis" placeholder="Paste the KIS this plan delivers, so it appears on the tracker."></textarea>
@@ -227,7 +254,7 @@
   <div id="ideas"></div>
   <div id="suggest"></div>
   <h3>Timeline</h3>
-  <div class="legend"><span><i class="k-prep"></i>Prepare</span><span><i class="k-cyc"></i>Cycle</span><span><i class="k-meet"></i>Meeting</span><span><i class="k-walk"></i>Learning walk / check</span><span><i class="k-coach"></i>Coaching</span><span><i class="k-event"></i>Key date</span></div>
+  <div class="legend"><span><i class="k-explore"></i>Explore</span><span><i class="k-prep"></i>Prepare</span><span><i class="k-cyc"></i>Cycle</span><span><i class="k-meet"></i>Meeting</span><span><i class="k-walk"></i>Learning walk / check</span><span><i class="k-coach"></i>Coaching</span><span><i class="k-event"></i>Key date</span></div>
   <div class="tlbar noprint"><span class="hint" id="tlHint"></span><span class="sp"></span><span class="seg tlv" role="group" aria-label="Timeline view"><button type="button" data-tlv="stack" aria-pressed="true">Terms stacked</button><button type="button" data-tlv="row" aria-pressed="false">One long row</button></span><button class="btn ghost sm hide" id="tlUndo">Undo move</button><button class="btn ghost sm hide" id="tlReset">Reset timeline</button></div>
   <div class="tl" id="timeline"></div>
   <div id="tlCards" class="tlcards"></div>
@@ -256,6 +283,7 @@
 <div id="apprint" aria-hidden="true"></div>
 <div id="fullprint" aria-hidden="true"></div>
 <style id="fpPageCss"></style>
+<input type="file" id="restoreFile" accept=".json,application/json" class="hide">
 <input type="file" id="loadFile" accept=".json,application/json" class="hide">
 <input type="file" id="importFocus" accept=".json,application/json" class="hide">
 <div class="toast" id="toast"></div>

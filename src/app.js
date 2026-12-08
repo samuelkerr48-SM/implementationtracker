@@ -3,7 +3,7 @@ var P = window.Planner, $ = function (s) { return document.querySelector(s); }, 
 var ROLES = ['U.L./Curric. Leader', 'Principal', 'Assistant Principal', 'Leading Teacher', 'Learning Specialist', 'Curriculum Leader', 'Unit Leaders', 'Instructional Coach', 'Literacy Leader', 'Numeracy Leader', 'Business Manager'];
 var AREA_SHORT = { lead: 'Overall lead', pl: 'PL and meetings', coach: 'Coaching', walks: 'Learning walks and data', ops: 'CRT cover, bookings, visits', res: 'Resources' };
 var ALL_BUT_OPS = ['lead', 'pl', 'coach', 'walks', 'res'];
-var state = { review: null, custom: null, levels: null, team: null, teamSplit: false, focus: [], base: null, edits: { f: {}, cyc: {}, act: {}, add: [], move: {} }, colours: null };
+var state = { explore: null, review: null, custom: null, levels: null, team: null, teamSplit: false, focus: [], base: null, edits: { f: {}, cyc: {}, act: {}, add: [], move: {} }, colours: null };
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(function () { t.classList.remove('on'); }, 3500); }
 function val(n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : null; }
@@ -52,8 +52,8 @@ $('#topicChips').innerHTML = ['All'].concat(TOPICS).map(function (g, i) { return
 TOPICS.forEach(function (g) {
   var h = '<div class="topic" data-topic="' + esc(g) + '"><div class="grp">' + esc(g) + '</div><div class="grid">';
   groups[g].forEach(function (f) {
-    var hay = [f.t, f.d, f.why || '', g, f.band, (f.cycles || []).map(function (c) { return c.n; }).join(' ')].join(' ').toLowerCase();
-    h += '<label class="card focus" data-k="' + f.id + '" data-s="' + esc(hay) + '"><input type="checkbox" value="' + f.id + '"><span class="tick">✓</span><div class="t">' + esc(f.t) + '</div><div class="d">' + esc(f.d) + '</div><div class="meta">' + f.cycles.length + ' cycles · ' + (f.mode === 'walk' ? 'learning walks' : 'evidence checks') + ' · ' + f.band + '</div>' + (f.curric ? '<span class="badge">Needs a documented curriculum</span>' : '') + '</label>';
+    var hay = [f.t, f.d, f.why || '', g, f.band, P.vtlmText(f), 'vtlm', (f.cycles || []).map(function (c) { return c.n; }).join(' ')].join(' ').toLowerCase();
+    h += '<label class="card focus" data-k="' + f.id + '" data-s="' + esc(hay) + '"><input type="checkbox" value="' + f.id + '"><span class="tick">✓</span><div class="t">' + esc(f.t) + '</div><div class="d">' + esc(f.d) + '</div><div class="meta">' + f.cycles.length + ' cycles · ' + (f.mode === 'walk' ? 'learning walks' : 'evidence checks') + ' · ' + f.band + '</div>' + (f.vtlm ? '<div class="vtl" title="' + esc(P.vtlmText(f)) + '">VTLM 2.0: ' + esc(f.vtlm.map(function (e) { return e[0]; }).join(' · ')) + '</div>' : '') + (f.curric ? '<span class="badge">Needs a documented curriculum</span>' : '') + '</label>';
   });
   $('#focusGrid').insertAdjacentHTML('beforeend', h + '</div></div>');
 });
@@ -654,6 +654,7 @@ function fpGrid(p) {
     }
     var cyc = cycViews(p, t).map(function (c) { return { w1: c.w1, w2: c.w2, t: c.id + ' ' + (c.sFirst ? c.n : c.n + ' (continues)'), cls: c.status === 'done' ? 'fpc done' : 'fpc' }; });
     if (t === p.prepTerm) cyc.push({ w1: Math.max(1, W - 2), w2: W, t: 'Prepare: plan, resources' + (p.needCurric ? ', curriculum' : ''), cls: 'fpp' });
+    if (t === p.exploreTerm && p.exploreW < W - 2) cyc.push({ w1: 1, w2: p.exploreW, t: 'Explore', cls: 'fpx' });
     var mt = p.meetings.filter(function (m) { return m.term === t; }).map(function (m) { return { w1: m.w, w2: m.w, t: 'M' + m.no, cls: 'fpm' }; });
     var wk = p.walks.filter(function (x) { return x.term === t; }).map(function (x) { return { w1: x.w, w2: x.w, t: x.cyc === 'Baseline' ? 'Base' : x.cyc, cls: 'fpw' }; });
     var ev = p.events.filter(function (e) { return e.term === t; }).map(function (e) { return { w1: e.w1, w2: e.w2, t: e.t, cls: 'fpe' }; });
@@ -682,8 +683,15 @@ function fullPlanHtml() {
   h += sec('Why this focus and Theory of Action');
   p.F.forEach(function (f) {
     h += (p.F.length > 1 ? '<h3 class="fph3">' + esc(f.t) + '</h3>' : '') + '<p>' + esc(f.why) + '</p>' +
-      '<table class="fptoa">' + f.toa.map(function (x, i) { return '<tr><th>' + lbl[i] + '</th><td>' + esc(x) + '</td></tr>'; }).join('') + '</table>';
+      '<table class="fptoa">' + f.toa.map(function (x, i) { return '<tr><th>' + lbl[i] + '</th><td>' + esc(x) + '</td></tr>'; }).join('') + '</table>' +
+      (P.BYID[f.id] && P.BYID[f.id].vtlm ? '<table class="fptab fpvt"><thead><tr><th style="width:28%">VTLM 2.0 element of teaching</th><th>Strategies this focus builds</th></tr></thead><tbody>' + P.BYID[f.id].vtlm.map(function (e) { return '<tr><td><b>' + esc(e[0]) + '</b></td><td>' + esc(e[1].join('; ')) + '</td></tr>'; }).join('') + '</tbody></table>' + (P.BYID[f.id].vtlmNote ? '<p class="fpnote">' + esc(P.BYID[f.id].vtlmNote) + '</p>' : '') : '');
   });
+  /* explore */
+  var X = p.explore || {}, XD = { go: 'Go', cond: 'Go with conditions', no: 'Not yet' };
+  h += sec('Explore: need, evidence and readiness') + '<table class="fptab"><tbody>' +
+    [['Implementation team', X.team], ['The need (what the data shows)', X.need], ['Goal for students', X.goal], ['Evidence for the approach', X.evidence || 'See Notes and sources.']].map(function (r) { return '<tr><td style="width:28%"><b>' + r[0] + '</b></td><td>' + (r[1] ? esc(r[1]) : '<span class="fpmut">To complete</span>') + '</td></tr>'; }).join('') +
+    '<tr><td><b>Readiness</b></td><td>' + P.EXPLORE_READY.map(function (r) { return (X.ready && X.ready[r[0]] ? '&#9745; ' : '&#9744; ') + esc(r[1]); }).join('<br>') + '</td></tr>' +
+    '<tr><td><b>Decision</b></td><td>' + (X.decision ? '<b>' + XD[X.decision] + '</b>' + (X.cond ? ': ' + esc(X.cond) : '') : '<span class="fpmut">Not decided yet</span>') + '</td></tr></tbody></table>';
   /* 2 roles */
   h += sec('Roles');
   var rows = [['Principal', 'Leads agreements, protects meeting time, joins ' + p.walkWord + 's and decides at each checkpoint.' + (p.team.some(function (x) { return x.areas.indexOf('ops') >= 0; }) ? '' : ' Organises CRT cover, bookings and school visits.')]]
@@ -692,7 +700,7 @@ function fullPlanHtml() {
     .concat(a.support === 'yes' ? [['Regional support', 'Co-runs ' + p.walkWord + 's or meetings and helps read the data.']] : []);
   h += '<table class="fptab"><thead><tr><th style="width:28%">Who</th><th>Responsible for</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>';
   /* 3 timeline */
-  h += sec('Timeline') + '<div class="fpkey"><span><i class="fpc"></i>Cycle</span><span><i class="fpp"></i>Prepare</span><span><i class="fpm"></i>Meeting</span><span><i class="fpw"></i>' + (p.mode === 'check' ? 'Evidence check' : 'Learning walk') + '</span>' + (p.events.length ? '<span><i class="fpe"></i>Key date</span>' : '') + '</div>' + fpGrid(p);
+  h += sec('Timeline') + '<div class="fpkey"><span><i class="fpc"></i>Cycle</span><span><i class="fpx"></i>Explore</span><span><i class="fpp"></i>Prepare</span><span><i class="fpm"></i>Meeting</span><span><i class="fpw"></i>' + (p.mode === 'check' ? 'Evidence check' : 'Learning walk') + '</span>' + (p.events.length ? '<span><i class="fpe"></i>Key date</span>' : '') + '</div>' + fpGrid(p);
   /* 4 cycles */
   h += sec('Cycles, codified steps and look-fors') + '<table class="fptab"><thead><tr><th style="width:7%">Cycle</th><th style="width:17%">When</th><th style="width:44%">Practice and codified steps</th><th>Look-fors</th></tr></thead><tbody>' +
     p.cycles.map(function (c) {
@@ -764,6 +772,125 @@ $('#importFocus').onchange = function (e) {
 };
 
 
+/* ---------- Explore (AERO): need, evidence, readiness and decision ---------- */
+$('#exReady').innerHTML = P.EXPLORE_READY.map(function (r) { return '<label class="cxl"><input type="checkbox" value="' + r[0] + '"> ' + esc(r[1]) + '</label>'; }).join('');
+function ex() { return state.explore = state.explore || { ready: {} }; }
+function exSum() {
+  var X = state.explore || {}, n = P.EXPLORE_READY.filter(function (r) { return X.ready && X.ready[r[0]]; }).length;
+  $('#exploreSum').textContent = (X.decision ? ({ go: 'Decision: go', cond: 'Decision: go with conditions', no: 'Decision: not yet' })[X.decision] + ' · ' : 'Not decided yet · ') + n + ' of ' + P.EXPLORE_READY.length + ' readiness checks';
+}
+function paintExplore() {
+  var X = state.explore || { ready: {} };
+  $('#exTeam').value = X.team || ''; $('#exNeed').value = X.need || ''; $('#exGoal').value = X.goal || ''; $('#exEvid').value = X.evidence || ''; $('#exCond').value = X.cond || '';
+  $$('#exReady input').forEach(function (i) { i.checked = !!(X.ready && X.ready[i.value]); });
+  $$('input[name="exDec"]').forEach(function (i) { i.checked = X.decision === i.value; });
+  exSum();
+}
+[['exTeam', 'team'], ['exNeed', 'need'], ['exGoal', 'goal'], ['exEvid', 'evidence'], ['exCond', 'cond']].forEach(function (x) { $('#' + x[0]).addEventListener('input', function () { ex()[x[1]] = this.value; save(); }); });
+$$('#exReady input').forEach(function (i) { i.addEventListener('change', function () { var e = ex(); e.ready = e.ready || {}; e.ready[i.value] = i.checked; exSum(); }); });
+$$('input[name="exDec"]').forEach(function (i) { i.addEventListener('change', function () { ex().decision = i.value; exSum(); }); });
+
+/* ---------- SharePoint / OneDrive folder: automatic backups and saved files ---------- */
+var FS = { h: null, last: null, paused: false, busy: false, t: null, saveDl: (function () { try { return localStorage.getItem('implSpDl') !== '0'; } catch (e) { return true; } })(),
+  ok: typeof indexedDB !== 'undefined' && (typeof window.showDirectoryPicker === 'function' || (typeof DataTransferItem !== 'undefined' && 'getAsFileSystemHandle' in DataTransferItem.prototype)) };
+var BK_DIR = 'Backups', BK_FILE = 'Implementation Planner backup.json';
+try { FS.last = +localStorage.getItem('implSpLast') || null; } catch (e) {}
+function spKv(op, val) {
+  return new Promise(function (res, rej) {
+    var r = indexedDB.open('impl-sp', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+    r.onerror = function () { rej(r.error); };
+    r.onsuccess = function () { var st = r.result.transaction('kv', op === 'get' ? 'readonly' : 'readwrite').objectStore('kv'), q = op === 'get' ? st.get('root') : op === 'put' ? st.put(val, 'root') : st.delete('root'); q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; };
+  });
+}
+function spClean(s) { return String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '').slice(0, 100) || 'Untitled'; }
+function spPerm(ask) {
+  if (!FS.h) return Promise.resolve(false);
+  var o = { mode: 'readwrite' };
+  return FS.h.queryPermission(o).then(function (s) { if (s === 'granted') return true; if (!ask) return false; return FS.h.requestPermission(o).then(function (r) { return r === 'granted'; }); }).catch(function () { return false; });
+}
+function spWrite(parts, name, blob) {
+  var d = Promise.resolve(FS.h);
+  parts.forEach(function (p) { d = d.then(function (h) { return h.getDirectoryHandle(spClean(p), { create: true }); }); });
+  return d.then(function (h) { return h.getFileHandle(spClean(name), { create: true }); }).then(function (fh) { return fh.createWritable().then(function (w) { return w.write(blob).then(function () { return w.close(); }); }); });
+}
+function spPayload() { return JSON.stringify({ app: 'Implementation Planner', kind: 'plans', version: 1, saved: new Date().toISOString(), list: PL.list }, null, 1); }
+function spBackup(ask) {
+  if (!FS.h || FS.busy) return Promise.resolve(false);
+  FS.busy = true;
+  return spPerm(ask).then(function (ok) {
+    if (!ok) { FS.paused = true; return false; }
+    var blob = new Blob([spPayload()], { type: 'application/json' }), day = new Date().toISOString().slice(0, 10);
+    return spWrite([BK_DIR], BK_FILE, blob).then(function () { return spWrite([BK_DIR, 'Daily copies'], 'Plans ' + day + '.json', blob); }).then(function () {
+      FS.paused = false; FS.last = Date.now(); try { localStorage.setItem('implSpLast', FS.last); } catch (e) {} return true;
+    });
+  }).catch(function () { FS.paused = true; return false; }).then(function (r) { FS.busy = false; paintSp(); return r; });
+}
+function spSoon() { if (!FS.h) return; clearTimeout(FS.t); FS.t = setTimeout(function () { spBackup(false); }, 3000); }
+function spSaveDl(blob, name) {
+  var a = answers(), parts = [a.school || 'School not named', planTitle(a)];
+  return spPerm(true).then(function (ok) {
+    if (!ok) return false;
+    return spWrite(parts, name, blob).then(function () { toast('Saved to ' + [FS.h.name].concat(parts.map(spClean), [spClean(name)]).join(' › ') + '. OneDrive uploads it to SharePoint.'); return true; });
+  }).catch(function () { toast('Could not save to the folder, so it downloaded instead.'); return false; });
+}
+function spAdopt(h) {
+  if (!h || h.kind !== 'directory') { toast('Drag a folder, not a file.'); return; }
+  FS.h = h; spKv('put', h).catch(function () {});
+  spBackup(true).then(function (ok) { toast(ok ? 'Connected to ' + h.name + '. Your plans are backed up there now, and after every change.' : 'Connected to ' + h.name + '. Choose Back up now and allow editing to start the backups.'); });
+  paintSp();
+}
+function spMerge(j) {
+  if (!j || !Array.isArray(j.list)) throw new Error('bad');
+  var added = 0, newer = 0;
+  j.list.forEach(function (q) { if (!q || !q.id || !q.answers) return; var mine = PL.list.filter(function (x) { return x.id === q.id; })[0]; if (!mine) { PL.list.push(q); added++; } else if ((q.updated || 0) > (mine.updated || 0)) { PL.list[PL.list.indexOf(mine)] = q; newer++; } });
+  persist(); paintHome();
+  toast(added || newer ? 'Restored: ' + added + ' plan' + (added === 1 ? '' : 's') + ' added' + (newer ? ', ' + newer + ' updated to a newer copy' : '') + '.' : 'Nothing to restore: you already have these plans, at least as new.');
+}
+function spRestore() {
+  spPerm(true).then(function (ok) {
+    if (!ok) { toast('The browser did not allow reading that folder.'); return; }
+    return FS.h.getDirectoryHandle(BK_DIR).then(function (d) { return d.getFileHandle(BK_FILE); }).then(function (f) { return f.getFile(); }).then(function (f) { return f.text(); }).then(function (t) { spMerge(JSON.parse(t)); });
+  }).catch(function () { toast('No backup found in that folder yet.'); });
+}
+function paintSp() {
+  var box = $('#spBody'); if (!box) return;
+  var when = FS.last ? new Date(FS.last) : null, whenTx = when ? (when.toDateString() === new Date().toDateString() ? 'today at ' + when.toTimeString().slice(0, 5) : dfmt(new Date(Date.UTC(when.getFullYear(), when.getMonth(), when.getDate()))) + ' ' + when.getFullYear()) : 'not yet';
+  $('#spState').textContent = FS.h ? (FS.paused ? 'Backups paused' : 'Connected') : '';
+  var manual = '<div class="sprow"><button type="button" class="linkbtn" data-sp="file">Download a backup file</button><label class="linkbtn" for="restoreFile" tabindex="0">Restore from a backup file</label></div>';
+  if (!FS.ok) { box.innerHTML = '<p class="hint" style="margin:0 0 8px">This browser cannot save to folders. Use Chrome or Edge to back up to SharePoint, or keep a backup file.</p>' + manual; return; }
+  if (!FS.h) {
+    box.innerHTML = '<div class="spdrop" data-spdrop>Drag a folder here from <b>File Explorer</b> to back up your plans automatically, for example a folder called <b>Implementation plans</b> in your OneDrive or a synced SharePoint library.</div>' +
+      '<div class="sprow"><button type="button" class="btn ghost sm" data-sp="pick">Or choose a folder</button></div>' + manual;
+  } else {
+    box.innerHTML = '<p class="spst">' + (FS.paused ? '<b>Backups paused.</b> The browser needs permission again: choose <b>Back up now</b> and allow editing.' : 'Backing up to <b>' + esc(FS.h.name) + '</b>, in a folder called Backups. Last backup: ' + whenTx + '.') + '</p>' +
+      '<label class="cxl"><input type="checkbox" id="spDl"' + (FS.saveDl ? ' checked' : '') + '> Save downloads (tracker, action plans, calendar, saved answers) into a folder for each school and focus</label>' +
+      '<div class="sprow"><button type="button" class="btn sm" data-sp="now">Back up now</button><button type="button" class="btn ghost sm" data-sp="restore">Restore from this folder</button><button type="button" class="linkbtn" data-sp="forget">Disconnect</button></div>' +
+      '<div class="spdrop sm" data-spdrop>To use a different folder, drag it here</div>' + manual;
+    $('#spDl').onchange = function () { FS.saveDl = this.checked; try { localStorage.setItem('implSpDl', FS.saveDl ? '1' : '0'); } catch (e) {} };
+  }
+  $$('[data-sp]').forEach(function (b) { b.onclick = function () {
+    var k = b.dataset.sp;
+    if (k === 'now') spBackup(true).then(function (ok) { toast(ok ? 'Backed up to ' + FS.h.name + ' › ' + BK_DIR + '.' : 'Could not back up: the browser did not allow editing that folder.'); });
+    if (k === 'restore') spRestore();
+    if (k === 'forget') { FS.h = null; FS.paused = false; spKv('del').catch(function () {}); paintSp(); toast('Disconnected. Your plans stay in this browser.'); }
+    if (k === 'pick') window.showDirectoryPicker({ id: 'impl-sp', mode: 'readwrite' }).then(spAdopt).catch(function (e) { if (e && e.name !== 'AbortError') toast('That folder could not be connected. Try dragging it in from File Explorer.'); });
+    if (k === 'file') plainDl(new Blob([spPayload()], { type: 'application/json' }), 'Implementation Planner backup ' + new Date().toISOString().slice(0, 10) + '.json');
+  }; });
+  $$('[data-spdrop]').forEach(function (z) {
+    z.ondragover = function (e) { e.preventDefault(); z.classList.add('over'); };
+    z.ondragleave = function () { z.classList.remove('over'); };
+    z.ondrop = function (e) {
+      e.preventDefault(); z.classList.remove('over');
+      var its = Array.prototype.filter.call((e.dataTransfer && e.dataTransfer.items) || [], function (i) { return i.kind === 'file' && i.getAsFileSystemHandle; });
+      if (!its.length) { toast('This browser cannot connect a dropped folder. Try Choose a folder.'); return; }
+      Promise.all(its.map(function (i) { return i.getAsFileSystemHandle().catch(function () { return null; }); })).then(function (hs) { spAdopt(hs.filter(function (h) { return h && h.kind === 'directory'; })[0]); });
+    };
+  });
+}
+$('#restoreFile').onchange = function (e) { var f = e.target.files[0]; if (!f) return; e.target.value = ''; var r = new FileReader(); r.onload = function () { try { spMerge(JSON.parse(r.result)); } catch (x) { toast('That is not an Implementation Planner backup file.'); } }; r.readAsText(f); };
+if (FS.ok) spKv('get').then(function (h) { if (h) { FS.h = h; spPerm(false).then(function (ok) { FS.paused = !ok; paintSp(); }); } else paintSp(); }).catch(function () { paintSp(); }); else setTimeout(paintSp, 0);
+
 /* ---------- several plans, kept on this computer ---------- */
 var PL = { list: [], current: null }, loading = false, reviewOpen = false;
 function uid() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -775,7 +902,7 @@ function loadPlans() {
   } catch (e) {}
   return { list: [], current: null };
 }
-function persist() { try { localStorage.setItem('implPlans', JSON.stringify(PL)); } catch (e) {} }
+function persist() { try { localStorage.setItem('implPlans', JSON.stringify(PL)); } catch (e) {} try { spSoon(); } catch (e) {} }
 function cur() { return PL.list.filter(function (p) { return p.id === PL.current; })[0] || null; }
 function save() { var p = cur(); if (!p || loading) return; p.answers = answers(); p.updated = Date.now(); persist(); try { paintSums(); } catch (e) {} }
 function planTitle(a) {
@@ -784,7 +911,7 @@ function planTitle(a) {
 }
 function defaultStart() { var now = new Date(); for (var i = 1; i < P.TERMS.length; i++) if (P.TERMS[i].first > now) return i; return 1; }
 function resetUI() {
-  state.focus = []; state.base = null; state.edits = normEdits({}); state.custom = null; state.review = null; state.levels = null; state.team = null; state.teamSplit = false;
+  state.focus = []; state.base = null; state.explore = null; state.edits = normEdits({}); state.custom = null; state.review = null; state.levels = null; state.team = null; state.teamSplit = false;
   closeEditors(); mvHist = []; reviewOpen = false; if (draft) closeBuilder(); syncCustom();
   $('#kis').value = ''; $('#focusSearch').value = '';
 }
@@ -832,8 +959,51 @@ function paintHome() {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Click again to delete'; setTimeout(function () { b.dataset.sure = ''; b.textContent = 'Delete'; }, 4000); return; }
     PL.list = PL.list.filter(function (p) { return p.id !== b.dataset.del; }); if (PL.current === b.dataset.del) PL.current = null; persist(); paintHome(); toast('Plan deleted.');
   }; });
+  paintAcross();
   glossAll();
 }
+/* ---------- across your schools: the next two teaching weeks, by school ---------- */
+function nextWeeks(n) {
+  var tp = todayPos(), out = [], t = tp.t, w = tp.inTerm ? tp.w : 1, i = P.TERMS.indexOf(t);
+  while (out.length < n && i < P.TERMS.length) { if (w > P.TERMS[i].weeks) { i++; w = 1; continue; } out.push({ t: P.TERMS[i], w: w }); w++; }
+  return out;
+}
+function paintAcross() {
+  var box = $('#acrossBox'), plans = PL.list.filter(function (q) { var a = q.answers || {}; return (a.focus && a.focus.length) || (a.custom && a.custom.t); });
+  if (!plans.length) { box.hidden = true; return; }
+  box.hidden = false;
+  var wks = nextWeeks(2), tp = todayPos(), now = gw(tp.t, tp.w), groups = {}, flags = [];
+  function inW(t, w1, w2) { return wks.filter(function (x) { return x.t === t && x.w >= w1 && x.w <= (w2 || w1); })[0]; }
+  plans.forEach(function (q) {
+    var a = q.answers || {}, p = null; try { syncCustomFrom(a); p = P.plan(a); } catch (e) {} if (!p) return;
+    var school = a.school || 'School not named', title = planTitle(a), items = [];
+    function add(x, txt, kind) { items.push({ k: gw(x.t, x.w), wk: x, txt: txt, kind: kind }); }
+    p.meetings.forEach(function (m) { var x = inW(m.term, m.w); if (x) add(x, m.label + (m.launch.length ? ': launch ' + m.launch.map(function (c) { return c.id; }).join(', ') : m.review.length ? ': review ' + m.review.map(function (c) { return c.id; }).join(', ') : ''), 'meet'); });
+    p.walks.forEach(function (v) { var x = inW(v.term, v.w); if (x) add(x, (v.cyc === 'Baseline' ? 'Baseline ' : v.cyc + ' ') + p.walkWord, 'walk'); });
+    p.cycles.forEach(function (c) { var x = inW(c.term, c.w1); if (x) add(x, c.id + ' starts: ' + c.n, 'cyc'); var y = inW(c.endTerm, c.e2); if (y && c.weeks > 1) add(y, c.id + ' ends: decide move on, revisit or extend', 'cyc'); });
+    p.events.forEach(function (e) { var x = inW(e.term, e.w1, e.w2); if (x) add(x, e.t, 'ev'); });
+    p.actions.filter(function (x) { return x.st === 'Explore' && /^Decide/.test(x.tx) && !x.done; }).forEach(function (x0) { var x = inW(x0.term, x0.w1); if (x) add(x, 'Explore decision due', 'ex'); });
+    var started = p.cycles.some(function (c) { return gw(c.endTerm, c.e2) < now; });
+    if (started && !(a.review && a.review.date)) flags.push({ id: q.id, school: school, txt: 'Review progress: cycles have ended in ' + title });
+    var ex = a.explore || {}; if (!ex.decision && gw(p.terms[0], 1) > now) flags.push({ id: q.id, school: school, txt: 'Explore not decided yet for ' + title });
+    (groups[school] = groups[school] || []).push({ q: q, title: title, items: items.sort(function (x, y) { return x.k - y.k; }) });
+  });
+  syncCustom();
+  var lbl = wks.map(function (x) { return P.termLabel(x.t.k) + ' Wk ' + x.w; });
+  $('#acWhen').textContent = (tp.inTerm ? 'This week and next' : 'First two weeks of next term') + ': ' + lbl.join(' and ');
+  $('#acFlags').innerHTML = flags.map(function (f) { return '<button type="button" class="acflag" data-acopen="' + f.id + '"><b>' + esc(f.school) + '</b> ' + esc(f.txt) + '</button>'; }).join('');
+  var KIND = { meet: 'Meeting', walk: p0walk(), cyc: 'Cycle', ev: 'Key date', ex: 'Explore' };
+  $('#acList').innerHTML = Object.keys(groups).sort().map(function (sc) {
+    var g = groups[sc], n = g.reduce(function (s, x) { return s + x.items.length; }, 0);
+    return '<div class="acsch"><div class="acsh"><b>' + esc(sc) + '</b><span>' + g.length + ' plan' + (g.length > 1 ? 's' : '') + '</span></div>' +
+      (n ? g.map(function (x) { return x.items.map(function (it) { return '<button type="button" class="acit k-' + it.kind + '" data-acopen="' + x.q.id + '"><span class="acwk">Wk ' + it.wk.w + '</span><span class="acdot"></span><span class="actx">' + esc(it.txt) + '<small>' + esc(x.title) + ' · week of ' + dfmt(P.wkDate(it.wk.t, it.wk.w)) + '</small></span></button>'; }).join(''); }).join('')
+        : '<div class="acnone">Nothing scheduled in these two weeks.</div>') + '</div>';
+  }).join('');
+  $$('[data-acopen]').forEach(function (b) { b.onclick = function () { openPlan(b.dataset.acopen, 't4'); }; });
+}
+function p0walk() { return 'Learning walk'; }
+function syncCustomFrom(a) { if (a.custom && a.custom.t) P.BYID.custom = P.customTemplate(a.custom); else delete P.BYID.custom; }
+
 $('#homeOwn').onclick = function () { newPlan({}, 't2'); openBuilder(); };
 $('#newPlan').onclick = function () { newPlan({}, 't1'); };
 $('.hmopen').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#loadFile').click(); } });
@@ -935,7 +1105,7 @@ function answers() {
   var used = lv.filter(function (l) { return +l.n > 0; });
   if (!used.length) used = lv.map(function (l) { return { lv: l.lv, y1: l.y1, y2: l.y2, n: '', comp: l.comp }; });
   return { school: $('#school').value.trim(), students: $('#students').value, team: state.team, teamSplit: state.teamSplit, leader: (P.normTeam({ team: state.team }).filter(function (x) { return x.areas.indexOf('lead') >= 0; })[0] || {}).role, support: $('#support').value, kis: $('#kis').value.trim(), levels: used,
-    rawLevels: lv, focus: state.focus.slice(), startIdx: +$('#start').value, len: +val('len'), prep: val('prep') === 'yes', cyc: +val('cyc'), meet: +val('meet'), walk: +val('walk'), coach: val('coach'), base: state.base, curric: val('curric'), edits: state.edits, colours: state.colours, custom: state.custom, review: state.review };
+    rawLevels: lv, focus: state.focus.slice(), startIdx: +$('#start').value, len: +val('len'), prep: val('prep') === 'yes', cyc: +val('cyc'), meet: +val('meet'), walk: +val('walk'), coach: val('coach'), base: state.base, curric: val('curric'), explore: state.explore, edits: state.edits, colours: state.colours, custom: state.custom, review: state.review };
 }
 function apply(a) {
   $('#school').value = a.school || ''; $('#students').value = a.students || ''; state.team = P.normTeam(a); state.teamSplit = a.teamSplit !== undefined ? !!a.teamSplit : state.team.length > 1; paintTeam(); $('#support').value = a.support || 'no'; $('#kis').value = a.kis || '';
@@ -949,7 +1119,7 @@ function apply(a) {
   if (a.cyc !== undefined) a.cyc = Math.max(4, Math.min(10, +a.cyc || 5));
   ['len', 'cyc', 'meet', 'walk', 'coach', 'curric'].forEach(function (k) { if (a[k] !== undefined) setVal(k, a[k]); });
   setVal('prep', a.prep === false ? 'no' : 'yes');
-  state.review = a.review || null;
+  state.review = a.review || null; state.explore = a.explore || null; paintExplore();
   state.edits = normEdits(a.edits); if (a.colours && a.colours.main) { state.colours = a.colours; if (PRESETS) setColours(a.colours, true); }
   paintFocus(); hdr();
 }
@@ -1060,9 +1230,11 @@ function build(keepEditors) {
   glossAll(); banner($('#t4').classList.contains('on'));
 }
 
+function T_has(p, t) { return p.allTerms.indexOf(t) >= 0; }
 function renderTimeline(p) {
   var lanes = { prep: {}, cyc: {}, meet: {}, walk: {}, coach: {}, ev: {} };
   function setL(k, t, w, span, txt, cls, d) { lanes[k][t.k + '|' + w] = { span: span, txt: txt, cls: cls, d: d }; }
+  if (p.exploreTerm && T_has(p, p.exploreTerm)) setL('prep', p.exploreTerm, 1, p.exploreW, 'Explore', 'k-explore');
   if (p.prepTerm) setL('prep', p.prepTerm, Math.max(1, p.prepTerm.weeks - 2), 3, (p.needCurric ? 'Agree curriculum · ' : '') + 'Plan · Resources', 'k-prep');
   else setL('prep', p.terms[0], 1, 2, 'Prepare', 'k-prep');
   p.cycles.forEach(function (c) {
@@ -1084,7 +1256,7 @@ function renderTimeline(p) {
   function wkCell(t, i) { var tw = TODAY.t === t && TODAY.inTerm && TODAY.w === i; return '<th class="wk' + (tw ? ' today' : '') + '" data-tk="' + t.k + '" data-w="' + i + '" data-gi="' + (gOff[t.k] + i - 1) + '"' + (tw ? ' title="This week"' : '') + '>' + i + '</th>'; }
   function laneCells(L, t, pad) {
     var out = '', w = 1;
-    if (stacked && L[1] === 'cyc' && t === p.prepTerm) { var ps = Math.max(1, t.weeks - 2); while (w < ps) { out += '<td class="c"></td>'; w++; } out += '<td class="c" colspan="' + (t.weeks - ps + 1) + '"><span class="chip k-prep" title="Prepare">' + esc((p.needCurric ? 'Agree curriculum · ' : '') + 'Plan · Resources') + '</span></td>'; w = t.weeks + 1; }
+    if (stacked && L[1] === 'cyc' && t === p.prepTerm) { var ps = Math.max(1, t.weeks - 2); if (p.exploreTerm === t && p.exploreW < ps) { out += '<td class="c" colspan="' + p.exploreW + '"><span class="chip k-explore" title="Explore: need, evidence, readiness, decision">Explore</span></td>'; w = p.exploreW + 1; } while (w < ps) { out += '<td class="c"></td>'; w++; } out += '<td class="c" colspan="' + (t.weeks - ps + 1) + '"><span class="chip k-prep" title="Prepare">' + esc((p.needCurric ? 'Agree curriculum · ' : '') + 'Plan · Resources') + '</span></td>'; w = t.weeks + 1; }
     while (w <= t.weeks) { var it = lanes[L[1]][t.k + '|' + w]; if (it) { var sp = Math.min(it.span, t.weeks - w + 1), d = it.d, attr = '';
       if (d) attr = ' tabindex="0" role="button" data-kind="' + d.kind + '" data-ref="' + esc(d.ref) + '"' + (d.kind === 'cyc' ? ' data-ckey="' + esc(d.ckey) + '" data-tk="' + d.tk + '" data-w1="' + d.w1 + '" data-w2="' + d.w2 + '" data-weeks="' + d.weeks + '"' : '') + ' aria-label="' + esc(d.name) + ', ' + esc(P.termLabel(t.k)) + ' week ' + w + (d.kind === 'cyc' ? ' to ' + d.w2 + '. Enter to edit its weeks and look-fors' + (d.nodrag ? '' : '; arrow keys move it, Shift and arrow keys change the end') : '. Use arrow keys to move') + '."';
       var tipTx = d ? (d.kind === 'cyc' ? ' – click to change its weeks and look-fors' + (d.nodrag ? '' : '; drag to move or drag an end to resize') : ' – drag to move') : '';
@@ -1258,7 +1430,7 @@ function renderWhy(p) {
   var ed = editing.why;
   $('#whyBody').innerHTML = p.F.map(function (f) {
     var T = P.BYID[f.id], lbl = ['If', 'Then', 'As a result'];
-    if (!ed) return '<div class="card why">' + (p.F.length > 1 ? '<div class="ft">' + esc(f.t) + '</div>' : '') + '<p>' + esc(f.why) + '</p><dl class="toa">' + f.toa.map(function (x, i) { return '<dt>' + lbl[i] + '</dt><dd>' + esc(x) + (x !== T.toa[i] ? ' <span class="pill">Edited</span>' : '') + '</dd>'; }).join('') + '</dl></div>';
+    if (!ed) return '<div class="card why">' + (p.F.length > 1 ? '<div class="ft">' + esc(f.t) + '</div>' : '') + '<p>' + esc(f.why) + '</p>' + (T.vtlm ? '<div class="vtlrow"><b>VTLM 2.0</b>' + T.vtlm.map(function (e) { return '<span><i>' + esc(e[0]) + '</i> ' + esc(e[1].join(', ')) + '</span>'; }).join('') + (T.vtlmNote ? '<span class="hint" style="margin:0">' + esc(T.vtlmNote) + '</span>' : '') + '</div>' : '') + '<dl class="toa">' + f.toa.map(function (x, i) { return '<dt>' + lbl[i] + '</dt><dd>' + esc(x) + (x !== T.toa[i] ? ' <span class="pill">Edited</span>' : '') + '</dd>'; }).join('') + '</dl></div>';
     return '<div class="card why">' + (p.F.length > 1 ? '<div class="ft">' + esc(f.t) + '</div>' : '') +
       '<label class="f">Why this focus</label><textarea data-why="' + f.id + '" rows="3">' + esc(f.why) + '</textarea>' +
       f.toa.map(function (x, i) { return '<label class="f">' + lbl[i] + '</label><textarea data-toa="' + f.id + '" data-i="' + i + '" rows="2">' + esc(x) + '</textarea>'; }).join('') +
@@ -1432,7 +1604,8 @@ function renderIdeas(p, a) {
 
 /* downloads */
 function fname(ext) { var a = answers(); var f = a.focus.map(function (k) { return P.BYID[k].t; }).join(' + '); return ((a.school ? a.school + ' – ' : '') + f + ' Tracker').replace(/[\\/:*?"<>|]+/g, '').slice(0, 120) + ext; }
-function dl(blob, name) { var u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); setTimeout(function () { URL.revokeObjectURL(u); l.remove(); }, 500); }
+function dl(blob, name) { if (FS.h && FS.saveDl) { spSaveDl(blob, name).then(function (ok) { if (!ok) plainDl(blob, name); }); return; } plainDl(blob, name); }
+function plainDl(blob, name) { var u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = name; document.body.appendChild(l); l.click(); setTimeout(function () { URL.revokeObjectURL(u); l.remove(); }, 500); }
 $('#dlX').onclick = function () {
   var a = answers(); if (!a.focus.length) { toast('Choose a focus first.'); return; }
   try { var wb = P.buildWorkbook(window.ExcelJS, a);

@@ -17,6 +17,8 @@ var TERMS = [
   var mon = new Date(f.getTime() - ((f.getUTCDay() + 6) % 7) * 864e5);
   return { k: a[0], first: f, last: l, mon: mon, weeks: Math.floor((l - mon) / 6048e5) + 1, est: !!a[3], tn: +a[0].slice(-1) };
 });
+var EXPLORE_READY = [['aip', 'Fits the AIP and the school\'s priorities'], ['time', 'Meeting and PL time can be protected'], ['people', 'Leaders and champions are identified'], ['curric', 'Curriculum and resources are in place (or planned)'], ['pause', 'Competing initiatives can be paused'], ['staff', 'Staff have been consulted and see the need']];
+function vtlmText(f) { return (f.vtlm || []).map(function (e) { return e[0] + ': ' + e[1].join(', '); }).join('; '); }
 function termLabel(k) { return k.replace(' T', ' Term '); }
 function wkDate(t, w, end) { return new Date(t.mon.getTime() + ((w - 1) * 7 + (end ? 4 : 0)) * 864e5); }
 
@@ -224,6 +226,16 @@ function plan(a) {
   var A = [], pt = prepTerm || terms[0], pw = prepTerm ? prepTerm.weeks : 1;
   var pW = function (back) { return prepTerm ? Math.max(1, pw - back) : 1; };
   var base = (a.base && a.base.length) ? a.base : F.reduce(function (s, f) { return s.concat(f.base); }, []);
+  /* Explore (AERO): team, need and goal, evidence, fit and readiness, decision */
+  var X = a.explore || {}, xt = TERMS[si - 1] || terms[0], xw = Math.min(5, Math.max(1, (prepTerm ? prepTerm.weeks - 4 : xt.weeks - 4))), xDone = X.decision === 'go' || X.decision === 'cond';
+  var nReady = EXPLORE_READY.filter(function (r) { return X.ready && X.ready[r[0]]; }).length;
+  A.push({ band: 'EXPLORE – ' + termLabel(xt.k).toUpperCase() });
+  [['Form the implementation team' + (X.team ? ': ' + X.team : '') + ' and agree how it will meet.', 'Principal', 1, 1],
+   ['Use school data to define the need and the goal for students' + (X.goal ? ' (' + X.goal + ')' : '') + '.', jn(lead, 'Principal'), 1, 2],
+   ['Check the evidence for ' + F.map(function (f) { return f.t; }).join(' and ') + ' and what it asks of teachers.', lead, 2, 3],
+   ['Check fit and readiness (enablers and barriers): time, people, curriculum, competing initiatives; consult staff.', jn(lead, 'Principal'), 3, Math.max(3, xw - 1)],
+   ['Decide: go, go with conditions, or not yet' + (X.decision ? ' (decided: ' + ({ go: 'go', cond: 'go with conditions', no: 'not yet' })[X.decision] + ')' : '') + '.', 'Principal', Math.max(3, xw), Math.max(3, xw)]]
+    .forEach(function (x, j) { A.push({ id: 'E' + (j + 1), st: 'Explore', tx: x[0], who: x[1], term: xt, w1: Math.min(x[2], xt.weeks), w2: Math.min(x[3], xt.weeks), done: xDone }); });
   A.push({ band: 'PREPARE – ' + termLabel(pt.k).toUpperCase() });
   A.push({ id: 'P1', st: 'Prepare', tx: 'Confirm the plan, the focus' + (F.length > 1 ? 'es' : '') + ', the leadership team and who leads each part (lead: ' + lead + ').', who: 'Principal', term: pt, w1: pW(2), w2: pW(2) });
   var pn = 2;
@@ -302,7 +314,7 @@ function plan(a) {
   F.forEach(function (f) { (f.suggest || []).forEach(function (id) { if (a.focus.indexOf(id) < 0 && suggest.indexOf(id) < 0 && BYID[id]) suggest.push(id); }); });
   if (needCurric && a.focus.indexOf('curriculum') < 0 && suggest.indexOf('curriculum') < 0) suggest.unshift('curriculum');
 
-  return { F: F, lead: lead, team: team, whoPL: wPL, whoOps: wOps, band: band, levels: levels, levelNames: levelNames, classes: classes, composite: composite, terms: terms, prepTerm: prepTerm, sustainTerm: sustainTerm, allTerms: allTerms,
+  return { explore: X, exploreTerm: xt, exploreW: xw, exploreReady: nReady, F: F, lead: lead, team: team, whoPL: wPL, whoOps: wOps, band: band, levels: levels, levelNames: levelNames, classes: classes, composite: composite, terms: terms, prepTerm: prepTerm, sustainTerm: sustainTerm, allTerms: allTerms,
     cycles: cycles, leftover: leftover, meetings: meetings, walks: walks, baseWalk: baseWalk, moved: Object.keys(MV).length, events: events, actions: A, warnings: warn, suggest: suggest,
     stale: stale, skipped: skipped, review: RV, mode: mode, walkName: walkName, walkWord: walkWord, otr: otr, coach: coach, base: base, needCurric: needCurric };
 }
@@ -603,10 +615,19 @@ function buildWb(ExcelJS, a) {
   P.F.forEach(function (f) {
     section(pl, r4++, P.F.length > 1 ? 'Why: ' + f.t : 'Why this focus');
     merged(pl, r4, 1, 6, f.why); pl.getRow(r4).height = 44; r4++;
+    if (f.vtlm) { label(pl, r4, 1, 'VTLM 2.0'); merged(pl, r4, 2, 6, vtlmText(f) + (f.vtlmNote ? ' ' + f.vtlmNote : '')); pl.getRow(r4).height = 30; r4++; }
     section(pl, r4++, 'Theory of Action' + (P.F.length > 1 ? ': ' + f.t : ''));
     [['If', f.toa[0]], ['Then', f.toa[1]], ['As a result', f.toa[2]]].forEach(function (x) { label(pl, r4, 1, x[0]); merged(pl, r4, 2, 6, x[1], { inp: true }); pl.getRow(r4).height = 22; r4++; });
     r4++;
   });
+  section(pl, r4++, 'Explore: need, evidence and readiness');
+  var XD = { go: 'Go', cond: 'Go with conditions', no: 'Not yet' };
+  [['Implementation team', P.explore.team], ['The need (what the data shows)', P.explore.need], ['Goal for students', P.explore.goal], ['Evidence for the approach', P.explore.evidence || P.F.map(function (f) { return (f.sources || []).join('; '); }).join('; ')]]
+    .forEach(function (x) { label(pl, r4, 1, x[0]); merged(pl, r4, 2, 6, x[1] || null, { inp: !x[1] }); pl.getRow(r4).height = 30; r4++; });
+  EXPLORE_READY.forEach(function (rd) { label(pl, r4, 1, rd[1]); put(pl, r4, 2, P.explore.ready && P.explore.ready[rd[0]] ? 'Y' : 'N', { inp: true, center: true }); merged(pl, r4, 3, 6, null, { inp: true }); r4++; });
+  dv(pl, 'B' + (r4 - EXPLORE_READY.length) + ':B' + (r4 - 1), ['Y', 'N']); cf(pl, 'B' + (r4 - EXPLORE_READY.length) + ':B' + (r4 - 1), YNCF);
+  label(pl, r4, 1, 'Decision'); merged(pl, r4, 2, 6, (XD[P.explore.decision] || '') + (P.explore.cond ? ': ' + P.explore.cond : '') || null, { inp: true }); r4++;
+  r4++;
   section(pl, r4++, 'Roles');
   var princ = P.team.filter(function (x) { return x.role === 'Principal'; })[0];
   [['Principal', 'Leads agreements, protects meeting time, joins ' + P.walkWord + 's and decides at each checkpoint.' + (princ && princ.areas.length ? ' Also: ' + princ.areas.map(function (k) { return AREA_TEXT(k, P); }).join('; ') + '.' : '') + (P.team.some(function (x) { return x.areas.indexOf('ops') >= 0; }) ? '' : ' Organises the PL cycle: calendar, CRT cover, rooms and school visits.')]]
@@ -678,7 +699,7 @@ function buildWb(ExcelJS, a) {
   r5++; section(db, r5++, 'Actions by stage');
   header(db, r5++, ['Stage', 'Actions', 'Complete', 'Overdue', '% complete']);
   var sS = r5;
-  ['Prepare', 'Deliver', 'Sustain'].forEach(function (k) {
+  ['Explore', 'Prepare', 'Deliver', 'Sustain'].forEach(function (k) {
     label(db, r5, 1, k); put(db, r5, 2, '=COUNTIF(' + AB + ',"' + k + '")', { center: true }); put(db, r5, 3, '=COUNTIFS(' + AB + ',"' + k + '",' + AJ + ',"Complete")', { center: true });
     put(db, r5, 4, '=COUNTIFS(' + AB + ',"' + k + '",' + AK + ',"Overdue")', { center: true }); put(db, r5, 5, '=IF(B' + r5 + '=0,"",C' + r5 + '/B' + r5 + ')', { center: true, fmt: '0%' }); r5++;
   });
@@ -698,6 +719,6 @@ function buildWb(ExcelJS, a) {
   return wb;
 }
 
-var API = { customTemplate: customTemplate, TEMPLATES: TEMPLATES, AREAS: AREAS, lvYears: lvYears, lvName: lvName, normTeam: normTeam, personLabel: personLabel, BYID: BYID, TERMS: TERMS, termLabel: termLabel, wkDate: wkDate, defaults: defaults, plan: plan, buildWorkbook: buildWorkbook };
+var API = { EXPLORE_READY: EXPLORE_READY, vtlmText: vtlmText, customTemplate: customTemplate, TEMPLATES: TEMPLATES, AREAS: AREAS, lvYears: lvYears, lvName: lvName, normTeam: normTeam, personLabel: personLabel, BYID: BYID, TERMS: TERMS, termLabel: termLabel, wkDate: wkDate, defaults: defaults, plan: plan, buildWorkbook: buildWorkbook };
 if (typeof module !== 'undefined') module.exports = API; else root.Planner = API;
 })(typeof window !== 'undefined' ? window : this);
