@@ -444,7 +444,7 @@ function onePager() {
   var title = p.F.map(function (f) { return f.t; }).join(' + ');
   var h = '<div class="op"><div class="ophead"><span class="oplogo">' + $('#logo').innerHTML.replace(/id="(lg[^"]+)"/, 'id="$1op"').replace(/url\(#(lg[^)]+)\)/, 'url(#$1op)') + '</span><div><div class="opk">Our focus' + (school ? ' at ' + esc(school) : '') + '</div><h1>' + esc(title) + '</h1>' +
     '<div class="opsub">' + esc(planSpan(p)) + ' · led by ' + esc(p.lead) + (a.kis ? ' · AIP: ' + esc(a.kis) : '') + '</div></div></div>';
-  h += '<div class="opwhy"><h2>Why we are doing this</h2>' + p.F.map(function (f) { return '<p>' + esc(f.why) + '</p>'; }).join('') +
+  h += '<div class="opwhy"><h2>Why we are doing this</h2>' + p.F.map(function (f) { return '<p>' + esc(f.why) + '</p>' + (f.ev && f.ev.length ? '<ul class="opev">' + f.ev.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''); }).join('') +
     '<p class="optoa">' + f0.toa.map(function (x, i) { return '<b>' + lbl[i] + '</b> ' + esc(x); }).join(' ') + '</p></div>';
   h += '<h2>What we will do: one practice at a time</h2><table class="optab"><thead><tr><th>Cycle</th><th>When</th><th>Practice</th><th>What a visit looks for</th></tr></thead><tbody>' +
     p.cycles.map(function (c) { return '<tr><td><b>' + c.id + '</b></td><td class="nw">' + (c.t2 ? esc(c.when.replace(/ T(\d)/g, ' Term $1')).replace(' to ', '<br>to ') : esc(c.term.k.replace(' T', ' Term ')) + '<br>Wks ' + c.w1 + '–' + c.w2) + '<br><span class="opd">from ' + dfmt(P.wkDate(c.term, c.w1)) + '</span></td><td><b>' + esc(c.n) + '</b></td><td>' + c.lf.map(esc).join(' · ') + '</td></tr>'; }).join('') + '</tbody></table>';
@@ -711,7 +711,7 @@ function fullPlanHtml() {
   /* 1 why */
   h += sec('Why this focus and Theory of Action');
   p.F.forEach(function (f) {
-    h += (p.F.length > 1 ? '<h3 class="fph3">' + esc(f.t) + '</h3>' : '') + '<p>' + esc(f.why) + '</p>' +
+    h += (p.F.length > 1 ? '<h3 class="fph3">' + esc(f.t) + '</h3>' : '') + '<p>' + esc(f.why) + '</p>' + (f.ev && f.ev.length ? '<p class="fpevh"><b>Our evidence</b></p>' + (f.ev && f.ev.length ? '<ul class="fpev">' + f.ev.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') : '') +
       '<table class="fptoa">' + f.toa.map(function (x, i) { return '<tr><th>' + lbl[i] + '</th><td>' + esc(x) + '</td></tr>'; }).join('') + '</table>' +
       (P.BYID[f.id] && P.BYID[f.id].vtlm ? '<table class="fptab fpvt"><thead><tr><th style="width:28%">VTLM 2.0 element of teaching</th><th>Strategies this focus builds</th></tr></thead><tbody>' + P.BYID[f.id].vtlm.map(function (e) { return '<tr><td><b>' + esc(e[0]) + '</b></td><td>' + esc(e[1].join('; ')) + '</td></tr>'; }).join('') + '</tbody></table>' + (P.BYID[f.id].vtlmNote ? '<p class="fpnote">' + esc(P.BYID[f.id].vtlmNote) + '</p>' : '') : '');
   });
@@ -1232,10 +1232,10 @@ function pct(v) { return v === null || v === undefined || v === '' ? '' : (typeo
 function parseTarget(s) { s = String(s || '').trim(); if (!s) return null; var m = s.match(/^(\d+(?:\.\d+)?)\s*%$/); if (m) return +m[1] / 100; if (/^\d+(?:\.\d+)?$/.test(s)) return +s; return s; }
 function countEdits() {
   var E = state.edits, n = { why: 0, cyc: Object.keys(E.cyc).length, meas: 0, act: Object.keys(E.act).length + E.add.length };
-  Object.keys(E.f).forEach(function (k) { var x = E.f[k]; if (typeof x.why === 'string' || x.toa) n.why++; if (x.measures) n.meas++; });
+  Object.keys(E.f).forEach(function (k) { var x = E.f[k]; if (typeof x.why === 'string' || x.toa || (x.ev && x.ev.length)) n.why++; if (x.measures) n.meas++; if (x.cyc && x.cyc.length) n.cyc++; });
   return n;
 }
-function tidyF(id) { var x = state.edits.f[id]; if (x && !x.toa && typeof x.why !== 'string' && !x.measures) delete state.edits.f[id]; }
+function tidyF(id) { var x = state.edits.f[id]; if (x && !x.toa && typeof x.why !== 'string' && !x.measures && !(x.ev && x.ev.length) && !(x.cyc && x.cyc.length)) delete state.edits.f[id]; }
 function closeEditors() { Object.keys(editing).forEach(function (k) { editing[k] = false; }); }
 function edited() { save(); clearTimeout(rerenderT); rerenderT = setTimeout(function () { build(true); }, 350); }
 
@@ -1481,13 +1481,19 @@ function renderWhy(p) {
   var ed = editing.why;
   $('#whyBody').innerHTML = p.F.map(function (f) {
     var T = P.BYID[f.id], lbl = ['If', 'Then', 'As a result'];
-    if (!ed) return '<div class="card why">' + (p.F.length > 1 ? '<div class="ft">' + esc(f.t) + '</div>' : '') + '<p>' + esc(f.why) + '</p>' + (T.vtlm ? '<div class="vtlrow"><b>VTLM 2.0</b>' + T.vtlm.map(function (e) { return '<span><i>' + esc(e[0]) + '</i> ' + esc(e[1].join(', ')) + '</span>'; }).join('') + (T.vtlmNote ? '<span class="hint" style="margin:0">' + esc(T.vtlmNote) + '</span>' : '') + '</div>' : '') + '<dl class="toa">' + f.toa.map(function (x, i) { return '<dt>' + lbl[i] + '</dt><dd>' + esc(x) + (x !== T.toa[i] ? ' <span class="pill">Edited</span>' : '') + '</dd>'; }).join('') + '</dl></div>';
+    if (!ed) return '<div class="card why">' + (p.F.length > 1 ? '<div class="ft">' + esc(f.t) + '</div>' : '') + '<p>' + esc(f.why) + '</p>' + (f.ev && f.ev.length ? '<div class="evh">Our evidence</div>' + (f.ev && f.ev.length ? '<ul class="evl">' + f.ev.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') : '') + (T.vtlm ? '<div class="vtlrow"><b>VTLM 2.0</b>' + T.vtlm.map(function (e) { return '<span><i>' + esc(e[0]) + '</i> ' + esc(e[1].join(', ')) + '</span>'; }).join('') + (T.vtlmNote ? '<span class="hint" style="margin:0">' + esc(T.vtlmNote) + '</span>' : '') + '</div>' : '') + '<dl class="toa">' + f.toa.map(function (x, i) { return '<dt>' + lbl[i] + '</dt><dd>' + esc(x) + (x !== T.toa[i] ? ' <span class="pill">Edited</span>' : '') + '</dd>'; }).join('') + '</dl></div>';
     return '<div class="card why">' + (p.F.length > 1 ? '<div class="ft">' + esc(f.t) + '</div>' : '') +
       '<label class="f">Why this focus</label><textarea data-why="' + f.id + '" rows="3">' + esc(f.why) + '</textarea>' +
+      '<label class="f">Our evidence <span class="hint" style="font-weight:400">(your own data points, e.g. "42% of Year 7s below benchmark in PAT Reading")</span></label>' +
+      ((state.edits.f[f.id] || {}).ev || []).map(function (x, i) { return '<div class="evrow"><input type="text" data-ev="' + f.id + '" data-i="' + i + '" value="' + esc(x) + '" aria-label="Evidence point"><button type="button" class="btn ghost sm" data-evdel="' + f.id + '" data-i="' + i + '">Remove</button></div>'; }).join('') +
+      '<button type="button" class="btn ghost sm" data-evadd="' + f.id + '">+ Add evidence</button>' +
       f.toa.map(function (x, i) { return '<label class="f">' + lbl[i] + '</label><textarea data-toa="' + f.id + '" data-i="' + i + '" rows="2">' + esc(x) + '</textarea>'; }).join('') +
       '<div class="hint">Tip: name your students, your data and what teachers will do, e.g. "If every Year 3–6 teacher uses mini whiteboards daily…".</div></div>';
   }).join('');
   if (!ed) return;
+  $$('[data-ev]').forEach(function (t) { t.oninput = function () { fe(t.dataset.ev).ev[+t.dataset.i] = t.value; edited(); }; });
+  $$('[data-evdel]').forEach(function (b) { b.onclick = function () { var x = fe(b.dataset.evdel); x.ev.splice(+b.dataset.i, 1); if (!x.ev.length) delete x.ev; tidyF(b.dataset.evdel); save(); build(); }; });
+  $$('[data-evadd]').forEach(function (b) { b.onclick = function () { var id = b.dataset.evadd, x = fe(id); (x.ev = x.ev || []).push(''); save(); build(); var t = $$('[data-ev="' + id + '"]'); if (t.length) t[t.length - 1].focus(); }; });
   $$('[data-why]').forEach(function (t) { t.oninput = function () { var id = t.dataset.why, T = P.BYID[id], x = fe(id); if (t.value.trim() && t.value !== T.why) x.why = t.value; else delete x.why; tidyF(id); edited(); }; });
   $$('[data-toa]').forEach(function (t) { t.oninput = function () {
     var id = t.dataset.toa, i = +t.dataset.i, T = P.BYID[id], x = fe(id); x.toa = x.toa || [null, null, null];
@@ -1501,18 +1507,32 @@ function renderCyc(p) {
   p.cycles.forEach(function (c) { cycOrig[c.key] = c.orig; });
   if (!ed) {
     $('#cycBody').innerHTML = '<table class="list"><tr><th>Cycle</th><th>When</th><th>Focus and codified steps</th><th>Look-fors</th></tr>' + p.cycles.map(function (c) {
-      return '<tr><td><b>' + c.id + '</b>' + (c.edited ? '<div><span class="pill">Edited</span></div>' : '') + '</td><td>' + esc(c.whenLong) + '<div class="hint">' + (c.meeting ? 'Launch: ' + c.meeting.label : 'Launch: briefing') + '</div></td><td><b>' + esc(c.n) + '</b>' + (p.F.length > 1 ? ' <span class="hint">(' + esc(c.f.t) + ')</span>' : '') + '<div class="hint">' + esc(c.s) + '</div></td><td>' + c.lf.map(function (l, i) { return 'LF' + (i + 1) + ' ' + esc(l); }).join('<br>') + '</td></tr>';
+      return '<tr><td><b>' + c.id + '</b>' + (c.own ? '<div><span class="pill">Added</span></div>' : c.edited ? '<div><span class="pill">Edited</span></div>' : '') + '</td><td>' + esc(c.whenLong) + '<div class="hint">' + (c.meeting ? 'Launch: ' + c.meeting.label : 'Launch: briefing') + '</div></td><td><b>' + esc(c.n) + '</b>' + (p.F.length > 1 ? ' <span class="hint">(' + esc(c.f.t) + ')</span>' : '') + '<div class="hint">' + esc(c.s) + '</div></td><td>' + c.lf.map(function (l, i) { return 'LF' + (i + 1) + ' ' + esc(l); }).join('<br>') + '</td></tr>';
     }).join('') + '</table>' + (p.leftover.length ? '<div class="hint">Not in this timeline (next plan): ' + esc(p.leftover.map(function (x) { return x.c.n; }).join('; ')) + '</div>' : '');
     return;
   }
   $('#cycBody').innerHTML = p.cycles.map(function (c) {
-    return '<div class="card ecyc" data-key="' + esc(c.key) + '"><div class="ehead"><b>' + c.id + '</b><span class="hint">' + esc(c.whenLong) + (p.F.length > 1 ? ' · ' + esc(c.f.t) : '') + '</span>' + (c.edited ? '<button class="btn ghost sm" data-cycreset>Undo changes</button>' : '') + '</div>' +
+    var src = c.own ? ownSrc(c.f.id, c.own) || {} : null, vn = src ? src.n || '' : c.n, vs = src ? src.s || '' : c.s;
+    return '<div class="card ecyc' + (c.own ? ' own' : '') + '" data-key="' + esc(c.key) + '"' + (c.own ? ' data-own="' + esc(c.f.id + '|' + c.own) + '"' : '') + '><div class="ehead"><b>' + c.id + '</b>' + (c.own ? '<span class="pill">Added</span>' : '') + '<span class="hint">' + esc(c.whenLong) + (p.F.length > 1 ? ' · ' + esc(c.f.t) : '') + '</span>' + (c.edited && !c.own ? '<button class="btn ghost sm" data-cycreset>Undo changes</button>' : '') + (c.own ? '<button class="btn ghost sm" data-owndel>Remove cycle</button>' : '') + '</div>' +
       weeksRow(p, c) +
-      '<div class="g2"><div><label class="f">Cycle name</label><input type="text" data-c="n" value="' + esc(c.n) + '"><label class="f">Codified steps</label><textarea data-c="s" rows="4">' + esc(c.s) + '</textarea></div>' +
-      '<div><label class="f">Look-fors (what a walk will see)</label>' + c.lf.map(function (l, i) { return '<div class="lf"><span>LF' + (i + 1) + '</span><input type="text" data-c="lf" data-i="' + i + '" value="' + esc(l) + '"></div>'; }).join('') + '</div></div></div>';
-  }).join('') + '<div class="hint">Keep look-fors observable in a 5–10 minute visit. They become the LF1–LF4 columns on the ' + esc(p.walkName) + ' sheet.</div>';
+      '<div class="g2"><div><label class="f">Cycle name</label><input type="text" data-c="n" value="' + esc(vn) + '"' + (src ? ' placeholder="e.g. Think, pair, share"' : '') + '><label class="f">Codified steps</label><textarea data-c="s" rows="4"' + (src ? ' placeholder="What teachers do the same way every time"' : '') + '>' + esc(vs) + '</textarea></div>' +
+      '<div><label class="f">Look-fors (what a walk will see)</label>' + c.lf.map(function (l, i) { var v = src ? ((src.lf || [])[i] || '') : l; return '<div class="lf"><span>LF' + (i + 1) + '</span><input type="text" data-c="lf" data-i="' + i + '" value="' + esc(v) + '"' + (src ? ' placeholder="' + esc(l) + '"' : '') + '></div>'; }).join('') + '</div></div></div>';
+  }).join('') + ownLeft(p) + ownAdd(p) + '<div class="hint">Keep look-fors observable in a 5–10 minute visit. They become the LF1–LF4 columns on the ' + esc(p.walkName) + ' sheet.</div>';
+  $$('[data-ownl]').forEach(function (b) { b.onclick = function () { var v = b.dataset.ownl.split('|'); delOwn(v[0], v[1]); }; });
+  $$('.ownadd').forEach(function (box) { box.querySelector('button').onclick = function () {
+    var id = box.dataset.f, after = box.querySelector('select').value, x = fe(id), uid = 'u' + Date.now().toString(36).slice(-5);
+    (x.cyc = x.cyc || []).push({ id: uid, n: '', s: '', lf: ['', '', '', ''], after: after === 'end' ? null : (/^-?\d+$/.test(after) ? +after : after) });
+    save(); build(); var c = $('.ecyc[data-own="' + id + '|' + uid + '"] [data-c="n"]'); if (c) { c.focus(); c.scrollIntoView({ block: 'center' }); } else toast('Cycle added, but it does not fit this timeline. Choose a longer plan or shorter cycles to include it.');
+  }; });
   $$('.ecyc').forEach(function (box) {
     var key = box.dataset.key;
+    if (box.dataset.own) {
+      var ow = box.dataset.own.split('|'), src = ownSrc(ow[0], ow[1]);
+      box.querySelectorAll('[data-c]').forEach(function (inp) { inp.oninput = function () { if (!src) return; var k = inp.dataset.c; if (k === 'lf') { src.lf = src.lf || ['', '', '', '']; src.lf[+inp.dataset.i] = inp.value; } else src[k] = inp.value; edited(); }; });
+      box.querySelector('[data-owndel]').onclick = function () { delOwn(ow[0], ow[1]); };
+      bindWeeksRow(box, key, function (ov) { commitCyc(key, ov, true); });
+      return;
+    }
     box.querySelectorAll('[data-c]').forEach(function (inp) { inp.oninput = function () {
       var o = cycOrig[key], e = state.edits.cyc[key] = state.edits.cyc[key] || {}, k = inp.dataset.c;
       if (k === 'lf') { e.lf = e.lf || [null, null, null, null]; var i = +inp.dataset.i; e.lf[i] = (inp.value.trim() && inp.value !== o.lf[i]) ? inp.value : null; if (!e.lf.some(function (v) { return v; })) delete e.lf; }
@@ -1522,6 +1542,20 @@ function renderCyc(p) {
     var r = box.querySelector('[data-cycreset]'); if (r) r.onclick = function () { delete state.edits.cyc[key]; save(); build(); };
     bindWeeksRow(box, key, function (ov) { commitCyc(key, ov, true); var f = $('.ecyc[data-key="' + key + '"] .cwk select'); if (f) f.focus(); });
   });
+}
+
+function ownSrc(id, uid) { var x = (state.edits.f[id] || {}).cyc || []; return x.filter(function (c) { return c.id === uid; })[0]; }
+function delOwn(id, uid) { var x = fe(id); x.cyc = (x.cyc || []).filter(function (c) { return c.id !== uid; }); if (!x.cyc.length) delete x.cyc; if (state.edits.cl) delete state.edits.cl[id + ':u' + uid]; tidyF(id); save(); build(); toast('Cycle removed. Later cycles move up.'); }
+/* added cycles that did not fit, and the add form for each focus */
+function ownLeft(p) {
+  var l = p.leftover.filter(function (q) { return q.c.own; });
+  return l.length ? '<div class="card ownleft"><b>Added cycles not in this timeline</b><div class="hint" style="margin:2px 0 6px">Choose a longer plan or shorter cycles in Key questions to bring them in.</div>' + l.map(function (q) { return '<div class="evrow"><span>' + esc(q.c.n) + (p.F.length > 1 ? ' <span class="hint">(' + esc(q.f.t) + ')</span>' : '') + '</span><button type="button" class="btn ghost sm" data-ownl="' + esc(q.f.id + '|' + q.c.own) + '">Remove</button></div>'; }).join('') + '</div>' : '';
+}
+function ownAdd(p) {
+  return p.F.map(function (f) {
+    var opts = [['-1', 'At the start']].concat(f.cycles.map(function (c, i) { return [c.own ? c.own : (c._k ? c._k.split(':')[1] : String(i)), 'After ' + c.n]; })).concat([['end', 'At the end']]);
+    return '<div class="ownadd" data-f="' + f.id + '"><button type="button" class="btn ghost sm">+ Add a cycle' + (p.F.length > 1 ? ' to ' + esc(f.t) : '') + '</button><label class="hint">Place it <select aria-label="Where to place the new cycle">' + opts.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === 'end' ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label></div>';
+  }).join('');
 }
 
 /* Measures */
@@ -1612,8 +1646,8 @@ $$('[data-tog]').forEach(function (b) { b.onclick = function () { var k = b.data
 $$('[data-edit]').forEach(function (b) { b.onclick = function () { var k = b.dataset.edit; editing[k] = !editing[k]; build(); if (editing[k]) { var f = $('#sec-' + k).parentNode.querySelector('.secbody textarea, .secbody input'); if (f) f.focus({ preventScroll: true }); } }; });
 $$('[data-reset]').forEach(function (b) { b.onclick = function () {
   var k = b.dataset.reset, E = state.edits;
-  if (k === 'cyc') E.cyc = {}; if (k === 'act') { E.act = {}; E.add = []; }
-  if (k === 'why' || k === 'meas') Object.keys(E.f).forEach(function (id) { if (k === 'why') { delete E.f[id].why; delete E.f[id].toa; } else delete E.f[id].measures; tidyF(id); });
+  if (k === 'cyc') { E.cyc = {}; Object.keys(E.f).forEach(function (id) { delete E.f[id].cyc; tidyF(id); }); } if (k === 'act') { E.act = {}; E.add = []; }
+  if (k === 'why' || k === 'meas') Object.keys(E.f).forEach(function (id) { if (k === 'why') { delete E.f[id].why; delete E.f[id].toa; delete E.f[id].ev; } else delete E.f[id].measures; tidyF(id); });
   save(); build(); toast('Section reset to the generated wording.');
 }; });
 function openSection(k) { editing[k] = true; openSec[k] = true; build(); $('#sec-' + k).scrollIntoView({ behavior: 'smooth', block: 'start' }); }

@@ -107,6 +107,22 @@ function cycWhen(c) {
   c.whenLong = c.t2 ? termLabel(c.term.k) + ' Wk ' + c.w1 + ' to ' + termLabel(c.endTerm.k) + ' Wk ' + c.e2 + ' (' + c.weeks + ' weeks)' : termLabel(c.term.k) + ', Wks ' + c.w1 + '–' + c.w2;
 }
 
+/* a school-added cycle sits after the template cycle it names (after: -1 = first; missing = last); keys stay stable */
+var OWN_LF = { walk: ['Practice used as agreed', 'Every student takes part', 'Teacher checks and responds', 'Routines maintained'], check: ['Agreed process followed', 'Evidence recorded', 'Decision made from the evidence', 'Shared with staff'] };
+function withOwnCycles(f, own) {
+  var out = f.cycles.map(function (c, i) { var o = {}; for (var k in c) o[k] = c[k]; o._k = f.id + ':' + i; return o; });
+  own.forEach(function (x) {
+    if (!x || !x.id) return;
+    var def = OWN_LF[f.mode === 'check' ? 'check' : 'walk'], lf = (x.lf || []).slice(0, 4).map(function (v, j) { return String(v || '').trim() || def[j]; });
+    while (lf.length < 4) lf.push(def[lf.length]);
+    var c = { n: String(x.n || '').trim() || 'Our own cycle', s: String(x.s || '').trim() || 'Agree the steps that will be done the same way every time.', lf: lf, own: x.id, _k: f.id + ':u' + x.id };
+    var at = out.length;
+    if (x.after === -1) at = 0;
+    else if (x.after !== undefined && x.after !== null && x.after !== '') { for (var j = 0; j < out.length; j++) if (out[j]._k === f.id + ':' + x.after || out[j]._k === f.id + ':u' + x.after) at = j + 1; }
+    out.splice(at, 0, c);
+  });
+  return out;
+}
 function plan(a) {
   var E = a.edits || {};
   if (a.custom && String(a.custom.t || '').trim()) BYID.custom = customTemplate(a.custom); else delete BYID.custom;
@@ -116,6 +132,9 @@ function plan(a) {
     if (typeof e.why === 'string') o.why = e.why;
     if (e.toa) o.toa = f.toa.map(function (x, i) { return typeof e.toa[i] === 'string' ? e.toa[i] : x; });
     if (e.measures) o.measures = e.measures;
+    /* the school's own evidence points and cycles */
+    if (e.ev && e.ev.length) o.ev = e.ev.filter(function (x) { return String(x || '').trim(); });
+    if (e.cyc && e.cyc.length) o.cycles = withOwnCycles(f, e.cyc);
     return o;
   });
   if (!F.length) return null;
@@ -154,7 +173,7 @@ function plan(a) {
 
   /* cycles: alternate focuses, keep each focus's own order */
   var queue = [], maxc = Math.max.apply(null, F.map(function (f) { return f.cycles.length; }));
-  for (var i = 0; i < maxc; i++) F.forEach(function (f) { if (f.cycles[i]) queue.push({ f: f, c: f.cycles[i], key: f.id + ':' + i }); });
+  for (var i = 0; i < maxc; i++) F.forEach(function (f) { if (f.cycles[i]) queue.push({ f: f, c: f.cycles[i], key: f.cycles[i]._k || f.id + ':' + i }); });
   var cycles = [], qi = 0, L = Math.max(MINCYC, Math.min(10, +a.cyc || 5));
   var CL = E.cl || {};
   function keyAt(i) { return queue[i] ? queue[i].key : 'fill:' + (i - queue.length); }
@@ -162,7 +181,7 @@ function plan(a) {
     var fj = qi - queue.length, src = queue.length ? queue[fj % queue.length] : null;
     var it = queue[qi] || { f: src ? src.f : F[0], key: 'fill:' + fj, c: src && fj < queue.length ? { n: 'Revisit and embed: ' + src.c.n, s: 'Use ' + (src.f.mode === 'walk' ? 'learning walk' : 'evidence check') + ' data to strengthen this practice where it is weakest; re-model, rehearse and coach; induct new staff.', lf: src.c.lf } : FILLER };
     var ce = (E.cyc || {})[it.key] || {};
-    var cyc = { id: 'C' + (cycles.length + 1), key: it.key, f: it.f, orig: it.c, edited: !!(ce.n || ce.s || ce.lf),
+    var cyc = { id: 'C' + (cycles.length + 1), key: it.key, f: it.f, orig: it.c, own: it.c.own, edited: !!(ce.n || ce.s || ce.lf),
       n: ce.n || it.c.n, s: ce.s || it.c.s, lf: it.c.lf.map(function (x, j) { return ce.lf && ce.lf[j] ? ce.lf[j] : x; }) };
     placeCycle(cyc, pl); cyc.moved = pl.own; cycles.push(cyc); qi++;
   });
@@ -644,6 +663,7 @@ function buildWb(ExcelJS, a) {
   P.F.forEach(function (f) {
     section(pl, r4++, P.F.length > 1 ? 'Why: ' + f.t : 'Why this focus');
     merged(pl, r4, 1, 6, f.why); pl.getRow(r4).height = 44; r4++;
+    (f.ev || []).forEach(function (x, j) { label(pl, r4, 1, j ? '' : 'Our evidence'); merged(pl, r4, 2, 6, x); pl.getRow(r4).height = 22; r4++; });
     if (f.vtlm) { label(pl, r4, 1, 'VTLM 2.0'); merged(pl, r4, 2, 6, vtlmText(f) + (f.vtlmNote ? ' ' + f.vtlmNote : '')); pl.getRow(r4).height = 30; r4++; }
     section(pl, r4++, 'Theory of Action' + (P.F.length > 1 ? ': ' + f.t : ''));
     [['If', f.toa[0]], ['Then', f.toa[1]], ['As a result', f.toa[2]]].forEach(function (x) { label(pl, r4, 1, x[0]); merged(pl, r4, 2, 6, x[1], { inp: true }); pl.getRow(r4).height = 22; r4++; });
