@@ -338,7 +338,7 @@ function paintOwnFit() {
   var box = $('#ownFit'); if (!box) return;
   if (state.focus.indexOf('custom') < 0 || !state.custom) { box.innerHTML = ''; return; }
   var a = answers(), n = P.BYID.custom.cycles.length, cur = P.plan(a), best = null, opts = [];
-  LENS.forEach(function (len) { [3, 4, 5, 6, 10].forEach(function (cyc) {
+  LENS.forEach(function (len) { CYCS.forEach(function (cyc) {
     var t = {}; for (var k in a) t[k] = a[k]; t.len = len; t.cyc = cyc; t.edits = { f: {}, cyc: {}, act: {}, add: [], move: {} };
     var p = P.plan(t); if (!p || p.leftover.length) return;
     var extra = p.cycles.length - n, sc = extra * 10 + (cyc === 5 ? 0 : 3) + len;
@@ -418,7 +418,7 @@ function onePager() {
   h += '<div class="opwhy"><h2>Why we are doing this</h2>' + p.F.map(function (f) { return '<p>' + esc(f.why) + '</p>'; }).join('') +
     '<p class="optoa">' + f0.toa.map(function (x, i) { return '<b>' + lbl[i] + '</b> ' + esc(x); }).join(' ') + '</p></div>';
   h += '<h2>What we will do: one practice at a time</h2><table class="optab"><thead><tr><th>Cycle</th><th>When</th><th>Practice</th><th>What a visit looks for</th></tr></thead><tbody>' +
-    p.cycles.map(function (c) { return '<tr><td><b>' + c.id + '</b></td><td class="nw">' + esc(c.term.k.replace(' T', ' Term ')) + '<br>Wks ' + c.w1 + '–' + c.w2 + '<br><span class="opd">from ' + dfmt(P.wkDate(c.term, c.w1)) + '</span></td><td><b>' + esc(c.n) + '</b></td><td>' + c.lf.map(esc).join(' · ') + '</td></tr>'; }).join('') + '</tbody></table>';
+    p.cycles.map(function (c) { return '<tr><td><b>' + c.id + '</b></td><td class="nw">' + (c.t2 ? esc(c.when.replace(/ T(\d)/g, ' Term $1')).replace(' to ', '<br>to ') : esc(c.term.k.replace(' T', ' Term ')) + '<br>Wks ' + c.w1 + '–' + c.w2) + '<br><span class="opd">from ' + dfmt(P.wkDate(c.term, c.w1)) + '</span></td><td><b>' + esc(c.n) + '</b></td><td>' + c.lf.map(esc).join(' · ') + '</td></tr>'; }).join('') + '</tbody></table>';
   h += '<div class="opcols"><div><h2>Meetings</h2><ul>' + p.meetings.map(function (m) { return '<li><b>' + esc(m.label) + '</b>, ' + wkOf(m.term, m.w) + (m.launch.length ? ': launch ' + m.launch.map(function (c) { return c.id; }).join(', ') : (m.review.length ? ': review ' + m.review.map(function (c) { return c.id; }).join(', ') : '')) + '</li>'; }).join('') + '</ul></div>' +
     '<div><h2>' + (p.mode === 'check' ? 'Evidence checks' : 'Learning walks') + '</h2><p>' + p.walks.map(function (w) { return (w.cyc === 'Baseline' ? 'Baseline, ' : '') + wkOf(w.term, w.w); }).join('; ') + '.</p>' +
     (p.mode !== 'check' ? '<p class="opnote">Walks look at the practice, not the person. They record year level only, never class or teacher names.</p>' : '') +
@@ -438,6 +438,13 @@ document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.
 
 /* ---------- 5-week action plans (Word or print) ---------- */
 var apOpen = false, apSel = null;
+function cycViews(p, t) {
+  var out = [];
+  p.cycles.forEach(function (c) { var off = 0; (c.parts || [{ term: c.term, w1: c.w1, w2: c.w2, first: true, last: true }]).forEach(function (pt) {
+    if (pt.term === t) { var v = {}; for (var k in c) v[k] = c[k]; v.w1 = pt.w1; v.w2 = pt.w2; v.sFirst = pt.first; v.sLast = pt.last; v.off = off; out.push(v); }
+    off += pt.w2 - pt.w1 + 1; }); });
+  return out;
+}
 function apBlocks(p) {
   var out = [];
   p.allTerms.forEach(function (t) {
@@ -445,7 +452,7 @@ function apBlocks(p) {
       if (r[0] > r[1]) return;
       function ov(a, b) { return a <= r[1] && b >= r[0]; }
       var b = { t: t, w1: r[0], w2: r[1], key: t.k + '|' + r[0],
-        cyc: p.cycles.filter(function (c) { return c.term === t && ov(c.w1, c.w2); }),
+        cyc: cycViews(p, t).filter(function (c) { return ov(c.w1, c.w2); }),
         acts: p.actions.filter(function (x) { return !x.band && x.term === t && ov(x.w1, x.w2); }),
         mt: p.meetings.filter(function (m) { return m.term === t && ov(m.w, m.w); }),
         wk: p.walks.filter(function (w) { return w.term === t && ov(w.w, w.w); }),
@@ -467,12 +474,12 @@ function apData(p, b, a) {
     var on = [], L = [], R = [], T = [], O = [], E = [];
     var live = b.cyc.filter(function (c) { return c.w1 <= w && c.w2 >= w; });
     b.cyc.forEach(function (c) {
-      if (c.w1 === w) { on.push([c.id + ' starts: ', c.n]); T.push('Learn and rehearse the ' + c.id + ' steps, then start using them.'); O.push('Every teacher has started ' + c.id + ' (' + c.n + ').'); }
-      else if (w === b.w1 && c.w1 < w) on.push(['', c.id + ' continues (Week ' + (w - c.w1 + 1) + ' of ' + (c.w2 - c.w1 + 1) + ')']);
-      if (c.w2 === w && c.w2 !== c.w1) { on.push(['', c.id + ' ends']); O.push(c.id + ' look-fors seen in most classes; decide to embed and move on, or revisit.'); }
-      if (p.coach !== 'none' && c.w2 - c.w1 >= 2 && c.w1 + 1 === w) { on.push(['', p.coach === 'opt' ? 'Optional coaching opens for ' + c.id : 'Coaching cycle for ' + c.id]); T.push(p.coach === 'opt' ? 'Ask for coaching if the steps feel hard.' : 'Take part in a coaching cycle on ' + c.id + '.'); }
+      if (c.sFirst && c.w1 === w) { on.push([c.id + ' starts: ', c.n]); T.push('Learn and rehearse the ' + c.id + ' steps, then start using them.'); O.push('Every teacher has started ' + c.id + ' (' + c.n + ').'); }
+      else if (w === b.w1 && (c.w1 < w || !c.sFirst)) on.push(['', c.id + ' continues (Week ' + (c.off + w - c.w1 + 1) + ' of ' + c.weeks + ')']);
+      if (c.sLast && c.w2 === w && c.weeks > 1) { on.push(['', c.id + ' ends']); O.push(c.id + ' look-fors seen in most classes; decide to embed and move on, or revisit.'); }
+      if (p.coach !== 'none' && c.sFirst && c.weeks >= 3 && c.w1 + 1 === w) { on.push(['', p.coach === 'opt' ? 'Optional coaching opens for ' + c.id : 'Coaching cycle for ' + c.id]); T.push(p.coach === 'opt' ? 'Ask for coaching if the steps feel hard.' : 'Take part in a coaching cycle on ' + c.id + '.'); }
     });
-    live.forEach(function (c) { if (c.w1 !== w) { T.push('Use the ' + c.id + ' steps in every lesson.'); if (c.w2 !== w) O.push(c.id + ' steps used daily in every class.'); } });
+    live.forEach(function (c) { if (!(c.sFirst && c.w1 === w)) { T.push('Use the ' + c.id + ' steps in every lesson.'); if (!(c.sLast && c.w2 === w)) O.push(c.id + ' steps used daily in every class.'); } });
     b.mt.forEach(function (m) {
       if (m.w !== w) return;
       on.push([m.label, (m.launch.length ? ': launch ' + m.launch.map(function (c) { return c.id; }).join(', ') : '') + (m.review.length ? (m.launch.length ? ', ' : ': ') + 'review ' + m.review.map(function (c) { return c.id; }).join(', ') : '')]);
@@ -727,8 +734,8 @@ $('#newPlan').onclick = function () { newPlan({}, 't1'); };
 $('.hmopen').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#loadFile').click(); } });
 
 /* ---------- step summaries, ticks and running totals ---------- */
-var LENS = [1, 2, 4, 6, 8], CYCS = [2, 3, 4, 5, 6, 10];
-function cycName(c) { return c >= 10 ? 'term-long cycles' : c + '-week cycles'; }
+var LENS = [1, 2, 4, 6, 8], CYCS = [4, 5, 6, 7, 8, 9, 10];
+function cycName(c) { return c + '-week cycles'; }
 var LENL = { 1: '1 term', 2: '1 semester', 4: '12 months', 6: '18 months', 8: '2 years' };
 function paintSums() {
   var p = cur(), a = answers(), max = p ? (p.max || 1) : 0;
@@ -752,7 +759,7 @@ function paintSums() {
 }
 
 /* ---------- Your plan: adjust panel (side by side on a computer) ---------- */
-var ADJ = [['Plan length', 'len', [[1, 'Term'], [2, 'Sem.'], [4, '1 yr'], [6, '18 mo'], [8, '2 yrs']]], ['Cycle length (weeks)', 'cyc', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [10, 'Term']]], ['Meetings a term', 'meet', [[1, '1'], [2, '2'], [3, '2–3'], [5, '2-weekly']]], ['Learning walks a term', 'walk', [[1, '1'], [2, '2'], [3, '3']]], ['Coaching', 'coach', [['none', 'None'], ['opt', 'Optional'], ['all', 'Everyone']]]];
+var ADJ = [['Plan length', 'len', [[1, 'Term'], [2, 'Sem.'], [4, '1 yr'], [6, '18 mo'], [8, '2 yrs']]], ['Cycle length (weeks)', 'cyc', [[4, '4'], [5, '5'], [6, '6'], [7, '7'], [8, '8'], [9, '9'], [10, '10']]], ['Meetings a term', 'meet', [[1, '1'], [2, '2'], [3, '2–3'], [5, '2-weekly']]], ['Learning walks a term', 'walk', [[1, '1'], [2, '2'], [3, '3']]], ['Coaching', 'coach', [['none', 'None'], ['opt', 'Optional'], ['all', 'Everyone']]]];
 function paintAdjust() {
   var a = answers();
   $('#adjustBody').innerHTML = ADJ.map(function (g) {
@@ -787,8 +794,8 @@ function renderReview(p) {
   if (R.from && R.from.tk) { defT = deliv.filter(function (t) { return t.k === R.from.tk; })[0] || defT; defW = R.from.w; }
   box.innerHTML = '<div class="rvhead"><b>Review progress</b><span class="hint" style="margin:0">Today is ' + esc(P.termLabel(tp.t.k)) + (tp.inTerm ? ', Week ' + tp.w : ' (holidays; next term starts ' + dfmt(tp.t.first) + ')') + '.</span><span class="sp"></span><span class="rvsum">' + nDone + ' done · ' + nSkip + ' skipped · ' + nTo + ' to go' + (p.leftover.length ? ' · ' + p.leftover.length + ' no longer fit' : '') + '</span></div>' +
     '<div class="rvlist">' + list.map(function (c) {
-      var st = R.done[c.key] ? 'done' : R.skip[c.key] ? 'skip' : 'todo', past = gw(c.term, c.w2) < now, live = !past && gw(c.term, c.w1) <= now;
-      return '<div class="rvrow' + (past && st === 'todo' ? ' due' : '') + '"><span class="rvid">' + esc(c.id || '') + '</span><span class="rvn"><b>' + esc(c.n) + '</b><span>' + esc(c.term.k) + ', Wks ' + c.w1 + '–' + c.w2 + (live ? ' · running now' : past && st === 'todo' ? ' · ended, not marked' : '') + '</span></span>' +
+      var st = R.done[c.key] ? 'done' : R.skip[c.key] ? 'skip' : 'todo', past = gw(c.endTerm || c.term, c.e2 || c.w2) < now, live = !past && gw(c.term, c.w1) <= now;
+      return '<div class="rvrow' + (past && st === 'todo' ? ' due' : '') + '"><span class="rvid">' + esc(c.id || '') + '</span><span class="rvn"><b>' + esc(c.n) + '</b><span>' + esc(c.when || (c.term.k + ', Wks ' + c.w1 + '–' + c.w2)) + (live ? ' · running now' : past && st === 'todo' ? ' · ended, not marked' : '') + '</span></span>' +
         '<span class="seg" role="group" aria-label="Status of ' + esc(c.n) + '">' + [['done', 'Done'], ['todo', 'Not yet'], ['skip', 'Skip']].map(function (o) { return '<button type="button" data-rk="' + esc(c.key) + '" data-rs="' + o[0] + '" aria-pressed="' + (st === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span></div>';
     }).join('') + '</div>' +
     '<div class="rvfoot"><button type="button" class="btn ghost sm" id="rvPast">Mark everything that has ended as done</button>' +
@@ -796,7 +803,7 @@ function renderReview(p) {
     '<button type="button" class="btn ghost sm" id="rvClear">Clear review</button></div>' +
     '<div class="hint">Done cycles stay where they were and their actions are marked Complete in the tracker. Skipped cycles are listed on the Plan sheet. Shifting re-spaces the rest from the week you choose; anything that no longer fits moves to "next plan".</div>';
   $$('[data-rk]').forEach(function (b) { b.onclick = function () { var R2 = rv(), k = b.dataset.rk, s = b.dataset.rs; delete R2.done[k]; delete R2.skip[k]; if (s === 'done') R2.done[k] = 1; if (s === 'skip') R2.skip[k] = 1; rvTouch(); }; });
-  $('#rvPast').onclick = function () { var R2 = rv(), n = 0; p.cycles.forEach(function (c) { if (gw(c.term, c.w2) < now && !R2.done[c.key]) { R2.done[c.key] = 1; n++; } }); rvTouch(); toast(n ? n + ' cycle(s) marked done.' : 'No unmarked cycles have ended yet.'); };
+  $('#rvPast').onclick = function () { var R2 = rv(), n = 0; p.cycles.forEach(function (c) { if (gw(c.endTerm, c.e2) < now && !R2.done[c.key]) { R2.done[c.key] = 1; n++; } }); rvTouch(); toast(n ? n + ' cycle(s) marked done.' : 'No unmarked cycles have ended yet.'); };
   $('#rvGo').onclick = function () { var R2 = rv(); R2.from = { tk: $('#rvT').value, w: Math.max(1, +$('#rvW').value || 1) }; state.edits.move = {}; rvTouch(); toast('Remaining cycles now start from ' + P.termLabel(R2.from.tk) + ', Week ' + R2.from.w + '. Meetings, walks, actions and the tracker follow.'); };
   $('#rvClear').onclick = function () { state.review = null; save(); build(true); toast('Review cleared. The plan is back to its original timeline.'); };
 }
@@ -806,10 +813,10 @@ $('#dlR').onclick = function () { reviewOpen = !reviewOpen; build(true); if (rev
 function renderTlCards(p) {
   var tp = todayPos();
   $('#tlCards').innerHTML = p.allTerms.map(function (t) {
-    var cyc = p.cycles.filter(function (c) { return c.term === t; }), mt = p.meetings.filter(function (m) { return m.term === t; }), wk = p.walks.filter(function (w) { return w.term === t; }), ev = p.events.filter(function (e) { return e.term === t; });
+    var cyc = cycViews(p, t), mt = p.meetings.filter(function (m) { return m.term === t; }), wk = p.walks.filter(function (w) { return w.term === t; }), ev = p.events.filter(function (e) { return e.term === t; });
     return '<section class="tcard"><div class="tch"><b>' + esc(P.termLabel(t.k)) + (t === p.prepTerm ? ' · prepare' : '') + '</b><span>' + dfmt(t.first) + ' – ' + dfmt(t.last) + '</span></div>' +
       (t === p.prepTerm ? '<div class="tcr"><span class="tcw">Wk ' + Math.max(1, t.weeks - 2) + '–' + t.weeks + '</span><span class="tcc prep">Plan, resources' + (p.needCurric ? ', agree curriculum' : '') + '</span></div>' : '') +
-      cyc.map(function (c) { return '<div class="tcr"><span class="tcw">Wk ' + c.w1 + '–' + c.w2 + '</span><span class="tcc' + (c.status === 'done' ? ' done' : '') + '">' + (c.status === 'done' ? '✓ ' : '') + esc(c.id + ' ' + c.n) + '</span></div>'; }).join('') +
+      cyc.map(function (c) { return '<div class="tcr"><span class="tcw">Wk ' + c.w1 + '–' + c.w2 + '</span><span class="tcc' + (c.status === 'done' ? ' done' : '') + '">' + (c.status === 'done' ? '✓ ' : '') + esc(c.id + ' ' + (c.sFirst ? c.n : c.n + ' (continues)')) + '</span></div>'; }).join('') +
       '<div class="tcchips">' + mt.map(function (m) { return '<span class="tcm">' + esc('M' + m.no + ' · Wk ' + m.w) + '</span>'; }).join('') + (wk.length ? '<span class="tcwk">' + (p.mode === 'check' ? 'Checks' : 'Walks') + ' · Wk ' + wk.map(function (w) { return w.w; }).join(', ') + '</span>' : '') + ev.map(function (e) { return '<span class="tce">' + esc(e.t) + '</span>'; }).join('') + (t === tp.t && tp.inTerm ? '<span class="tct">Today · Wk ' + tp.w + '</span>' : '') + '</div></section>';
   }).join('');
 }
@@ -834,6 +841,7 @@ function apply(a) {
   state.custom = a.custom && a.custom.t ? a.custom : null; syncCustom();
   state.focus = (a.focus || []).filter(function (k) { return P.BYID[k]; }); state.base = a.base || null;
   if (a.startIdx) $('#start').value = a.startIdx;
+  if (a.cyc !== undefined) a.cyc = Math.max(4, Math.min(10, +a.cyc || 5));
   ['len', 'cyc', 'meet', 'walk', 'coach', 'curric'].forEach(function (k) { if (a[k] !== undefined) setVal(k, a[k]); });
   setVal('prep', a.prep === false ? 'no' : 'yes');
   state.review = a.review || null;
@@ -953,9 +961,14 @@ function renderTimeline(p) {
   if (p.prepTerm) setL('prep', p.prepTerm, Math.max(1, p.prepTerm.weeks - 2), 3, (p.needCurric ? 'Agree curriculum · ' : '') + 'Plan · Resources', 'k-prep');
   else setL('prep', p.terms[0], 1, 2, 'Prepare', 'k-prep');
   p.cycles.forEach(function (c) {
-    if (c.status === 'done') { setL('cyc', c.term, c.w1, c.w2 - c.w1 + 1, '✓ ' + c.id + ' ' + c.n + ' (done)', 'k-cyc done'); if (p.coach !== 'none' && c.w2 - c.w1 >= 2) setL('coach', c.term, c.w1 + 1, c.w2 - c.w1 - 1, p.coach === 'opt' ? 'Optional coaching' : 'Coaching cycle', 'k-coach done'); return; }
-    setL('cyc', c.term, c.w1, c.w2 - c.w1 + 1, c.id + ' ' + c.n, (p.F.length > 1 && c.f.id !== p.F[0].id) ? 'k-cyc2' : 'k-cyc', { kind: 'cyc', ref: 'c:' + c.key, tk: c.term.k, w1: c.w1, w2: c.w2, weeks: c.term.weeks, moved: c.moved, name: c.id });
-    if (p.coach !== 'none' && c.w2 - c.w1 >= 2) setL('coach', c.term, c.w1 + 1, c.w2 - c.w1 - 1, p.coach === 'opt' ? 'Optional coaching' : 'Coaching cycle', 'k-coach');
+    var done = c.status === 'done', cls = done ? 'k-cyc done' : ((p.F.length > 1 && c.f.id !== p.F[0].id) ? 'k-cyc2' : 'k-cyc');
+    c.parts.forEach(function (pt) {
+      var txt = (done ? '✓ ' : '') + c.id + ' ' + (pt.first ? c.n : c.n + ' (continues)') + (done && pt.first ? ' (done)' : '');
+      var drag = !done && !c.t2 ? { kind: 'cyc', ref: 'c:' + c.key, tk: c.term.k, w1: c.w1, w2: c.w2, weeks: c.term.weeks, moved: c.moved, name: c.id } : null;
+      setL('cyc', pt.term, pt.w1, pt.w2 - pt.w1 + 1, txt, cls, drag);
+    });
+    var cp = c.parts[0];
+    if (p.coach !== 'none' && c.weeks >= 3 && cp.w2 - cp.w1 >= 1) setL('coach', cp.term, cp.w1 + 1, Math.max(1, c.t2 ? cp.w2 - cp.w1 : cp.w2 - cp.w1 - 1), p.coach === 'opt' ? 'Optional coaching' : 'Coaching cycle', done ? 'k-coach done' : 'k-coach');
   });
   p.meetings.forEach(function (m) { setL('meet', m.term, m.w, 1, 'M' + m.no + (m.opt ? '*' : ''), 'k-meet', { kind: 'pt', ref: m.ref, moved: m.moved, name: 'Meeting ' + m.no }); });
   p.walks.forEach(function (w) { setL('walk', w.term, w.w, 1, w.cyc === 'Baseline' ? 'Base' : w.cyc, 'k-walk', { kind: 'pt', ref: w.ref, moved: w.moved, name: (w.cyc === 'Baseline' ? 'Baseline ' : w.cyc + ' ') + p.walkWord }); });
@@ -1090,12 +1103,12 @@ function renderCyc(p) {
   p.cycles.forEach(function (c) { cycOrig[c.key] = c.orig; });
   if (!ed) {
     $('#cycBody').innerHTML = '<table class="list"><tr><th>Cycle</th><th>When</th><th>Focus and codified steps</th><th>Look-fors</th></tr>' + p.cycles.map(function (c) {
-      return '<tr><td><b>' + c.id + '</b>' + (c.edited ? '<div><span class="pill">Edited</span></div>' : '') + '</td><td>' + P.termLabel(c.term.k) + ', Wks ' + c.w1 + '–' + c.w2 + '<div class="hint">' + (c.meeting ? 'Launch: ' + c.meeting.label : 'Launch: briefing') + '</div></td><td><b>' + esc(c.n) + '</b>' + (p.F.length > 1 ? ' <span class="hint">(' + esc(c.f.t) + ')</span>' : '') + '<div class="hint">' + esc(c.s) + '</div></td><td>' + c.lf.map(function (l, i) { return 'LF' + (i + 1) + ' ' + esc(l); }).join('<br>') + '</td></tr>';
+      return '<tr><td><b>' + c.id + '</b>' + (c.edited ? '<div><span class="pill">Edited</span></div>' : '') + '</td><td>' + esc(c.whenLong) + '<div class="hint">' + (c.meeting ? 'Launch: ' + c.meeting.label : 'Launch: briefing') + '</div></td><td><b>' + esc(c.n) + '</b>' + (p.F.length > 1 ? ' <span class="hint">(' + esc(c.f.t) + ')</span>' : '') + '<div class="hint">' + esc(c.s) + '</div></td><td>' + c.lf.map(function (l, i) { return 'LF' + (i + 1) + ' ' + esc(l); }).join('<br>') + '</td></tr>';
     }).join('') + '</table>' + (p.leftover.length ? '<div class="hint">Not in this timeline (next plan): ' + esc(p.leftover.map(function (x) { return x.c.n; }).join('; ')) + '</div>' : '');
     return;
   }
   $('#cycBody').innerHTML = p.cycles.map(function (c) {
-    return '<div class="card ecyc" data-key="' + esc(c.key) + '"><div class="ehead"><b>' + c.id + '</b><span class="hint">' + P.termLabel(c.term.k) + ', Weeks ' + c.w1 + '–' + c.w2 + (p.F.length > 1 ? ' · ' + esc(c.f.t) : '') + '</span>' + (c.edited ? '<button class="btn ghost sm" data-cycreset>Undo changes</button>' : '') + '</div>' +
+    return '<div class="card ecyc" data-key="' + esc(c.key) + '"><div class="ehead"><b>' + c.id + '</b><span class="hint">' + esc(c.whenLong) + (p.F.length > 1 ? ' · ' + esc(c.f.t) : '') + '</span>' + (c.edited ? '<button class="btn ghost sm" data-cycreset>Undo changes</button>' : '') + '</div>' +
       '<div class="g2"><div><label class="f">Cycle name</label><input type="text" data-c="n" value="' + esc(c.n) + '"><label class="f">Codified steps</label><textarea data-c="s" rows="4">' + esc(c.s) + '</textarea></div>' +
       '<div><label class="f">Look-fors (what a walk will see)</label>' + c.lf.map(function (l, i) { return '<div class="lf"><span>LF' + (i + 1) + '</span><input type="text" data-c="lf" data-i="' + i + '" value="' + esc(l) + '"></div>'; }).join('') + '</div></div></div>';
   }).join('') + '<div class="hint">Keep look-fors observable in a 5–10 minute visit. They become the LF1–LF4 columns on the ' + esc(p.walkName) + ' sheet.</div>';
@@ -1233,7 +1246,7 @@ function renderIdeas(p, a) {
     var thin = state.custom.cycles.filter(function (x) { return String(x.lf || '').split(/\n+/).filter(function (s) { return s.trim(); }).length < 3; }).length;
     if (thin) add(thin + ' of your practices ha' + (thin > 1 ? 've' : 's') + ' fewer than 3 look-fors of your own, so general ones are used. Specific look-fors make walk data more useful.', 'Edit your focus', function () { go('t2'); openBuilder(); });
   }
-  var tp0 = todayPos(), started = p.cycles.some(function (c) { return gw(c.term, c.w2) < gw(tp0.t, tp0.w); });
+  var tp0 = todayPos(), started = p.cycles.some(function (c) { return gw(c.endTerm, c.e2) < gw(tp0.t, tp0.w); });
   if (started && !(a.review && a.review.date)) add('It is ' + P.termLabel(tp0.t.k) + (tp0.inTerm ? ', Week ' + tp0.w : '') + ' and some cycles have ended. Mark what is done and shift the rest so the timeline stays honest.', 'Review progress', function () { reviewOpen = true; });
   if (!a.school) add('Add the school name so it appears on every sheet and the printed summary.', 'Go to School', function () { go('t1'); $('#school').focus(); });
   $('#ideas').innerHTML = I.length ? '<h3>Suggested changes</h3><div class="ideas">' + I.map(function (x, i) { return '<div class="idea"><p>' + esc(x.t) + '</p><button class="btn ghost sm" data-idea="' + i + '">' + esc(x.b) + '</button></div>'; }).join('') + '</div>' : '';
@@ -1273,7 +1286,7 @@ $('#dlC').onclick = function () {
   function add(t, w1, w2, sum, desc) { var s = P.wkDate(t, w1), e = new Date(P.wkDate(t, w2).getTime() + 5 * 864e5); ev.push(['BEGIN:VEVENT', 'UID:' + Math.random().toString(36).slice(2) + ev.length + '@implementation-planner', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + icsDate(s), 'DTEND;VALUE=DATE:' + icsDate(e), 'SUMMARY:' + icsEsc(sum), 'DESCRIPTION:' + icsEsc(desc + '\n' + tag), 'TRANSP:TRANSPARENT', 'END:VEVENT']); }
   p.meetings.forEach(function (m) { add(m.term, m.w, m.w, m.label + ' (this week)', (m.launch.length ? 'Launch: ' + m.launch.map(function (c) { return c.id + ' ' + c.n; }).join('; ') + '. ' : '') + (m.review.length ? 'Review: ' + m.review.map(function (c) { return c.id; }).join(', ') + '. ' : '') + 'Set the day and time. Led by ' + p.whoPL + '.'); });
   p.walks.forEach(function (w) { add(w.term, w.w, w.w, (w.cyc === 'Baseline' ? 'Baseline ' : w.cyc + ' ') + p.walkWord + 's (this week)', 'Record on the ' + p.walkName + ' sheet. Year level only, no class or teacher names.'); });
-  p.cycles.forEach(function (c) { add(c.term, c.w1, c.w1, c.id + ' starts: ' + c.n, 'Weeks ' + c.w1 + '–' + c.w2 + '. Look-fors: ' + c.lf.join('; ') + '.'); });
+  p.cycles.forEach(function (c) { add(c.term, c.w1, c.w1, c.id + ' starts: ' + c.n, c.whenLong + '. Look-fors: ' + c.lf.join('; ') + '.'); });
   p.actions.filter(function (x) { return x.id && /^L\d/.test(x.id); }).forEach(function (x) { add(x.term, x.w1, x.w2, 'PL logistics: CRT cover and bookings', x.tx + ' (' + x.who + ')'); });
   var txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Implementation Planner//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + icsEsc(tag)].concat([].concat.apply([], ev)).concat(['END:VCALENDAR']).map(icsFold).join('\r\n') + '\r\n';
   dl(new Blob([txt], { type: 'text/calendar' }), fname(' – calendar.ics'));
