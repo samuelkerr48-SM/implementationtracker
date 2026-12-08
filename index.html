@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Implementation Planner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2457d6">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Impl. Planner">
+<meta name="description" content="Plan an AERO-staged implementation term by term for your school.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -474,6 +479,7 @@ body.has-ban .toast{bottom:110px}
   <span class="logo" id="logo"></span>
   <div><h1>Implementation Planner</h1><div class="sub"><span id="hdrPlan" class="hplan"></span><span id="hdrSchool">Build an AERO-staged implementation tracker for your school</span></div></div>
   <span class="mockflag" style="margin-left:auto">Version 1.0</span>
+  <button class="theme hide" id="installBtn" type="button">⬇ Install app</button>
   <button class="theme" id="colourBtn" aria-haspopup="true" aria-expanded="false" aria-controls="colourPanel">Colours</button>
   <button class="theme" id="themeBtn" aria-label="Switch light or dark">◐ Light / dark</button>
   <div class="cpanel" id="colourPanel" role="dialog" aria-label="Colours">
@@ -3121,6 +3127,17 @@ $('#colourBtn').onclick = function (e) { e.stopPropagation(); var o = $('#colour
 document.addEventListener('click', function (e) { if (!$('#colourPanel').contains(e.target) && e.target !== $('#colourBtn')) { $('#colourPanel').classList.remove('open'); $('#colourBtn').setAttribute('aria-expanded', 'false'); } });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('#colourPanel').classList.remove('open'); });
 if (!state.colours) setColours(null, true); else setColours(state.colours, true);
+
+/* ---------- install as an app (Chrome and Edge; needs the published https site) ---------- */
+var deferredInstall = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; $('#installBtn').classList.remove('hide'); });
+$('#installBtn').onclick = function () {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(function (c) { if (c.outcome === 'accepted') $('#installBtn').classList.add('hide'); deferredInstall = null; });
+};
+window.addEventListener('appinstalled', function () { $('#installBtn').classList.add('hide'); toast('Installed. Open Implementation Planner from your Start menu, dock or desktop.'); });
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
 
 filterFocus();
 go('t0');

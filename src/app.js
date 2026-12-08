@@ -1343,6 +1343,17 @@ document.addEventListener('click', function (e) { if (!$('#colourPanel').contain
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('#colourPanel').classList.remove('open'); });
 if (!state.colours) setColours(null, true); else setColours(state.colours, true);
 
+/* ---------- install as an app (Chrome and Edge; needs the published https site) ---------- */
+var deferredInstall = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; $('#installBtn').classList.remove('hide'); });
+$('#installBtn').onclick = function () {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  deferredInstall.userChoice.then(function (c) { if (c.outcome === 'accepted') $('#installBtn').classList.add('hide'); deferredInstall = null; });
+};
+window.addEventListener('appinstalled', function () { $('#installBtn').classList.add('hide'); toast('Installed. Open Implementation Planner from your Start menu, dock or desktop.'); });
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+
 filterFocus();
 go('t0');
 glossAll();

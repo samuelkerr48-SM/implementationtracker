@@ -14,8 +14,14 @@ Use **Save my answers** in Your plan to keep a copy or move a plan to another co
 
 ## Using it
 
-Open the published site (GitHub Pages), or download `index.html` and open it in Chrome or Edge.
-The single file works offline.
+Open the published site (GitHub Pages) in Chrome or Edge and click **Install app** in the header
+(or the install icon in the address bar) to add it as an app with its own window and icon.
+Once installed it also opens offline, and picks up updates automatically when online.
+
+You can also download `index.html` and open it directly; the single file works offline.
+
+`manifest.webmanifest`, `sw.js` and `icons/` make the site installable. If you add files the
+app needs offline, list them in `sw.js` and change its `VERSION`.
 
 ## Updating it
 
