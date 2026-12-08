@@ -9,13 +9,15 @@ function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'
 function val(n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : null; }
 function setVal(n, v) { var e = document.querySelector('input[name="' + n + '"][value="' + v + '"]'); if (e) e.checked = true; }
 
+/* tabs: Explore (tx) sits between Focus and Key questions */
+var ORD = { t1: 1, t2: 2, tx: 3, t3: 4, t4: 5 }, XDN = { go: 'Go', cond: 'Go with conditions', no: 'Not yet' };
 /* tabs */
 function go(id) {
   if (id !== 't0' && !cur()) { newPlan({}, id); return; }
   $$('nav button').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.tab === id); }); $$('section.tab').forEach(function (s) { s.classList.toggle('on', s.id === id); });
-  var p = cur(); if (p && id !== 't0') { p.step = id; p.max = Math.max(p.max || 1, +id.slice(1)); }
+  var p = cur(); if (p && id !== 't0') { p.step = id; p.max = Math.max(p.max || 1, ORD[id] || 1); }
   if (id === 't0') paintHome(); if (id === 't4') { syncAdjustOpen(); build(); }
-  banner(id === 't4'); if (id === 't3') paintOwnFit();
+  banner(id === 't4'); if (id === 't3') paintOwnFit(); if (id === 'tx') paintAero();
   save(); paintSums(); window.scrollTo(0, 0);
 }
 $$('nav button').forEach(function (b) { b.onclick = function () { go(b.dataset.tab); }; });
@@ -444,7 +446,8 @@ function onePager() {
   var title = p.F.map(function (f) { return f.t; }).join(' + ');
   var h = '<div class="op"><div class="ophead"><span class="oplogo">' + $('#logo').innerHTML.replace(/id="(lg[^"]+)"/, 'id="$1op"').replace(/url\(#(lg[^)]+)\)/, 'url(#$1op)') + '</span><div><div class="opk">Our focus' + (school ? ' at ' + esc(school) : '') + '</div><h1>' + esc(title) + '</h1>' +
     '<div class="opsub">' + esc(planSpan(p)) + ' · led by ' + esc(p.lead) + (a.kis ? ' · AIP: ' + esc(a.kis) : '') + '</div></div></div>';
-  h += '<div class="opwhy"><h2>Why we are doing this</h2>' + p.F.map(function (f) { return '<p>' + esc(f.why) + '</p>' + (f.ev && f.ev.length ? '<ul class="opev">' + f.ev.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''); }).join('') +
+  var OX = p.explore || {};
+  h += '<div class="opwhy"><h2>Why we are doing this</h2>' + (OX.need || OX.goal ? '<p class="opneed">' + (OX.need ? '<b>The need:</b> ' + esc(OX.need) + ' ' : '') + (OX.goal ? '<b>Our goal:</b> ' + esc(OX.goal) : '') + '</p>' : '') + p.F.map(function (f) { return '<p>' + esc(f.why) + '</p>' + (f.ev && f.ev.length ? '<ul class="opev">' + f.ev.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''); }).join('') +
     '<p class="optoa">' + f0.toa.map(function (x, i) { return '<b>' + lbl[i] + '</b> ' + esc(x); }).join(' ') + '</p></div>';
   h += '<h2>What we will do: one practice at a time</h2><table class="optab"><thead><tr><th>Cycle</th><th>When</th><th>Practice</th><th>What a visit looks for</th></tr></thead><tbody>' +
     p.cycles.map(function (c) { return '<tr><td><b>' + c.id + '</b></td><td class="nw">' + (c.t2 ? esc(c.when.replace(/ T(\d)/g, ' Term $1')).replace(' to ', '<br>to ') : esc(c.term.k.replace(' T', ' Term ')) + '<br>Wks ' + c.w1 + '–' + c.w2) + '<br><span class="opd">from ' + dfmt(P.wkDate(c.term, c.w1)) + '</span></td><td><b>' + esc(c.n) + '</b></td><td>' + c.lf.map(esc).join(' · ') + '</td></tr>'; }).join('') + '</tbody></table>';
@@ -476,7 +479,7 @@ function cycViews(p, t) {
 }
 function apBlocks(p) {
   var out = [];
-  p.allTerms.forEach(function (t) {
+  (p.exploreTerm && p.allTerms.indexOf(p.exploreTerm) < 0 ? [p.exploreTerm] : []).concat(p.allTerms).forEach(function (t) {
     [[1, Math.min(5, t.weeks)], [6, t.weeks]].forEach(function (r) {
       if (r[0] > r[1]) return;
       function ov(a, b) { return a <= r[1] && b >= r[0]; }
@@ -493,7 +496,7 @@ function apBlocks(p) {
 }
 function apLabel(b) { return P.termLabel(b.t.k) + ', Weeks ' + b.w1 + '–' + b.w2; }
 function apDates(b) { return dfmt(P.wkDate(b.t, b.w1)) + ' – ' + dfmt(new Date(P.wkDate(b.t, b.w2).getTime() + 4 * 864e5)); }
-function apStage(b, p) { return b.t === p.prepTerm ? 'Prepare' : b.t === p.sustainTerm ? 'Sustain' : 'Deliver'; }
+function apStage(b, p) { return b.t === p.exploreTerm && b.w1 <= p.exploreW && b.acts.some(function (x) { return x.st === 'Explore'; }) ? 'Explore' : b.t === p.prepTerm ? 'Prepare' : b.t === p.sustainTerm ? 'Sustain' : 'Deliver'; }
 function apData(p, b, a) {
   var D = { kicker: '5-week action plan · ' + apStage(b, p), title: p.F.map(function (f) { return f.t; }).join(' + '), sub: apLabel(b) + ' · ' + apDates(b) + (a.school ? ' · ' + a.school : '') + ' · led by ' + p.lead, rows: [], walkWord: p.walkWord };
   D.focus = b.cyc.map(function (c) { return { id: c.id, when: 'Wks ' + c.w1 + '–' + c.w2, n: c.n + (c.status === 'done' ? ' (done)' : ''), s: c.s, lf: c.lf.map(function (l, i) { return 'LF' + (i + 1) + ' ' + l; }) }; });
@@ -530,6 +533,17 @@ function apData(p, b, a) {
     acts.forEach(function (x, i) { (who[x.who] = who[x.who] || []).push(i + 1); });
     Object.keys(who).forEach(function (k) { L.push(k + ' (action' + (who[k].length > 1 ? 's ' : ' ') + who[k].join(', ') + ').'); });
     if (!acts.length && live.length) L.push(p.lead + ': drop in, encourage and fix barriers.');
+    if (stage === 'Explore' && acts.length) {
+      var XP = p.explore || {};
+      acts.forEach(function (x) { var t = x.tx;
+        if (/^Form the implementation team/.test(t)) O.push('Implementation team formed' + (XP.team ? ': ' + XP.team : '') + '.');
+        else if (/define the need/.test(t)) { O.push('Need defined from school data and a goal for students agreed' + (XP.goal ? ' (' + XP.goal + ')' : '') + '.'); E.push('Data used to define the need'); R.push(reg ? 'Help read the school\'s data and frame the need.' : 'Optional: help read the data.'); }
+        else if (/Check the evidence/.test(t)) { O.push('Evidence for the approach checked and summarised for staff.'); R.push(reg ? 'Share the evidence base and examples from other schools.' : 'Optional: share the evidence base.'); }
+        else if (/readiness/.test(t)) { O.push('Readiness checklist completed; barriers and enablers listed.'); T.push('Share your views when staff are consulted on the need and readiness.'); E.push('Readiness checklist (' + p.exploreReady + ' of ' + P.EXPLORE_READY.length + ' met)'); }
+        else if (/^Decide/.test(t)) { O.push('Decision recorded: ' + (XP.decision ? XDN[XP.decision].toLowerCase() : 'go, go with conditions or not yet') + '.'); E.push('Explore decision and conditions'); }
+      });
+      if (!T.length) T.push('No change to practice yet.');
+    }
     if (stage === 'Prepare' && acts.length) { if (!T.length) T.push('No change to practice yet; read the plan when it is shared.'); O.push(acts.some(function (x) { return /book/i.test(x.tx); }) ? 'Meetings, ' + WW + 's and CRT cover booked.' : 'Plan and resources ready.'); }
     if (!R.length) R.push(live.length ? (reg ? 'Check in with the lead on progress and barriers.' : 'Optional: check in with the lead.') : '–');
     if (!T.length) T.push(live.length ? '' : '–');
@@ -816,8 +830,30 @@ function paintExplore() {
   exSum();
 }
 [['exTeam', 'team'], ['exNeed', 'need'], ['exGoal', 'goal'], ['exEvid', 'evidence'], ['exCond', 'cond']].forEach(function (x) { $('#' + x[0]).addEventListener('input', function () { ex()[x[1]] = this.value; save(); }); });
-$$('#exReady input').forEach(function (i) { i.addEventListener('change', function () { var e = ex(); e.ready = e.ready || {}; e.ready[i.value] = i.checked; exSum(); }); });
-$$('input[name="exDec"]').forEach(function (i) { i.addEventListener('change', function () { ex().decision = i.value; exSum(); }); });
+$$('#exReady input').forEach(function (i) { i.addEventListener('change', function () { var e = ex(); e.ready = e.ready || {}; e.ready[i.value] = i.checked; exSum(); save(); }); });
+$$('input[name="exDec"]').forEach(function (i) { i.addEventListener('change', function () { ex().decision = i.value; exSum(); paintAero(); save(); }); });
+function exShort() { var X = state.explore || {}, n = P.EXPLORE_READY.filter(function (r) { return X.ready && X.ready[r[0]]; }).length; return X.decision ? 'Decision: ' + XDN[X.decision].toLowerCase() : (X.need || X.team || n ? n + ' of ' + P.EXPLORE_READY.length + ' readiness checks · not decided' : 'Need, evidence, readiness'); }
+/* AERO stage strip: Explore, Prepare, Deliver, Sustain, with the plan's dates */
+function aeroHtml(p, here) {
+  var X = state.explore || {}, d = function (t, w1, w2) { return t ? P.termLabel(t.k) + (w1 ? ', Wks ' + w1 + (w2 && w2 !== w1 ? '–' + w2 : '') : '') : ''; };
+  var S = [['explore', 'Explore', p ? d(p.exploreTerm, 1, p.exploreW) : 'Need, evidence, readiness', X.decision ? XDN[X.decision] : 'To do'],
+    ['prepare', 'Prepare', p ? (p.prepTerm ? d(p.prepTerm, Math.max(1, p.prepTerm.weeks - 2), p.prepTerm.weeks) : d(p.terms[0], 1, 2)) : 'Plan, resources, baseline', ''],
+    ['deliver', 'Deliver', p ? P.termLabel(p.terms[0].k) + ' to ' + P.termLabel(p.terms[p.terms.length - 1].k) : 'Cycles, meetings, walks', p ? p.cycles.length + ' cycles' : ''],
+    ['sustain', 'Sustain', p ? (p.sustainTerm ? P.termLabel(p.sustainTerm.k) : 'After the plan') : 'Embed and review', '']];
+  return '<ol class="aerol">' + S.map(function (x, i) { var on = x[0] === here, cls = 'as-' + x[0] + (on ? ' on' : '') + (x[0] === 'explore' && X.decision ? ' ok' : ''); return '<li class="' + cls + '">' + (x[0] === 'explore' && here !== 'explore' ? '<button type="button" data-goexp>' : '<div>') + '<span class="an">' + (i + 1) + '</span><span class="at"><b>' + x[1] + '</b><small>' + esc(x[2]) + '</small>' + (x[3] ? '<em>' + esc(x[3]) + '</em>' : '') + '</span>' + (x[0] === 'explore' && here !== 'explore' ? '</button>' : '</div>') + '</li>'; }).join('') + '</ol>';
+}
+function paintAero() { var p = null; try { var a = answers(); p = a.focus.length ? P.plan(a) : null; } catch (e) {} $('#aeroX').innerHTML = aeroHtml(p, 'explore'); }
+document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-goexp]')) go('tx'); });
+/* Explore summary card in Your plan */
+function renderExp(p) {
+  var X = p.explore || {}, n = p.exploreReady, tot = P.EXPLORE_READY.length, has = X.team || X.need || X.goal || n || X.decision;
+  $('#aeroP').innerHTML = aeroHtml(p, '');
+  $('#expCard').innerHTML = '<div class="card expc' + (X.decision ? ' dec-' + X.decision : '') + '"><div class="exphd"><span class="expk">AERO stage 1 · ' + esc(P.termLabel(p.exploreTerm.k)) + ', Weeks 1–' + p.exploreW + '</span><b>Explore: need, evidence and readiness</b>' +
+    '<span class="expdec">' + (X.decision ? XDN[X.decision] : 'Not decided yet') + '</span><span class="sp"></span><button type="button" class="btn sm" data-goexp>' + (has ? 'Edit Explore' : 'Complete Explore') + '</button></div>' +
+    (has ? '<div class="expg"><div><span>The need</span>' + (X.need ? esc(X.need) : '<i>To complete</i>') + '</div><div><span>Goal for students</span>' + (X.goal ? esc(X.goal) : '<i>To complete</i>') + '</div><div><span>Implementation team</span>' + (X.team ? esc(X.team) : '<i>To complete</i>') + '</div>' +
+      '<div><span>Readiness</span>' + n + ' of ' + tot + ' checks met' + (n < tot ? ': ' + esc(P.EXPLORE_READY.filter(function (r) { return !(X.ready && X.ready[r[0]]); }).map(function (r) { return r[1].toLowerCase(); }).slice(0, 2).join('; ')) + (tot - n > 2 ? '…' : '') : '') + '</div>' + (X.cond ? '<div class="wide"><span>Conditions</span>' + esc(X.cond) + '</div>' : '') + '</div>'
+      : '<p class="hint" style="margin:6px 0 0">Before committing, define the need from the school\'s data, set a goal for students, check the evidence and check the school is ready. It takes a few minutes with the school\'s leaders and goes at the front of every output.</p>') + '</div>';
+}
 
 /* ---------- SharePoint / OneDrive folder: automatic backups and saved files ---------- */
 var FS = { h: null, last: null, paused: false, busy: false, t: null, saveDl: (function () { try { return localStorage.getItem('implSpDl') !== '0'; } catch (e) { return true; } })(),
@@ -972,10 +1008,10 @@ function paintHome() {
   $('#planCount').textContent = list.length ? list.length + (list.length === 1 ? ' plan' : ' plans') : '';
   $('#planList').innerHTML = !list.length ? '<div class="plempty"><b>No plans yet</b><span>Start a new plan to choose a focus and build your timeline.</span></div>' : list.map(function (p, i) {
     var a = p.answers || {}, f = (a.focus || [])[0], g = f === 'custom' ? 'own' : (P.BYID[f] ? P.BYID[f].group : 'own');
-    var n = p.step === 't4' ? 4 : +p.step.slice(1) || 1, ready = p.step === 't4';
-    var st = ready ? 'Plan ready' : 'Step ' + n + ' of 4';
+    var n = ORD[p.step] || 1, ready = p.step === 't4', XD0 = (a.explore || {}).decision;
+    var st = (ready ? 'Plan ready' : 'Step ' + n + ' of 5') + (XD0 ? ' · Explore: ' + ({ go: 'go', cond: 'go with conditions', no: 'not yet' })[XD0] : '');
     if (a.review && a.review.date) st += ' · reviewed ' + a.review.date.split('-').reverse().slice(0, 2).join('/');
-    var bar = '<div class="plbar" aria-hidden="true">' + [1, 2, 3, 4].map(function (k) { return '<i' + (k <= (ready ? 4 : n - 1) ? ' class="on"' : k === n ? ' class="now"' : '') + '></i>'; }).join('') + '</div>';
+    var bar = '<div class="plbar" aria-hidden="true">' + [1, 2, 3, 4, 5].map(function (k) { return '<i' + (k <= (ready ? 5 : n - 1) ? ' class="on"' : k === n ? ' class="now"' : '') + '></i>'; }).join('') + '</div>';
     return '<div class="plc' + (i === 0 ? ' latest' : '') + (p.id === PL.current ? ' cur' : '') + '">' +
       '<div class="plch"><span class="plic">' + gic(g) + '</span><div class="plct"><b>' + esc(planTitle(a)) + '</b><span>' + esc((a.school ? a.school + ' · ' : '') + 'edited ' + when(p.updated)) + '</span></div></div>' +
       '<div class="plst"><span class="' + (ready ? 'ok' : '') + '">' + esc(st) + '</span>' + bar + '</div>' +
@@ -1046,11 +1082,12 @@ function paintSums() {
   var cls = (state.levels || []).reduce(function (s, l) { return s + (+l.n || 0); }, 0), leads = (state.team || []).length;
   var sums = { t1: (a.school || 'School details') + (cls ? ' · ' + cls + ' classes' : '') + (leads > 1 ? ' · ' + leads + ' leads' : ''), t2: a.focus.length ? planTitle(a) : 'Not chosen yet', t3: (LENL[a.len] || '') + ' · ' + a.cyc + '-week cycles', t4: '' };
   var pl = null; try { pl = a.focus.length ? P.plan(a) : null; } catch (e) {}
+  sums.tx = exShort();
   sums.t4 = pl ? pl.cycles.length + ' cycles · ' + pl.meetings.length + ' meetings' : 'Tracker, calendar, one-pager';
-  ['t1', 't2', 't3', 't4'].forEach(function (k, i) {
+  ['t1', 't2', 'tx', 't3', 't4'].forEach(function (k, i) {
     var b = $('nav button[data-tab="' + k + '"]'); if (!b) return;
     b.querySelector('.sum').textContent = p ? sums[k] : '';
-    b.classList.toggle('done', !!p && i + 1 < max);
+    b.classList.toggle('done', !!p && (k === 'tx' ? !!(state.explore && state.explore.decision) : i + 1 < max));
   });
   var txt = pl ? 'So far: ' + pl.cycles.length + ' cycles · ' + pl.meetings.length + ' meetings · ' + pl.walks.length + (pl.mode === 'check' ? ' evidence checks' : ' learning walks') + (pl.leftover.length ? ' · ' + pl.leftover.length + ' practice(s) do not fit' : '') : 'Choose a focus to see the plan take shape.';
   $$('.sofar').forEach(function (s) { s.textContent = txt; });
@@ -1250,7 +1287,7 @@ function build(keepEditors) {
     .map(function (x) { return '<div class="stat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
   $('#suggest').innerHTML = p.suggest.length ? '<h3>Consider adding</h3><div class="sugg">' + p.suggest.map(function (id) { return '<button data-add="' + id + '" title="' + esc(P.BYID[id].d) + '">+ ' + esc(P.BYID[id].t) + '</button>'; }).join('') + '</div><div class="hint">Adding one makes it a second focus in this plan. Most schools build it as its own tracker instead: open a new plan after downloading this one.</div>' : '';
   $$('[data-add]').forEach(function (b) { b.onclick = function () { toggleFocus(b.dataset.add); build(); }; });
-  renderTimeline(p); renderTlCards(p); renderReview(p); renderAp(p); paintAdjust();
+  renderExp(p); renderTimeline(p); renderTlCards(p); renderReview(p); renderAp(p); paintAdjust();
   $('#planWarn').innerHTML = p.warnings.map(function (w) { return '<div class="warn">' + esc(w) + '</div>'; }).join('') + (p.meetings.some(function (m) { return m.opt; }) ? '<div class="hint">* optional meeting</div>' : '');
   renderIdeas(p, a);
   var n = countEdits();
@@ -1590,9 +1627,14 @@ function renderAct(p) {
   var ed = editing.act;
   if (!ed) {
     var rows = [], shown = 0, lim = showAllActs ? 1e9 : 25, total = p.actions.filter(function (x) { return !x.band; }).length;
-    p.actions.forEach(function (x) { if (shown >= lim) return; if (x.band) rows.push('<tr class="band"><td colspan="4">' + esc(x.band) + '</td></tr>'); else { shown++; rows.push('<tr><td>' + x.st + '</td><td>' + esc(x.tx) + (x.edited ? ' <span class="pill">Edited</span>' : '') + (x.added ? ' <span class="pill">Added</span>' : '') + '</td><td>' + esc(x.who).replace('U.L./Curric. Leader', '<span class="tag">U.L./Curric. Leader</span>') + '</td><td>' + x.term.k + ', Wk ' + x.w1 + (x.w2 !== x.w1 ? '–' + x.w2 : '') + '</td></tr>'); } });
+    p.actions.forEach(function (x, j) { if (shown >= lim) return; if (x.band) { var nx = p.actions[j + 1]; rows.push('<tr class="band"><td colspan="4">' + esc(x.band) + (nx && !nx.band && !nx.added ? '<button type="button" class="linkbtn vadd noprint" data-vaddat="^' + esc(nx.id) + '">+ Add an action here</button>' : '') + '</td></tr>'); } else { shown++; rows.push('<tr><td>' + x.st + '</td><td>' + esc(x.tx) + (x.edited ? ' <span class="pill">Edited</span>' : '') + (x.added ? ' <span class="pill">Added</span>' : '') + '</td><td>' + esc(x.who).replace('U.L./Curric. Leader', '<span class="tag">U.L./Curric. Leader</span>') + '</td><td>' + x.term.k + ', Wk ' + x.w1 + (x.w2 !== x.w1 ? '–' + x.w2 : '') + '</td></tr>'); } });
     $('#actBody').innerHTML = '<table class="list"><tr><th>Stage</th><th>Action</th><th>Who</th><th>When</th></tr>' + rows.join('') + '</table>' + (total > 25 ? '<button class="btn ghost sm" id="actMore" style="margin-top:8px">' + (showAllActs ? 'Show fewer' : 'Show all ' + total + ' actions') + '</button>' : '');
     if ($('#actMore')) $('#actMore').onclick = function () { showAllActs = !showAllActs; renderAct(lastP); };
+    $$('[data-vaddat]').forEach(function (b) { b.onclick = function () {
+      var at = b.dataset.vaddat, ref = p.actions.filter(function (x) { return !x.band && x.id === at.slice(1); })[0] || {};
+      state.edits.add.push({ st: ref.st || 'Deliver', tx: '', who: ref.who || p.lead, tk: ref.term ? ref.term.k : p.terms[0].k, w1: ref.w1 || 1, w2: ref.w2 || ref.w1 || 1, at: at });
+      var n = state.edits.add.length - 1; editing.act = true; openSec.act = true; save(); build(); var t = $('.arow.add[data-ai="' + n + '"] textarea'); if (t) { t.focus(); t.scrollIntoView({ block: 'center' }); }
+    }; });
     return;
   }
   /* list generated actions including ones the school removed, so they can be restored */
@@ -1601,26 +1643,31 @@ function renderAct(p) {
   a2.edits = { f: E.f, cyc: E.cyc, act: act2, add: [], move: E.move };
   var p2 = P.plan(a2); actOrig = {};
   var terms = (p.prepTerm ? [p.prepTerm] : []).concat(p.terms).concat(p.sustainTerm ? [p.sustainTerm] : []);
-  var h = '<div class="hint">Change the wording or who is responsible, or remove an action. Dates come from the timeline; to move them, change the answers in Key questions.</div><div class="eacts">';
-  p2.actions.forEach(function (x) {
-    if (x.band) { h += '<div class="eband">' + esc(x.band) + '</div>'; return; }
+  var h = '<div class="hint">Change the wording or who is responsible, or remove an action. Use <b>+</b> on any row (or <b>+ Add here</b> on a heading) to add your own action in that spot. Dates come from the timeline; your own actions take the dates of the row you add them to, and you can change them.</div><div class="eacts">';
+  function addRow(x, i) {
+    return '<div class="arow add" data-ai="' + i + '"><select data-b="st" aria-label="Stage">' + ['Explore', 'Prepare', 'Deliver', 'Sustain'].map(function (s) { return '<option' + (x.st === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
+      '<textarea data-b="tx" rows="2" placeholder="What needs to happen" aria-label="Action">' + esc(x.tx || '') + '</textarea>' +
+      '<input type="text" data-b="who" value="' + esc(x.who || '') + '" placeholder="Who" aria-label="Who">' +
+      '<span class="awhen"><select data-b="tk" aria-label="Term">' + terms.map(function (t) { return '<option value="' + t.k + '"' + (x.tk === t.k ? ' selected' : '') + '>' + t.k + '</option>'; }).join('') + '</select> Wk <input type="number" min="1" max="11" data-b="w1" value="' + (x.w1 || 1) + '" aria-label="From week"> – <input type="number" min="1" max="11" data-b="w2" value="' + (x.w2 || x.w1 || 1) + '" aria-label="To week"></span>' +
+      '<button class="btn ghost sm" data-bdel>Remove</button></div>';
+  }
+  var placed = {}, rows = p2.actions;
+  function addsAt(key) { var o = ''; E.add.forEach(function (x, i) { if ((x.at || '') === key) { placed[i] = 1; o += addRow(x, i); } }); return o; }
+  rows.forEach(function (x, j) {
+    if (x.band) { var nx = rows[j + 1]; h += '<div class="eband"><span>' + esc(x.band) + '</span>' + (nx && !nx.band ? '<button type="button" class="linkbtn" data-addat="^' + esc(nx.id) + '">+ Add here</button>' : '') + '</div>'; return; }
+    h += addsAt('^' + x.id);
     var o = { tx: x.origTx !== undefined ? x.origTx : x.tx, who: x.origWho !== undefined ? x.origWho : x.who }; actOrig[x.id] = o;
     var del = E.act[x.id] && E.act[x.id].del;
     h += '<div class="arow' + (del ? ' del' : '') + '" data-id="' + esc(x.id) + '"><span class="aid">' + esc(x.id) + '</span>' +
       '<textarea data-a="tx" rows="2"' + (del ? ' disabled' : '') + ' aria-label="Action">' + esc(x.tx) + '</textarea>' +
       '<input type="text" data-a="who" value="' + esc(x.who) + '"' + (del ? ' disabled' : '') + ' aria-label="Who">' +
       '<span class="awhen">' + x.term.k + ', Wk ' + x.w1 + (x.w2 !== x.w1 ? '–' + x.w2 : '') + '</span>' +
-      '<button class="btn ghost sm" data-adel>' + (del ? 'Restore' : 'Remove') + '</button></div>';
+      '<span class="abtns"><button class="btn ghost sm" data-adel>' + (del ? 'Restore' : 'Remove') + '</button><button type="button" class="btn ghost sm addbelow" data-addat="' + esc(x.id) + '" title="Add an action below this one" aria-label="Add an action below ' + esc(x.id) + '">+</button></span></div>';
+    h += addsAt(x.id);
   });
-  h += '<div class="eband">ACTIONS ADDED BY THE SCHOOL</div>';
-  E.add.forEach(function (x, i) {
-    h += '<div class="arow add" data-ai="' + i + '"><select data-b="st" aria-label="Stage">' + ['Prepare', 'Deliver', 'Sustain'].map(function (s) { return '<option' + (x.st === s ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>' +
-      '<textarea data-b="tx" rows="2" placeholder="What needs to happen" aria-label="Action">' + esc(x.tx || '') + '</textarea>' +
-      '<input type="text" data-b="who" value="' + esc(x.who || '') + '" placeholder="Who" aria-label="Who">' +
-      '<span class="awhen"><select data-b="tk" aria-label="Term">' + terms.map(function (t) { return '<option value="' + t.k + '"' + (x.tk === t.k ? ' selected' : '') + '>' + t.k + '</option>'; }).join('') + '</select> Wk <input type="number" min="1" max="11" data-b="w1" value="' + (x.w1 || 1) + '" aria-label="From week"> – <input type="number" min="1" max="11" data-b="w2" value="' + (x.w2 || x.w1 || 1) + '" aria-label="To week"></span>' +
-      '<button class="btn ghost sm" data-bdel>Remove</button></div>';
-  });
-  h += '</div><button class="btn ghost sm" id="actAdd" style="margin-top:8px">+ Add an action</button>';
+  var rest = ''; E.add.forEach(function (x, i) { if (!placed[i]) rest += addRow(x, i); });
+  if (rest) h += '<div class="eband"><span>ACTIONS ADDED BY THE SCHOOL</span></div>' + rest;
+  h += '</div><button class="btn ghost sm" id="actAdd" style="margin-top:8px">+ Add an action at the end</button>';
   $('#actBody').innerHTML = h;
   $$('.arow[data-id]').forEach(function (r) {
     var id = r.dataset.id;
@@ -1639,6 +1686,12 @@ function renderAct(p) {
     r.querySelector('[data-bdel]').onclick = function () { E.add.splice(+r.dataset.ai, 1); save(); build(); };
   });
   $('#actAdd').onclick = function () { E.add.push({ st: 'Deliver', tx: '', who: p.lead, tk: p.terms[0].k, w1: 1, w2: 1 }); save(); build(); var t = $$('.arow.add textarea'); if (t.length) t[t.length - 1].focus(); };
+  /* add an action in a chosen spot: it takes that row's stage, term and weeks */
+  $$('[data-addat]').forEach(function (b) { b.onclick = function () {
+    var at = b.dataset.addat, id = at.replace(/^\^/, ''), ref = p2.actions.filter(function (x) { return !x.band && x.id === id; })[0] || {};
+    E.add.push({ st: ref.st || 'Deliver', tx: '', who: ref.who || p.lead, tk: ref.term ? ref.term.k : p.terms[0].k, w1: ref.w1 || 1, w2: ref.w2 || ref.w1 || 1, at: at });
+    var n = E.add.length - 1; save(); build(); var t = $('.arow.add[data-ai="' + n + '"] textarea'); if (t) { t.focus(); t.scrollIntoView({ block: 'center' }); }
+  }; });
 }
 
 /* section buttons */
@@ -1656,6 +1709,9 @@ function openSection(k) { editing[k] = true; openSec[k] = true; build(); $('#sec
 function renderIdeas(p, a) {
   var I = [], n = countEdits();
   function add(t, b, fn) { I.push({ t: t, b: b, fn: fn }); }
+  var X0 = a.explore || {};
+  if (!X0.decision) add('Explore is not finished: define the need, set a goal for students and record a go / not yet decision before committing.', 'Complete Explore', function () { go('tx'); });
+  else if (X0.decision === 'no') add('Explore decided "not yet". Check the conditions are met before delivery starts.', 'Review Explore', function () { go('tx'); });
   if (p.leftover.length) {
     var need = p.leftover.length, opts = LENS.filter(function (x) { return x > a.len; });
     if (opts.length) add(need + ' cycle(s) do not fit (' + p.leftover.map(function (x) { return x.c.n; }).join(', ') + '). A longer plan brings them in.', 'Make it ' + LENL[opts[0]], function () { setVal('len', opts[0]); });

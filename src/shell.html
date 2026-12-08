@@ -38,8 +38,9 @@
   <div class="navsep" aria-hidden="true">This plan</div>
   <button role="tab" aria-selected="false" data-tab="t1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5M12 9.5v.01"/></svg></span><span class="lb"><span class="st">Step 1</span>School<span class="sum"></span></span></button>
   <button role="tab" aria-selected="false" data-tab="t2"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span class="lb"><span class="st">Step 2</span>Focus<span class="sum"></span></span></button>
-  <button role="tab" aria-selected="false" data-tab="t3"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 3 13.5"/><path d="M9.8 7.6a2.3 2.3 0 1 1 3 2.2c-.6.2-.9.7-.9 1.3M12 13.4v.01"/></svg></span><span class="lb"><span class="st">Step 3</span>Key questions<span class="sum"></span></span></button>
-  <button role="tab" aria-selected="false" data-tab="t4"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M4 9.5h16M8 13.5h3M8 17h6"/></svg></span><span class="lb"><span class="st">Step 4</span>Your plan<span class="sum"></span></span></button>
+  <button role="tab" aria-selected="false" data-tab="tx" class="navx"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="lb"><span class="st">Step 3 · AERO stage 1</span>Explore<span class="sum"></span></span></button>
+  <button role="tab" aria-selected="false" data-tab="t3"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 3 13.5"/><path d="M9.8 7.6a2.3 2.3 0 1 1 3 2.2c-.6.2-.9.7-.9 1.3M12 13.4v.01"/></svg></span><span class="lb"><span class="st">Step 4</span>Key questions<span class="sum"></span></span></button>
+  <button role="tab" aria-selected="false" data-tab="t4"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M4 9.5h16M8 13.5h3M8 17h6"/></svg></span><span class="lb"><span class="st">Step 5</span>Your plan<span class="sum"></span></span></button>
 </nav>
 <main>
 <section class="tab on" id="t0">
@@ -172,11 +173,20 @@
   <div id="focusGrid"></div>
   <div id="searchNone" class="card hide" style="margin-top:12px">No focus matches that search. Try a broader word, or clear the search.</div>
   <div id="focusWarn"></div>
-  <details class="more explore" id="exploreBox">
-    <summary><span class="mt">Explore: why this focus, and is the school ready?</span><span class="ms" id="exploreSum"></span></summary>
-    <div class="exbody">
-      <p class="hint" style="margin:0 0 10px">AERO's Explore stage: form a team, use data to define the need, check the evidence, and check the school is ready before committing. This goes at the front of the plan and the tracker.</p>
-      <div class="g2">
+  <div class="card" style="margin-top:12px">
+    <label class="f" for="kis">AIP Key Improvement Strategy (optional)</label>
+    <textarea id="kis" placeholder="Paste the KIS this plan delivers, so it appears on the tracker."></textarea>
+  </div>
+  <div class="footer"><button class="btn ghost" data-go="t1">← Back</button><span class="sofar"></span><button class="btn" data-go="tx">Next: explore →</button></div>
+</section>
+
+<section class="tab" id="tx">
+  <div class="aero" id="aeroX"></div>
+  <h2>Explore: why this focus, and is the school ready?</h2>
+  <p class="lead">AERO's first stage. Before committing, form a team, use the school's data to define the need and a goal for students, check the evidence for the approach, and check the school is ready. What you write here goes at the front of the plan, the tracker, the full plan and the action plans.</p>
+  <div class="card exstep">
+    <div class="exhead"><b>Explore checklist</b><span class="exst" id="exploreSum"></span></div>
+    <div class="g2">
         <div><label class="f" for="exTeam">Implementation team</label><input type="text" id="exTeam" placeholder="e.g. Principal, Literacy Leader, two classroom teachers">
           <label class="f" for="exNeed" style="margin-top:10px">The need: what the school's data shows</label><textarea id="exNeed" rows="3" placeholder="e.g. 38% of Year 1 below the DIBELS NWF benchmark; learning walks show few whole-class responses."></textarea>
           <label class="f" for="exGoal" style="margin-top:10px">Goal for students</label><input type="text" id="exGoal" placeholder="e.g. 80% of F–2 at or above benchmark by end of next year">
@@ -186,13 +196,9 @@
           <div class="opts" id="exDec"><label><input type="radio" name="exDec" value="go"><span>Go</span></label><label><input type="radio" name="exDec" value="cond"><span>Go with conditions</span></label><label><input type="radio" name="exDec" value="no"><span>Not yet</span></label></div>
           <input type="text" id="exCond" placeholder="Conditions or what needs to happen first" style="margin-top:8px"></div>
       </div>
-    </div>
-  </details>
-  <div class="card" style="margin-top:12px">
-    <label class="f" for="kis">AIP Key Improvement Strategy (optional)</label>
-    <textarea id="kis" placeholder="Paste the KIS this plan delivers, so it appears on the tracker."></textarea>
   </div>
-  <div class="footer"><button class="btn ghost" data-go="t1">← Back</button><span class="sofar"></span><button class="btn" data-go="t3">Next: key questions →</button></div>
+  <div class="hint">Not ready to decide yet? Carry on: the Explore actions are scheduled in the term before delivery and you can come back here at any time.</div>
+  <div class="footer"><button class="btn ghost" data-go="t2">← Back</button><span class="sofar"></span><button class="btn" data-go="t3">Next: key questions →</button></div>
 </section>
 
 <section class="tab" id="t3">
@@ -205,7 +211,7 @@
       <div class="startrow"><select id="start" aria-label="Start term"></select><input type="date" id="startDate" class="hide" aria-label="Start date"></div>
       <div class="hint" id="startHint"></div></div>
     <div class="q"><label class="f">How long is the plan?</label>
-      <div class="opts"><label><input type="radio" name="len" value="1"><span>1 term <small class="cnt" data-len="1"></small></span></label><label><input type="radio" name="len" value="2"><span>1 semester <small class="cnt" data-len="2"></small></span></label><label><input type="radio" name="len" value="4" checked><span>12 months <small class="cnt" data-len="4"></small></span></label><label><input type="radio" name="len" value="6"><span>18 months <small class="cnt" data-len="6"></small></span></label><label><input type="radio" name="len" value="8"><span>2 years <small class="cnt" data-len="8"></small></span></label></div></div></div>
+      <div class="opts"><label><input type="radio" name="len" value="1"><span>1 term <small class="cnt" data-len="1"></small></span></label><label><input type="radio" name="len" value="2"><span>1 semester <small class="cnt" data-len="2"></small></span></label><label><input type="radio" name="len" value="4" checked><span>12 months <small class="cnt" data-len="4"></small></span></label><label><input type="radio" name="len" value="6"><span>18 months <small class="cnt" data-len="6"></small></span></label><label><input type="radio" name="len" value="8"><span>2 years <small class="cnt" data-len="8"></small></span></label></div></div>
     <div class="q"><label class="f">Meetings per term for this work</label>
       <div class="opts"><label><input type="radio" name="meet" value="1"><span>1</span></label><label><input type="radio" name="meet" value="2"><span>2</span></label><label><input type="radio" name="meet" value="3" checked><span>2–3</span></label><label><input type="radio" name="meet" value="5"><span>Every 2 weeks</span></label></div>
       <div class="hint">Cycles that start between meetings launch with a short briefing and a one-page guide.</div></div>
@@ -218,7 +224,7 @@
           <div class="opts"><label><input type="radio" name="prep" value="yes" checked><span>Yes</span></label><label><input type="radio" name="prep" value="no"><span>No, prepare in Weeks 1–2</span></label></div></div>
         <div class="q"><label class="f">How long is each cycle?</label>
           <div class="opts"><label><input type="radio" name="cyc" value="4"><span>4 weeks</span></label><label><input type="radio" name="cyc" value="5" checked><span>5 weeks</span></label><label><input type="radio" name="cyc" value="6"><span>6 weeks</span></label><label><input type="radio" name="cyc" value="7"><span>7 weeks</span></label><label><input type="radio" name="cyc" value="8"><span>8 weeks</span></label><label><input type="radio" name="cyc" value="9"><span>9 weeks</span></label><label><input type="radio" name="cyc" value="10"><span>10 weeks</span></label></div>
-          <div class="hint">Counted in teaching weeks (4 to 10). A cycle that reaches the end of a term carries on after the holidays; if only 1–2 weeks of a term would be left, the cycle runs to the end of the term instead.</div></div></div>
+          <div class="hint">Counted in teaching weeks (4 to 10). A cycle that reaches the end of a term carries on after the holidays; if only 1–2 weeks of a term would be left, the cycle runs to the end of the term instead.</div></div>
       </div>
       <div class="card">
         <div class="q"><label class="f">Learning walks (or evidence checks) per term</label>
@@ -235,7 +241,7 @@
       </div>
     </div>
   </details>
-  <div class="footer"><button class="btn ghost" data-go="t2">← Back</button><span class="sofar"></span><button class="btn" data-go="t4">Build my plan →</button></div>
+  <div class="footer"><button class="btn ghost" data-go="tx">← Back</button><span class="sofar"></span><button class="btn" data-go="t4">Build my plan →</button></div>
 </section>
 
 <section class="tab" id="t4">
@@ -244,6 +250,7 @@
   <div class="studiomain">
   <h2 id="planTitle">Your plan</h2>
   <p class="lead" id="planLead"></p>
+  <div class="aero" id="aeroP"></div>
   <div class="stats" id="stats"></div>
   <div class="dlbar noprint">
     <button class="btn" id="dlX">⬇ Excel tracker</button>
@@ -257,6 +264,7 @@
   </div>
   <div class="card review hide" id="reviewBox" aria-live="polite"></div>
   <div class="card apbox hide" id="apBox" role="region" aria-label="5-week action plans"></div>
+  <div id="expCard"></div>
   <div id="ideas"></div>
   <div id="suggest"></div>
   <h3>Timeline</h3>

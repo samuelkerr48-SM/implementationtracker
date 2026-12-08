@@ -335,7 +335,16 @@ function plan(a) {
       var w1 = Math.max(1, Math.min(+x.w1 || 1, t.weeks)), w2 = Math.max(w1, Math.min(+x.w2 || w1, t.weeks));
       return { id: 'A' + (j + 1), st: x.st || 'Deliver', tx: x.tx, who: x.who || lead, term: t, w1: w1, w2: w2, added: true, ai: j };
     });
-    A.push({ band: 'ACTIONS ADDED BY THE SCHOOL' }); A = A.concat(addRows);
+    /* an added action with a place (at: 'D3.2' = after that action, '^D3.1' = before it) goes there; the rest go at the end */
+    var loose = [];
+    addRows.forEach(function (r, j) {
+      var at = String(added[j].at || ''), before = at.charAt(0) === '^', id = before ? at.slice(1) : at, ix = -1;
+      if (id) for (var q = 0; q < A.length; q++) if (!A[q].band && A[q].id === id) { ix = q; break; }
+      if (ix < 0) { loose.push(r); return; }
+      if (!before) { ix++; while (ix < A.length && A[ix].added) ix++; }
+      r.placed = true; if (before) r.before = id; A.splice(ix, 0, r);
+    });
+    if (loose.length) { A.push({ band: 'ACTIONS ADDED BY THE SCHOOL' }); A = A.concat(loose); }
   }
 
   /* warnings */
