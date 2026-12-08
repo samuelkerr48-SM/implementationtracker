@@ -2,15 +2,30 @@
   "name": "Implementation Planner",
   "short_name": "Impl. Planner",
   "description": "Made by the regional workforce to support schools. Plan an AERO-staged implementation term by term with a school, and download the Excel tracker, 5-week action plans, staff one-pager and calendar dates.",
-  "id": "./",
-  "start_url": "./",
-  "scope": "./",
+  "id": "/implementationtracker/",
+  "start_url": "/implementationtracker/",
+  "scope": "/implementationtracker/",
   "display": "standalone",
   "background_color": "#f7f8fa",
   "theme_color": "#2457d6",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
