@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#2457d6">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Impl. Planner">
-<meta name="description" content="Plan an AERO-staged implementation term by term for your school.">
+<meta name="description" content="Plan an AERO-staged implementation term by term with a school. Made by the regional workforce to support schools.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -477,7 +477,7 @@ body.has-ban .toast{bottom:110px}
 <body>
 <header>
   <span class="logo" id="logo"></span>
-  <div><h1>Implementation Planner</h1><div class="sub"><span id="hdrPlan" class="hplan"></span><span id="hdrSchool">Build an AERO-staged implementation tracker for your school</span></div></div>
+  <div><h1>Implementation Planner</h1><div class="sub"><span id="hdrPlan" class="hplan"></span><span id="hdrSchool">Made by the regional workforce to support schools</span></div></div>
   <span class="mockflag" style="margin-left:auto">Version 1.0</span>
   <button class="theme hide" id="installBtn" type="button">⬇ Install app</button>
   <button class="theme" id="colourBtn" aria-haspopup="true" aria-expanded="false" aria-controls="colourPanel">Colours</button>
@@ -506,9 +506,9 @@ body.has-ban .toast{bottom:110px}
   <div class="hm">
     <div class="hmtop">
       <div class="hmtx">
-        <div class="hmkick">AERO-staged implementation</div>
+        <div class="hmkick">For regional staff working with school leaders</div>
         <h2 class="hh">Plan a whole-school focus, term by term</h2>
-        <p class="lead">Answer a few questions and the planner lays out the cycles, meetings and learning walks, ready to share with staff.</p>
+        <p class="lead">Work through a few questions with a school's leaders and the planner lays out the AERO-staged cycles, meetings and learning walks, ready to share with their staff.</p>
         <div class="hmact">
           <button type="button" class="btn lg" id="newPlan">+ Start a new plan</button>
           <button type="button" class="btn ghost lg" id="homeOwn">Create your own focus</button>
@@ -529,16 +529,16 @@ body.has-ban .toast{bottom:110px}
     <section class="hmplans" aria-labelledby="ypT">
       <div class="hmh"><h3 id="ypT">Your plans</h3><span class="hmcount" id="planCount"></span></div>
       <div id="planList" class="plgrid"></div>
-      <div class="hint">Plans are kept in this browser on this computer. Use Save my answers in Your plan to keep a copy or move it to another computer.</div>
+      <div class="hint">Keep one plan per school and focus; the school name shows on each card. Plans are kept in this browser on this computer. Use Save my answers in Your plan to keep a copy or move it to another computer.</div>
     </section>
 
     <section class="hmhow" aria-labelledby="howT">
       <h3 id="howT">How it works</h3>
       <ol class="hmsteps">
-        <li><b>About your school</b><span>Classes, composites and who leads which part.</span></li>
+        <li><b>About the school</b><span>Classes, composites and who leads which part.</span></li>
         <li><b>Choose a focus</b><span><span id="howN">45</span> ready-made focuses, or create your own.</span></li>
         <li><b>Key questions</b><span>When to start, how long, and how often you meet.</span></li>
-        <li><b>Your plan</b><span>Adjust the timeline, then download.</span></li>
+        <li><b>Your plan</b><span>Adjust the timeline, then download files to give the school.</span></li>
       </ol>
       <div class="hmouts"><span>Excel tracker</span><span>Staff one-pager</span><span>Calendar dates</span><span>Term 2 review</span></div>
     </section>
@@ -546,7 +546,7 @@ body.has-ban .toast{bottom:110px}
 </section>
 
 <section class="tab" id="t1">
-  <h2>About your school</h2>
+  <h2>About the school</h2>
   <p class="lead">This sets the levels used in learning walks and who the actions are given to. Nothing leaves this computer.</p>
   <div class="grid">
     <div class="card">
@@ -582,7 +582,7 @@ body.has-ban .toast{bottom:110px}
 
 <section class="tab" id="t2">
   <h2>Choose your focus</h2>
-  <p class="lead">Pick the focus from your AIP. One is best; a second focus is allowed but shares the same meetings and learning walks.</p>
+  <p class="lead">Pick the focus from the school's AIP. One is best; a second focus is allowed but shares the same meetings and learning walks.</p>
   <div class="searchbar noprint">
     <div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <input type="search" id="focusSearch" placeholder="Search focuses, e.g. phonics, cold call, MTSS, writing" aria-label="Search focuses" autocomplete="off">
@@ -2443,7 +2443,7 @@ $('#builder').addEventListener('click', function (e) {
   if (act === 'addp') {
     var p = SG.prac[+v], row = { n: p.n, s: p.s, lf: p.lf.join('\n') }, empty = draft.cycles.findIndex(function (x) { return !String(x.n).trim(); });
     if (empty >= 0) draft.cycles[empty] = row; else draft.cycles.push(row);
-    paintBuilder(); toast('Added "' + p.n + '" with suggested steps and look-fors. Change any of it to suit your school.'); return;
+    paintBuilder(); toast('Added "' + p.n + '" with suggested steps and look-fors. Change any of it to suit the school.'); return;
   }
   if (act === 'steps') { var i = +v; draft.cycles[i].s = SG.steps[i].s; $('[data-i="' + i + '"] textarea[data-b="s"]').value = draft.cycles[i].s; }
   if (act === 'lf') {
@@ -2807,13 +2807,13 @@ function openPlan(id, step) {
 function newPlan(over, step) {
   var last = PL.list.slice().sort(function (x, y) { return y.updated - x.updated; })[0], a = P.defaults();
   a.focus = []; a.startIdx = defaultStart();
-  if (last && last.answers) ['school', 'students', 'team', 'teamSplit', 'leader', 'support', 'rawLevels', 'levels', 'colours'].forEach(function (k) { if (last.answers[k] !== undefined) a[k] = JSON.parse(JSON.stringify(last.answers[k])); });
+  if (last && last.answers) ['support', 'colours'].forEach(function (k) { if (last.answers[k] !== undefined) a[k] = JSON.parse(JSON.stringify(last.answers[k])); });
   for (var k in (over || {})) a[k] = over[k];
   var empty = PL.list.filter(function (q) { var x = q.answers || {}; return !(x.focus && x.focus.length) && !(x.custom && x.custom.t); })[0];
   var p = empty || { id: uid(), created: Date.now(), max: 1 };
   p.updated = Date.now(); p.step = step || 't1'; p.answers = a; if (!empty) PL.list.push(p);
   openPlan(p.id, step || 't1');
-  if (last) toast('New plan started. School details are copied from your last plan; check them in Step 1.');
+  toast('New plan started. Add the school\'s details in Step 1, or use Duplicate on Home to start another plan for the same school.');
   return p;
 }
 
@@ -2960,7 +2960,7 @@ function apply(a) {
   state.edits = normEdits(a.edits); if (a.colours && a.colours.main) { state.colours = a.colours; if (PRESETS) setColours(a.colours, true); }
   paintFocus(); hdr();
 }
-function hdr() { var v = $('#school').value.trim(); $('#hdrSchool').textContent = v || 'Build an AERO-staged implementation tracker for your school'; try { paintSums(); } catch (e) {} }
+function hdr() { var v = $('#school').value.trim(); $('#hdrSchool').textContent = v || 'Made by the regional workforce to support schools'; try { paintSums(); } catch (e) {} }
 $('#school').oninput = function () { hdr(); save(); };
 function moreSum() {
   var a = answers(), cyc = { 4: '4-week cycles', 5: '5-week cycles', 10: 'term-long cycles' }[a.cyc] || '', coach = { none: 'no coaching', opt: 'optional coaching', all: 'coaching for every teacher' }[a.coach] || '';

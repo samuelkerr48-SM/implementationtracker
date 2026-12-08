@@ -1,6 +1,8 @@
 # Implementation Planner
 
-A web app for school leaders to plan an AERO-staged implementation of a whole-school focus.
+Made by the regional workforce to support schools. Schools do not use the planner directly:
+regional staff work through it with a school's leaders and give the school the files it produces.
+
 Pick a focus (or create your own), answer a few key questions, and the planner lays out the
 cycles, meetings and learning walks term by term. From there you can download:
 

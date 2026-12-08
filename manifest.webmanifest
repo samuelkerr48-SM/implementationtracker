@@ -1,7 +1,7 @@
 {
   "name": "Implementation Planner",
   "short_name": "Impl. Planner",
-  "description": "Plan an AERO-staged implementation term by term, and download the Excel tracker, 5-week action plans, staff one-pager and calendar dates.",
+  "description": "Made by the regional workforce to support schools. Plan an AERO-staged implementation term by term with a school, and download the Excel tracker, 5-week action plans, staff one-pager and calendar dates.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

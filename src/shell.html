@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#2457d6">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Impl. Planner">
-<meta name="description" content="Plan an AERO-staged implementation term by term for your school.">
+<meta name="description" content="Plan an AERO-staged implementation term by term with a school. Made by the regional workforce to support schools.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>/*CSS*/</style>
@@ -17,7 +17,7 @@
 <body>
 <header>
   <span class="logo" id="logo"></span>
-  <div><h1>Implementation Planner</h1><div class="sub"><span id="hdrPlan" class="hplan"></span><span id="hdrSchool">Build an AERO-staged implementation tracker for your school</span></div></div>
+  <div><h1>Implementation Planner</h1><div class="sub"><span id="hdrPlan" class="hplan"></span><span id="hdrSchool">Made by the regional workforce to support schools</span></div></div>
   <span class="mockflag" style="margin-left:auto">Version 1.0</span>
   <button class="theme hide" id="installBtn" type="button">⬇ Install app</button>
   <button class="theme" id="colourBtn" aria-haspopup="true" aria-expanded="false" aria-controls="colourPanel">Colours</button>
@@ -46,9 +46,9 @@
   <div class="hm">
     <div class="hmtop">
       <div class="hmtx">
-        <div class="hmkick">AERO-staged implementation</div>
+        <div class="hmkick">For regional staff working with school leaders</div>
         <h2 class="hh">Plan a whole-school focus, term by term</h2>
-        <p class="lead">Answer a few questions and the planner lays out the cycles, meetings and learning walks, ready to share with staff.</p>
+        <p class="lead">Work through a few questions with a school's leaders and the planner lays out the AERO-staged cycles, meetings and learning walks, ready to share with their staff.</p>
         <div class="hmact">
           <button type="button" class="btn lg" id="newPlan">+ Start a new plan</button>
           <button type="button" class="btn ghost lg" id="homeOwn">Create your own focus</button>
@@ -69,16 +69,16 @@
     <section class="hmplans" aria-labelledby="ypT">
       <div class="hmh"><h3 id="ypT">Your plans</h3><span class="hmcount" id="planCount"></span></div>
       <div id="planList" class="plgrid"></div>
-      <div class="hint">Plans are kept in this browser on this computer. Use Save my answers in Your plan to keep a copy or move it to another computer.</div>
+      <div class="hint">Keep one plan per school and focus; the school name shows on each card. Plans are kept in this browser on this computer. Use Save my answers in Your plan to keep a copy or move it to another computer.</div>
     </section>
 
     <section class="hmhow" aria-labelledby="howT">
       <h3 id="howT">How it works</h3>
       <ol class="hmsteps">
-        <li><b>About your school</b><span>Classes, composites and who leads which part.</span></li>
+        <li><b>About the school</b><span>Classes, composites and who leads which part.</span></li>
         <li><b>Choose a focus</b><span><span id="howN">45</span> ready-made focuses, or create your own.</span></li>
         <li><b>Key questions</b><span>When to start, how long, and how often you meet.</span></li>
-        <li><b>Your plan</b><span>Adjust the timeline, then download.</span></li>
+        <li><b>Your plan</b><span>Adjust the timeline, then download files to give the school.</span></li>
       </ol>
       <div class="hmouts"><span>Excel tracker</span><span>Staff one-pager</span><span>Calendar dates</span><span>Term 2 review</span></div>
     </section>
@@ -86,7 +86,7 @@
 </section>
 
 <section class="tab" id="t1">
-  <h2>About your school</h2>
+  <h2>About the school</h2>
   <p class="lead">This sets the levels used in learning walks and who the actions are given to. Nothing leaves this computer.</p>
   <div class="grid">
     <div class="card">
@@ -122,7 +122,7 @@
 
 <section class="tab" id="t2">
   <h2>Choose your focus</h2>
-  <p class="lead">Pick the focus from your AIP. One is best; a second focus is allowed but shares the same meetings and learning walks.</p>
+  <p class="lead">Pick the focus from the school's AIP. One is best; a second focus is allowed but shares the same meetings and learning walks.</p>
   <div class="searchbar noprint">
     <div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
       <input type="search" id="focusSearch" placeholder="Search focuses, e.g. phonics, cold call, MTSS, writing" aria-label="Search focuses" autocomplete="off">

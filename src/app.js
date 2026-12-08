@@ -321,7 +321,7 @@ $('#builder').addEventListener('click', function (e) {
   if (act === 'addp') {
     var p = SG.prac[+v], row = { n: p.n, s: p.s, lf: p.lf.join('\n') }, empty = draft.cycles.findIndex(function (x) { return !String(x.n).trim(); });
     if (empty >= 0) draft.cycles[empty] = row; else draft.cycles.push(row);
-    paintBuilder(); toast('Added "' + p.n + '" with suggested steps and look-fors. Change any of it to suit your school.'); return;
+    paintBuilder(); toast('Added "' + p.n + '" with suggested steps and look-fors. Change any of it to suit the school.'); return;
   }
   if (act === 'steps') { var i = +v; draft.cycles[i].s = SG.steps[i].s; $('[data-i="' + i + '"] textarea[data-b="s"]').value = draft.cycles[i].s; }
   if (act === 'lf') {
@@ -685,13 +685,13 @@ function openPlan(id, step) {
 function newPlan(over, step) {
   var last = PL.list.slice().sort(function (x, y) { return y.updated - x.updated; })[0], a = P.defaults();
   a.focus = []; a.startIdx = defaultStart();
-  if (last && last.answers) ['school', 'students', 'team', 'teamSplit', 'leader', 'support', 'rawLevels', 'levels', 'colours'].forEach(function (k) { if (last.answers[k] !== undefined) a[k] = JSON.parse(JSON.stringify(last.answers[k])); });
+  if (last && last.answers) ['support', 'colours'].forEach(function (k) { if (last.answers[k] !== undefined) a[k] = JSON.parse(JSON.stringify(last.answers[k])); });
   for (var k in (over || {})) a[k] = over[k];
   var empty = PL.list.filter(function (q) { var x = q.answers || {}; return !(x.focus && x.focus.length) && !(x.custom && x.custom.t); })[0];
   var p = empty || { id: uid(), created: Date.now(), max: 1 };
   p.updated = Date.now(); p.step = step || 't1'; p.answers = a; if (!empty) PL.list.push(p);
   openPlan(p.id, step || 't1');
-  if (last) toast('New plan started. School details are copied from your last plan; check them in Step 1.');
+  toast('New plan started. Add the school\'s details in Step 1, or use Duplicate on Home to start another plan for the same school.');
   return p;
 }
 
@@ -838,7 +838,7 @@ function apply(a) {
   state.edits = normEdits(a.edits); if (a.colours && a.colours.main) { state.colours = a.colours; if (PRESETS) setColours(a.colours, true); }
   paintFocus(); hdr();
 }
-function hdr() { var v = $('#school').value.trim(); $('#hdrSchool').textContent = v || 'Build an AERO-staged implementation tracker for your school'; try { paintSums(); } catch (e) {} }
+function hdr() { var v = $('#school').value.trim(); $('#hdrSchool').textContent = v || 'Made by the regional workforce to support schools'; try { paintSums(); } catch (e) {} }
 $('#school').oninput = function () { hdr(); save(); };
 function moreSum() {
   var a = answers(), cyc = { 4: '4-week cycles', 5: '5-week cycles', 10: 'term-long cycles' }[a.cyc] || '', coach = { none: 'no coaching', opt: 'optional coaching', all: 'coaching for every teacher' }[a.coach] || '';
