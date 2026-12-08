@@ -1354,6 +1354,7 @@ $('#installBtn').onclick = function () {
 window.addEventListener('appinstalled', function () { $('#installBtn').classList.add('hide'); toast('Installed. Open Implementation Planner from your Start menu, dock or desktop.'); });
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
 
+$('#howN').textContent = P.TEMPLATES.length;
 filterFocus();
 go('t0');
 glossAll();
