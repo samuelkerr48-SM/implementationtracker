@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementation Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>/*CSS*/</style>
+<style id="themeVars"></style>
+</head>
+<body>
+<header>
+  <span class="logo" id="logo"></span>
+  <div><h1>Implementation Planner</h1><div class="sub"><span id="hdrPlan" class="hplan"></span><span id="hdrSchool">Build an AERO-staged implementation tracker for your school</span></div></div>
+  <span class="mockflag" style="margin-left:auto">Version 1.0</span>
+  <button class="theme" id="colourBtn" aria-haspopup="true" aria-expanded="false" aria-controls="colourPanel">Colours</button>
+  <button class="theme" id="themeBtn" aria-label="Switch light or dark">◐ Light / dark</button>
+  <div class="cpanel" id="colourPanel" role="dialog" aria-label="Colours">
+    <div class="ct">Colour scheme</div>
+    <div class="swatches" id="swatches"></div>
+    <div class="ct">Or choose your own</div>
+    <div class="cpick"><label><input type="color" id="cMain">Main</label><label><input type="color" id="cAccent">Accent</label><label><input type="color" id="cLight">Light</label></div>
+    <label class="cxl"><input type="checkbox" id="cXl" checked> Use these colours in the Excel tracker</label>
+    <div class="hint" id="cNote"></div>
+    <button class="btn ghost sm" id="cReset" type="button">Reset to default</button>
+  </div>
+</header>
+<div class="layout">
+<nav role="tablist" aria-label="Planner steps" aria-orientation="vertical">
+  <button role="tab" aria-selected="true" data-tab="t0"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg></span><span class="lb">Home<span class="sum">Your plans and focuses</span></span></button>
+  <div class="navsep" aria-hidden="true">This plan</div>
+  <button role="tab" aria-selected="false" data-tab="t1"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-5h6v5M12 9.5v.01"/></svg></span><span class="lb"><span class="st">Step 1</span>School<span class="sum"></span></span></button>
+  <button role="tab" aria-selected="false" data-tab="t2"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span class="lb"><span class="st">Step 2</span>Focus<span class="sum"></span></span></button>
+  <button role="tab" aria-selected="false" data-tab="t3"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 3 13.5"/><path d="M9.8 7.6a2.3 2.3 0 1 1 3 2.2c-.6.2-.9.7-.9 1.3M12 13.4v.01"/></svg></span><span class="lb"><span class="st">Step 3</span>Key questions<span class="sum"></span></span></button>
+  <button role="tab" aria-selected="false" data-tab="t4"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M4 9.5h16M8 13.5h3M8 17h6"/></svg></span><span class="lb"><span class="st">Step 4</span>Your plan<span class="sum"></span></span></button>
+</nav>
+<main>
+<section class="tab on" id="t0">
+  <div class="hm">
+    <div class="hmtop">
+      <div class="hmtx">
+        <div class="hmkick">AERO-staged implementation</div>
+        <h2 class="hh">Plan a whole-school focus, term by term</h2>
+        <p class="lead">Answer a few questions and the planner lays out the cycles, meetings and learning walks, ready to share with staff.</p>
+        <div class="hmact">
+          <button type="button" class="btn lg" id="newPlan">+ Start a new plan</button>
+          <button type="button" class="btn ghost lg" id="homeOwn">Create your own focus</button>
+        </div>
+        <label class="linkbtn hmopen" for="loadFile" tabindex="0">or open a saved plan file</label>
+      </div>
+      <div class="hmart" aria-hidden="true">
+        <svg viewBox="0 0 320 210">
+          <g class="hmt"><text x="0" y="22">T1</text><rect class="bg" x="26" y="8" width="290" height="24" rx="7"/><rect class="c1" x="32" y="12" width="90" height="16" rx="5"/><rect class="c2" x="128" y="12" width="78" height="16" rx="5"/><circle class="dot" cx="230" cy="20" r="5"/><circle class="dot" cx="290" cy="20" r="5"/></g>
+          <g class="hmt"><text x="0" y="72">T2</text><rect class="bg" x="26" y="58" width="290" height="24" rx="7"/><rect class="c2" x="32" y="62" width="70" height="16" rx="5"/><rect class="c1" x="108" y="62" width="110" height="16" rx="5"/><circle class="dot" cx="250" cy="70" r="5"/></g>
+          <g class="hmt"><text x="0" y="122">T3</text><rect class="bg" x="26" y="108" width="290" height="24" rx="7"/><rect class="c1" x="32" y="112" width="96" height="16" rx="5"/><rect class="c3" x="134" y="112" width="84" height="16" rx="5"/><circle class="dot" cx="270" cy="120" r="5"/></g>
+          <g class="hmt"><text x="0" y="172">T4</text><rect class="bg" x="26" y="158" width="290" height="24" rx="7"/><rect class="c3" x="32" y="162" width="120" height="16" rx="5"/><circle class="dot" cx="200" cy="170" r="5"/><circle class="dot" cx="260" cy="170" r="5"/></g>
+          <text class="lg" x="32" y="204">cycles</text><circle class="dot" cx="98" cy="200" r="4"/><text class="lg" x="106" y="204">meetings and walks</text>
+        </svg>
+      </div>
+    </div>
+
+    <section class="hmplans" aria-labelledby="ypT">
+      <div class="hmh"><h3 id="ypT">Your plans</h3><span class="hmcount" id="planCount"></span></div>
+      <div id="planList" class="plgrid"></div>
+      <div class="hint">Plans are kept in this browser on this computer. Use Save my answers in Your plan to keep a copy or move it to another computer.</div>
+    </section>
+
+    <section class="hmhow" aria-labelledby="howT">
+      <h3 id="howT">How it works</h3>
+      <ol class="hmsteps">
+        <li><b>About your school</b><span>Classes, composites and who leads which part.</span></li>
+        <li><b>Choose a focus</b><span>23 ready-made focuses, or create your own.</span></li>
+        <li><b>Key questions</b><span>When to start, how long, and how often you meet.</span></li>
+        <li><b>Your plan</b><span>Adjust the timeline, then download.</span></li>
+      </ol>
+      <div class="hmouts"><span>Excel tracker</span><span>Staff one-pager</span><span>Calendar dates</span><span>Term 2 review</span></div>
+    </section>
+  </div>
+</section>
+
+<section class="tab" id="t1">
+  <h2>About your school</h2>
+  <p class="lead">This sets the levels used in learning walks and who the actions are given to. Nothing leaves this computer.</p>
+  <div class="grid">
+    <div class="card">
+      <label class="f" for="school">School name</label>
+      <input type="text" id="school" placeholder="e.g. Riverbend Primary School">
+      <div class="hint">Shown on the tracker only. Learning walk data never records class or teacher names.</div>
+      <label class="f" style="margin-top:12px" for="students">Students (approx.)</label>
+      <input type="number" id="students" min="1" placeholder="e.g. 80">
+      <div class="row noprint" style="margin-top:14px">
+        <label class="btn ghost" for="loadFile">Open a saved plan file</label>
+      </div>
+    </div>
+    <div class="card">
+      <label class="f">Classes</label>
+      <div class="lvp">Start from: <button type="button" class="linkbtn" data-lvp="single">Single year levels</button> · <button type="button" class="linkbtn" data-lvp="pairs">F, 1/2, 3/4, 5/6</button> · <button type="button" class="linkbtn" data-lvp="odd">F/1, 2/3, 4/5/6</button></div>
+      <div class="classes" id="classes"></div>
+      <button type="button" class="btn ghost sm" id="lvAdd" style="margin-top:8px">+ Add a level</button>
+      <div class="hint" id="lvNote"></div>
+      <div class="hint">Choose any split from the level list, including three-year composites such as 4/5/6. Leave Classes blank if you are not sure.</div>
+    </div>
+    <div class="card wide">
+      <label class="f">Leadership team</label>
+      <div class="hint" style="margin-top:0" id="teamIntro"></div>
+      <div class="team" id="team"></div>
+      <div class="row"><button type="button" class="btn ghost sm" id="teamSplit">Share the roles</button><button type="button" class="btn ghost sm" id="teamAdd">+ Add a person</button></div>
+      <div class="hint" id="teamNote"></div>
+      <label class="f" style="margin-top:12px" for="support">Regional support available?</label>
+      <select id="support"><option value="no">No</option><option value="yes">Yes: can co-run walks or a meeting</option></select>
+    </div>
+  </div>
+  <div class="footer"><button class="btn ghost" data-go="t0">← Home</button><span class="sofar"></span><button class="btn" data-go="t2">Next: choose a focus →</button></div>
+</section>
+
+<section class="tab" id="t2">
+  <h2>Choose your focus</h2>
+  <p class="lead">Pick the focus from your AIP. One is best; a second focus is allowed but shares the same meetings and learning walks.</p>
+  <div class="searchbar noprint">
+    <div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input type="search" id="focusSearch" placeholder="Search focuses, e.g. phonics, cold call, MTSS, writing" aria-label="Search focuses" autocomplete="off">
+      <button type="button" class="btn ghost sm" id="searchClear">Clear</button></div>
+    <div class="chips" id="topicChips" role="group" aria-label="Filter by topic"></div>
+    <div class="scount" id="searchCount" aria-live="polite"></div>
+  </div>
+  <div id="customWrap"></div>
+  <div class="card builder hide" id="builder" role="region" aria-label="Create your own focus">
+    <div class="bhead"><h3 style="margin:0">Create your own focus</h3><span class="sp"></span>
+      <label class="f" for="bCopy" style="margin:0">Start from</label><select id="bCopy" style="width:auto;max-width:320px"><option value="">A blank page</option></select></div>
+    <div class="hint" style="margin:4px 0 12px">Add practices in the order staff will learn them. Each practice becomes one cycle with its own launch, look-fors and learning walk data. You can edit the Theory of Action, measures and actions later in Your plan.</div>
+    <div class="g2">
+      <div><label class="f" for="bName">Name of the focus</label><input type="text" id="bName" placeholder="e.g. Oral language routines"><div class="sgrow" id="sgName"></div>
+        <label class="f" for="bDesc" style="margin-top:10px">One-line description (optional)</label><input type="text" id="bDesc" placeholder="e.g. Talk stems, partner talk and sentence-level speaking in every lesson"><div class="sgrow" id="sgDesc"></div></div>
+      <div><label class="f" for="bWhy">Why this focus (optional)</label><textarea id="bWhy" rows="4" placeholder="The data or evidence that led to it, e.g. our Prep oral language screener and student voice."></textarea><div class="sgrow" id="sgWhy"></div></div>
+    </div>
+    <div class="g2" style="margin-top:10px">
+      <div><label class="f" for="bBand">Which levels?</label><select id="bBand"><option value="F–6">Whole school (F–6)</option><option value="F–2">F–2</option><option value="3–6">3–6</option></select><div class="sgrow" id="sgBand"></div>
+        <label class="cxl" style="margin-top:10px"><input type="checkbox" id="bCurric"> Needs a documented curriculum first</label></div>
+      <div><label class="f">Where will you see it?</label>
+        <div class="opts"><label><input type="radio" name="bMode" value="walk"><span>In classrooms (learning walks)</span></label><label><input type="radio" name="bMode" value="check"><span>In meetings, documents or systems (evidence checks)</span></label></div>
+        <div class="sgrow" id="sgMode"></div>
+        <label class="cxl" id="bOtrRow" style="margin-top:8px"><input type="checkbox" id="bOtr"> Count opportunities to respond (OTR) on walks</label></div>
+    </div>
+    <h3>Practices, in order</h3>
+    <div class="sgrow" id="sgPrac"></div>
+    <div id="bPractices"></div>
+    <button type="button" class="btn ghost sm" id="bAdd">+ Add a practice</button>
+    <div class="hint" id="bNote" aria-live="polite"></div>
+    <div class="footer" style="margin-top:14px"><span class="row"><button type="button" class="btn ghost" id="bDelete">Delete this focus</button><button type="button" class="btn ghost" id="bExport">Export to share</button></span><span class="row"><button type="button" class="btn ghost" id="bCancel">Cancel</button><button type="button" class="btn" id="bSave">Save my focus</button></span></div>
+  </div>
+  <div id="focusGrid"></div>
+  <div id="searchNone" class="card hide" style="margin-top:12px">No focus matches that search. Try a broader word, or clear the search.</div>
+  <div id="focusWarn"></div>
+  <div class="card" style="margin-top:12px">
+    <label class="f" for="kis">AIP Key Improvement Strategy (optional)</label>
+    <textarea id="kis" placeholder="Paste the KIS this plan delivers, so it appears on the tracker."></textarea>
+  </div>
+  <div class="footer"><button class="btn ghost" data-go="t1">← Back</button><span class="sofar"></span><button class="btn" data-go="t3">Next: key questions →</button></div>
+</section>
+
+<section class="tab" id="t3">
+  <h2>Key questions</h2>
+  <p class="lead">Three questions set the timeline. Everything else has a sensible default you can change under More options.</p>
+  <div id="ownFit"></div>
+  <div class="card ess">
+    <div class="q"><label class="f" for="start">When does delivery start?</label><select id="start"></select></div>
+    <div class="q"><label class="f">How long is the plan?</label>
+      <div class="opts"><label><input type="radio" name="len" value="1"><span>1 term <small class="cnt" data-len="1"></small></span></label><label><input type="radio" name="len" value="2"><span>1 semester <small class="cnt" data-len="2"></small></span></label><label><input type="radio" name="len" value="4" checked><span>12 months <small class="cnt" data-len="4"></small></span></label><label><input type="radio" name="len" value="6"><span>18 months <small class="cnt" data-len="6"></small></span></label></div></div>
+    <div class="q"><label class="f">Meetings per term for this work</label>
+      <div class="opts"><label><input type="radio" name="meet" value="1"><span>1</span></label><label><input type="radio" name="meet" value="2"><span>2</span></label><label><input type="radio" name="meet" value="3" checked><span>2–3</span></label><label><input type="radio" name="meet" value="5"><span>Every 2 weeks</span></label></div>
+      <div class="hint">Cycles that start between meetings launch with a short briefing and a one-page guide.</div></div>
+  </div>
+  <details class="more" id="more">
+    <summary><span class="mt">More options</span><span class="ms" id="moreSum"></span></summary>
+    <div class="grid">
+      <div class="card">
+        <div class="q"><label class="f">Prepare in the term before?</label>
+          <div class="opts"><label><input type="radio" name="prep" value="yes" checked><span>Yes</span></label><label><input type="radio" name="prep" value="no"><span>No, prepare in Weeks 1–2</span></label></div></div>
+        <div class="q"><label class="f">How long is each cycle?</label>
+          <div class="opts"><label><input type="radio" name="cyc" value="4"><span>4 weeks</span></label><label><input type="radio" name="cyc" value="5" checked><span>5 weeks</span></label><label><input type="radio" name="cyc" value="10"><span>A term</span></label></div></div>
+      </div>
+      <div class="card">
+        <div class="q"><label class="f">Learning walks (or evidence checks) per term</label>
+          <div class="opts"><label><input type="radio" name="walk" value="1"><span>1</span></label><label><input type="radio" name="walk" value="2"><span>2</span></label><label><input type="radio" name="walk" value="3" checked><span>3</span></label></div></div>
+        <div class="q"><label class="f">Instructional coaching</label>
+          <div class="opts"><label><input type="radio" name="coach" value="none"><span>None</span></label><label><input type="radio" name="coach" value="opt" checked><span>Optional</span></label><label><input type="radio" name="coach" value="all"><span>Every teacher, each cycle</span></label></div></div>
+      </div>
+      <div class="card">
+        <div class="q"><label class="f">Baseline data to collect</label><div class="opts" id="baseline"></div>
+          <div class="hint">Options come from the focus you chose.</div></div>
+        <div class="q"><label class="f">Is a documented curriculum agreed? (e.g. VLP yearly overviews)</label>
+          <div class="opts"><label><input type="radio" name="curric" value="yes"><span>Yes</span></label><label><input type="radio" name="curric" value="partly" checked><span>In progress</span></label><label><input type="radio" name="curric" value="no"><span>Not yet</span></label></div>
+          <div class="hint">If not, an agreement step is added before delivery.</div></div>
+      </div>
+    </div>
+  </details>
+  <div class="footer"><button class="btn ghost" data-go="t2">← Back</button><span class="sofar"></span><button class="btn" data-go="t4">Build my plan →</button></div>
+</section>
+
+<section class="tab" id="t4">
+<div class="studio">
+  <details class="adjust noprint" id="adjustBox"><summary>Adjust the plan</summary><div id="adjustBody"></div></details>
+  <div class="studiomain">
+  <h2 id="planTitle">Your plan</h2>
+  <p class="lead" id="planLead"></p>
+  <div class="stats" id="stats"></div>
+  <div class="dlbar noprint">
+    <button class="btn" id="dlX">⬇ Excel tracker</button>
+    <button class="btn ghost" id="dlC">Add dates to calendar</button>
+    <button class="btn ghost" id="dlO">Staff one-pager</button>
+    <button class="btn ghost" id="dlA" aria-expanded="false" aria-controls="apBox">5-week action plans</button>
+    <button class="btn ghost" id="dlP">Print full plan</button>
+    <button class="btn ghost" id="dlS">Save my answers</button>
+    <button class="btn ghost" id="dlR" aria-expanded="false" aria-controls="reviewBox">Review progress</button>
+    <details class="inxl"><summary>What's in the tracker?</summary><div class="sheets" id="sheets"></div><div class="hint">The staff one-pager prints on one A4 page (or save it as PDF from the print window). Built on this computer. Save your answers to reopen and adjust the plan next term. The calendar file adds meetings, walks, cycle starts and PL logistics as all-week reminders; set the exact day and time in your calendar.</div></details>
+  </div>
+  <div class="card review hide" id="reviewBox" aria-live="polite"></div>
+  <div class="card apbox hide" id="apBox" role="region" aria-label="5-week action plans"></div>
+  <div id="ideas"></div>
+  <div id="suggest"></div>
+  <h3>Timeline</h3>
+  <div class="legend"><span><i class="k-prep"></i>Prepare</span><span><i class="k-cyc"></i>Cycle</span><span><i class="k-meet"></i>Meeting</span><span><i class="k-walk"></i>Learning walk / check</span><span><i class="k-coach"></i>Coaching</span><span><i class="k-event"></i>Key date</span></div>
+  <div class="tlbar noprint"><span class="hint" id="tlHint"></span><span class="sp"></span><span class="seg tlv" role="group" aria-label="Timeline view"><button type="button" data-tlv="stack" aria-pressed="true">Terms stacked</button><button type="button" data-tlv="row" aria-pressed="false">One long row</button></span><button class="btn ghost sm hide" id="tlUndo">Undo move</button><button class="btn ghost sm hide" id="tlReset">Reset timeline</button></div>
+  <div class="tl" id="timeline"></div>
+  <div id="tlCards" class="tlcards"></div>
+  <div id="planWarn"></div>
+  <div class="editnote noprint" id="editNote"></div>
+  <div class="sechead" id="sec-why"><h3><button type="button" class="sectog" data-tog="why" aria-expanded="false" aria-controls="whyBody"><span class="chev" aria-hidden="true"></span>Why and Theory of Action</button></h3><span class="pill edited hide"></span><span class="sp"></span><button class="btn ghost sm hide" data-reset="why">Reset</button><button class="btn sm" data-edit="why" aria-pressed="false">Edit</button></div>
+  <div class="secbody" id="whyBody"></div>
+  <div class="sechead" id="sec-cyc"><h3><button type="button" class="sectog" data-tog="cyc" aria-expanded="false" aria-controls="cycBody"><span class="chev" aria-hidden="true"></span>Cycles and look-fors</button></h3><span class="pill edited hide"></span><span class="sp"></span><button class="btn ghost sm hide" data-reset="cyc">Reset</button><button class="btn sm" data-edit="cyc" aria-pressed="false">Edit</button></div>
+  <div class="secbody" id="cycBody"></div>
+  <div class="sechead" id="sec-meas"><h3><button type="button" class="sectog" data-tog="meas" aria-expanded="false" aria-controls="measBody"><span class="chev" aria-hidden="true"></span>Measures and targets</button></h3><span class="pill edited hide"></span><span class="sp"></span><button class="btn ghost sm hide" data-reset="meas">Reset</button><button class="btn sm" data-edit="meas" aria-pressed="false">Edit</button></div>
+  <div class="secbody" id="measBody"></div>
+  <div class="sechead" id="sec-act"><h3><button type="button" class="sectog" data-tog="act" aria-expanded="false" aria-controls="actBody"><span class="chev" aria-hidden="true"></span>Actions</button></h3><span class="pill edited hide"></span><span class="sp"></span><button class="btn ghost sm hide" data-reset="act">Reset</button><button class="btn sm" data-edit="act" aria-pressed="false">Edit</button></div>
+  <div class="secbody" id="actBody"></div>
+  </div>
+</div>
+</section>
+</main>
+</div>
+<div id="dlBanner" class="dlban" role="region" aria-label="Download your tracker" hidden>
+  <span class="dlbic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg></span>
+  <div class="dlbt"><b id="dlBanTitle">Your plan is ready</b><span id="dlBanSub">Download the Excel tracker to start using it.</span></div>
+  <button type="button" class="btn dlbgo" id="dlBanGo">Download tracker</button>
+  <button type="button" class="dlbclose" id="dlBanClose" aria-label="Hide this banner">×</button>
+</div>
+<div id="onepager" aria-hidden="true"></div>
+<div id="apprint" aria-hidden="true"></div>
+<input type="file" id="loadFile" accept=".json,application/json" class="hide">
+<input type="file" id="importFocus" accept=".json,application/json" class="hide">
+<div class="toast" id="toast"></div>
+<script>/*EXCELJS*/</script>
+<script>/*TEMPLATES*/</script>
+<script>/*CORE*/</script>
+<script>/*APP*/</script>
+</body>
+</html>

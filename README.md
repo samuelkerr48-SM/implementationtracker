@@ -1,0 +1,42 @@
+# Implementation Planner
+
+A web app for school leaders to plan an AERO-staged implementation of a whole-school focus.
+Pick a focus (or create your own), answer a few key questions, and the planner lays out the
+cycles, meetings and learning walks term by term. From there you can download:
+
+- an Excel implementation tracker
+- 5-week action plans (Word, or print / save as PDF)
+- a staff one-pager
+- calendar dates (.ics) for Outlook or Google Calendar
+
+Plans are kept in the browser on the computer being used. Nothing is sent anywhere.
+Use **Save my answers** in Your plan to keep a copy or move a plan to another computer.
+
+## Using it
+
+Open the published site (GitHub Pages), or download `index.html` and open it in Chrome or Edge.
+The single file works offline.
+
+## Updating it
+
+The page is built from the files in `src/`:
+
+| File | What it holds |
+|---|---|
+| `src/templates.js` | The focus library: cycles, codified steps, look-fors, measures |
+| `src/core.js` | Builds the plan and the Excel tracker (shared with `make.js`) |
+| `src/app.js` | The interface, action plans, one-pager and downloads |
+| `src/shell.html`, `src/style.css` | Page layout and styles |
+| `src/vendor/exceljs.min.js` | ExcelJS 4.4.0, inlined so the tracker builds in the browser |
+
+After changing anything in `src/`, rebuild and commit `index.html`:
+
+```
+python3 src/build.py
+```
+
+To build stand-alone trackers with default answers (needs Node):
+
+```
+cd src && npm install && node make.js tcr phonics
+```
