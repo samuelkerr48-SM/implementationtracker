@@ -81,7 +81,7 @@ function paintFocus() {
 }
 function toggleFocus(k) {
   var i = state.focus.indexOf(k);
-  if (i >= 0) state.focus.splice(i, 1); else { if (state.focus.length >= 2) state.focus.shift(); state.focus.push(k); }
+  if (i >= 0) state.focus.splice(i, 1); else { if (state.focus.length >= 2) state.focus.shift(); state.focus.push(k); var T = P.BYID[k]; if (T && T.len && +val('len') !== T.len) { setVal('len', T.len); try { moreSum(); } catch (e) {} toast(T.t + ' is a ' + ({ 1: '1-term', 2: '1-semester', 4: '12-month', 6: '18-month', 8: '2-year' })[T.len] + ' plan, so the plan length is set to match. You can change it in Key questions.'); } }
   state.base = null; paintFocus(); save();
 }
 $$('.focus').forEach(function (c) { c.addEventListener('click', function (e) { e.preventDefault(); toggleFocus(c.dataset.k); }); });
