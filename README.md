@@ -9,7 +9,7 @@ Pick a focus (or create your own), answer a few key questions, and the planner l
 cycles, meetings and learning walks term by term. From there you can download:
 
 - an Excel implementation tracker
-- 5-week action plans (Word, or print / save as PDF)
+- action plans in the Partnership Plan format, for 5 weeks or a whole term (Word, or print / save as PDF)
 - a staff one-pager
 - calendar dates (.ics) for Outlook or Google Calendar
 

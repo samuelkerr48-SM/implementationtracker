@@ -455,7 +455,7 @@ body.has-ban .toast{bottom:110px}
 .apopt span{display:flex;flex-direction:column}.apopt b{color:var(--deep);font-size:13.5px}.apopt small{font-size:12px;opacity:.75}
 .apopt.past{opacity:.7}.apopt.all{border-style:dashed}
 #apprint{display:none}
-@page apl{size:A4 landscape;margin:8mm 9mm}
+@page apl{size:A3 landscape;margin:12mm}
 .appg{page:apl;break-after:page}.appg:last-child{break-after:auto}
 @media print{body.ap-print>*:not(#apprint){display:none!important}body.ap-print #apprint{display:block!important}.apbox{display:none!important}}
 
@@ -602,3 +602,5 @@ nav .navx .ic{color:#5b6b8c}
 .abtns{display:flex;gap:4px}
 .addbelow{min-width:30px;font-weight:700}
 .arow.add{background:var(--acc2bg);border-radius:8px}
+
+.aprow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}.aprow .seg{min-width:260px}
