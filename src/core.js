@@ -18,6 +18,17 @@ var TERMS = [
   return { k: a[0], first: f, last: l, mon: mon, weeks: Math.floor((l - mon) / 6048e5) + 1, est: !!a[3], tn: +a[0].slice(-1) };
 });
 var EXPLORE_READY = [['aip', 'Fits the AIP and the school\'s priorities'], ['time', 'Meeting and PL time can be protected'], ['people', 'Leaders and champions are identified'], ['curric', 'Curriculum and resources are in place (or planned)'], ['pause', 'Competing initiatives can be paused'], ['staff', 'Staff have been consulted and see the need']];
+function startOf(a) {
+  if (a.startMode === 'date' && a.startDate) {
+    var d = new Date(String(a.startDate).slice(0, 10) + 'T00:00:00Z');
+    if (!isNaN(d)) for (var i = 0; i < TERMS.length; i++) {
+      var t = TERMS[i];
+      if (d < t.mon) return { si: i, w: 1, date: true, d: d, moved: true };
+      if (d <= new Date(t.last.getTime() + 2 * 864e5)) return { si: i, w: Math.min(t.weeks, Math.floor((d - t.mon) / 6048e5) + 1), date: true, d: d };
+    }
+  }
+  return { si: Math.max(1, Math.min(+a.startIdx || 1, TERMS.length - 1)), w: 1, date: false };
+}
 function vtlmText(f) { return (f.vtlm || []).map(function (e) { return e[0] + ': ' + e[1].join(', '); }).join('; '); }
 function termLabel(k) { return k.replace(' T', ' Term '); }
 function wkDate(t, w, end) { return new Date(t.mon.getTime() + ((w - 1) * 7 + (end ? 4 : 0)) * 864e5); }
@@ -55,26 +66,27 @@ function customTemplate(c) {
 
 /* ---------- cycle layout: 4–10 teaching weeks, carrying on after the holidays where needed ---------- */
 var MINCYC = 4, MAXOWN = 20;
-function layCycles(terms, ti, w, L, max, ovAt) {
+function layCycles(terms, ti, w, L, max, ovAt, endW) {
   var out = [];
-  function left(t0, w0) { var s = terms[t0].weeks - w0 + 1; for (var j = t0 + 1; j < terms.length; j++) s += terms[j].weeks; return s; }
+  function WK(i) { return endW && i === terms.length - 1 ? Math.min(endW, terms[i].weeks) : terms[i].weeks; }
+  function left(t0, w0) { var s = WK(t0) - w0 + 1; for (var j = t0 + 1; j < terms.length; j++) s += WK(j); return s; }
   while (ti < terms.length && out.length < max) {
-    if (w > terms[ti].weeks) { ti++; w = 1; continue; }
+    if (w > WK(ti)) { ti++; w = 1; continue; }
     var ov = ovAt ? ovAt(out.length) : null, own = !!(ov && (ov.len || ov.tk));
     if (ov && ov.tk) {                                                  /* a chosen start: only ever later than where the last cycle ended */
       var oi = -1; for (var q = 0; q < terms.length; q++) if (terms[q].k === ov.tk) oi = q;
-      var ow = Math.max(1, Math.min(+ov.w || 1, oi >= 0 ? terms[oi].weeks : 1));
+      var ow = Math.max(1, Math.min(+ov.w || 1, oi >= 0 ? WK(oi) : 1));
       if (oi > ti || (oi === ti && ow > w)) { ti = oi; w = ow; }
     }
     var total = left(ti, w), len = Math.min(ov && ov.len ? Math.max(MINCYC, Math.min(MAXOWN, +ov.len)) : L, total);
     if (!own && total - len > 0 && total - len < MINCYC) len = total;  /* no stub shorter than the minimum at the end of the plan */
     var ct = ti, cw = w, rem = len;
-    while (rem > terms[ct].weeks - cw + 1) { rem -= terms[ct].weeks - cw + 1; ct++; cw = 1; }
+    while (rem > WK(ct) - cw + 1) { rem -= WK(ct) - cw + 1; ct++; cw = 1; }
     var ew = cw + rem - 1;
     if (!own) {
-      if (ct > ti && ew <= 2 && len - ew >= MINCYC) { ct--; ew = terms[ct].weeks; }  /* spills only 1–2 weeks past the holidays: end at the term's end */
-      var tail = terms[ct].weeks - ew;
-      if (tail > 0 && tail <= 2) ew = terms[ct].weeks;                 /* 1–2 weeks left in the term: finish the term */
+      if (ct > ti && ew <= 2 && len - ew >= MINCYC) { ct--; ew = WK(ct); }  /* spills only 1–2 weeks past the holidays: end at the term's end */
+      var tail = WK(ct) - ew;
+      if (tail > 0 && tail <= 2) ew = WK(ct);                 /* 1–2 weeks left in the term: finish the term */
     }
     out.push({ term: terms[ti], w1: w, endTerm: terms[ct], e2: ew, tlist: terms.slice(ti, ct + 1), own: own });
     ti = ct; w = ew + 1;
@@ -123,10 +135,13 @@ function plan(a) {
   var levelNames = levels.map(function (l) { return l.lv; });
   var classes = levels.reduce(function (s, l) { return s + (+l.n || 0); }, 0);
   var composite = levels.some(function (l) { return l.comp && (l.n === '' || +l.n > 0); });
-  var si = Math.max(1, Math.min(a.startIdx, TERMS.length - 1));
-  var terms = TERMS.slice(si, si + a.len);
-  var prepTerm = a.prep ? TERMS[si - 1] : null;
-  var sustainTerm = TERMS[si + a.len] || null;
+  /* start: a whole term, or a chosen date (the school week holding it; a holiday date moves to the next term) */
+  var st = startOf(a), si = st.si, w0 = st.w, part = w0 > 1;
+  var terms = TERMS.slice(si, si + a.len + (part ? 1 : 0)), endW = part && terms.length > a.len ? w0 - 1 : 0;
+  if (part && terms.length <= a.len) endW = 0;
+  var prepTerm = a.prep && si > 0 ? TERMS[si - 1] : null;
+  var sustainTerm = TERMS[si + a.len + (part ? 1 : 0)] || null;
+  function inPlan(t, w) { return !((t === terms[0] && w < w0) || (endW && t === terms[terms.length - 1] && w > endW)); }
   var mode = F.every(function (f) { return f.mode === 'check'; }) ? 'check' : (F.every(function (f) { return f.mode === 'walk'; }) ? 'walk' : 'mixed');
   var walkName = mode === 'walk' ? 'Learning Walks' : (mode === 'check' ? 'Evidence Checks' : 'Walks and Checks');
   var walkWord = mode === 'walk' ? 'learning walk' : (mode === 'check' ? 'evidence check' : 'learning walk or evidence check');
@@ -141,7 +156,7 @@ function plan(a) {
   var cycles = [], qi = 0, L = Math.max(MINCYC, Math.min(10, +a.cyc || 5));
   var CL = E.cl || {};
   function keyAt(i) { return queue[i] ? queue[i].key : 'fill:' + (i - queue.length); }
-  layCycles(terms, 0, prepTerm ? 1 : 3, L, 1e9, function (i) { return CL[keyAt(i)]; }).forEach(function (pl) {
+  layCycles(terms, 0, st.date ? w0 : (prepTerm ? 1 : 3), L, 1e9, function (i) { return CL[keyAt(i)]; }, endW).forEach(function (pl) {
     var fj = qi - queue.length, src = queue.length ? queue[fj % queue.length] : null;
     var it = queue[qi] || { f: src ? src.f : F[0], key: 'fill:' + fj, c: src && fj < queue.length ? { n: 'Revisit and embed: ' + src.c.n, s: 'Use ' + (src.f.mode === 'walk' ? 'learning walk' : 'evidence check') + ' data to strengthen this practice where it is weakest; re-model, rehearse and coach; induct new staff.', lf: src.c.lf } : FILLER };
     var ce = (E.cyc || {})[it.key] || {};
@@ -168,7 +183,7 @@ function plan(a) {
       if (lastDone && (tIndex(lastDone.endTerm) > tIndex(fromT) || (lastDone.endTerm === fromT && lastDone.e2 >= w))) { ti = terms.indexOf(lastDone.endTerm); w = lastDone.e2 + 1; if (ti < 0) ti = 0; }
       var pool = rest.filter(function (c) { return c.key.indexOf('fill:') !== 0; }).concat(leftover.map(function (q) { return { f: q.f, key: q.key, orig: q.c, n: q.c.n, s: q.c.s, lf: q.c.lf }; })).concat(rest.filter(function (c) { return c.key.indexOf('fill:') === 0; }));
       var placed = [], idx = 0;
-      layCycles(terms, ti, w, L, pool.length, function (i) { var k = pool[i] && pool[i].key, o = k && CL[k]; return o ? { len: o.len } : null; }).forEach(function (pl) { var it2 = pool[idx++]; placeCycle(it2, pl); it2.moved = pl.own; placed.push(it2); });
+      layCycles(terms, ti, w, L, pool.length, function (i) { var k = pool[i] && pool[i].key, o = k && CL[k]; return o ? { len: o.len } : null; }, endW).forEach(function (pl) { var it2 = pool[idx++]; placeCycle(it2, pl); it2.moved = pl.own; placed.push(it2); });
       leftover = pool.slice(idx).filter(function (q) { return q.key.indexOf('fill:') !== 0; }).map(function (q) { return { f: q.f, key: q.key, c: { n: q.n, s: q.s, lf: q.lf } }; });
       rest = placed;
     }
@@ -187,7 +202,8 @@ function plan(a) {
   if (prepTerm) meetings.push({ term: prepTerm, w: prepTerm.weeks - 1, opt: false, prep: true });
   terms.forEach(function (t) {
     var W = t.weeks, ws = a.meet >= 5 ? [2, 4, 6, 8, 10].filter(function (x) { return x <= W; }) : a.meet === 3 ? [3, Math.round(W * 0.6), W] : a.meet === 2 ? [3, Math.round(W * 0.6)] : [3];
-    ws.forEach(function (w, j) { meetings.push({ term: t, w: w, opt: a.meet === 3 && j === 2 }); });
+    ws.forEach(function (w, j) { if (inPlan(t, w)) meetings.push({ term: t, w: w, opt: a.meet === 3 && j === 2 }); });
+    if (t === terms[0] && st.date && w0 > 1 && !meetings.some(function (m) { return m.term === t && m.w <= w0 + 1; })) meetings.push({ term: t, w: w0, opt: false });
   });
   function placeAt(x, o) { if (!o) return; var t = allTerms.filter(function (q) { return q.k === o.tk; })[0]; if (!t) return; x.term = t; x.w = Math.max(1, Math.min(+o.w || 1, t.weeks)); x.moved = true; }
   meetings.forEach(function (m, j) { m.ref = 'm' + j; placeAt(m, MV[m.ref]); });
@@ -205,8 +221,10 @@ function plan(a) {
   if (prepTerm) walks.push({ term: prepTerm, w: prepTerm.weeks - 1, cyc: 'Baseline' });
   terms.forEach(function (t, ti) {
     var W = t.weeks, ws = a.walk === 3 ? [2, Math.round(W / 2), W - 1] : a.walk === 2 ? [Math.round(W / 2), W - 1] : [W - 1];
+    if (ti === 0 && st.date) ws = ws.filter(function (w) { return w >= w0; });
+    if (endW && ti === terms.length - 1) ws = ws.filter(function (w) { return w <= endW; });
     ws.forEach(function (w, j) {
-      if (ti === 0 && j === 0 && !prepTerm) { walks.push({ term: t, w: 2, cyc: 'Baseline' }); return; }
+      if (ti === 0 && j === 0 && !prepTerm) { walks.push({ term: t, w: st.date ? Math.max(w0, Math.min(w, w0 + 1)) : 2, cyc: 'Baseline' }); return; }
       var c = cycleAt(t, w); walks.push({ term: t, w: w, cyc: c ? c.id : 'Baseline' });
     });
   });
@@ -219,7 +237,7 @@ function plan(a) {
 
   /* key dates */
   var events = [];
-  terms.forEach(function (t) { F.forEach(function (f) { (f.events || []).forEach(function (e) { if (e.tn === t.tn && e.w1 <= t.weeks) events.push({ term: t, w1: e.w1, w2: Math.min(e.w2, t.weeks), t: e.t }); }); }); });
+  terms.forEach(function (t) { F.forEach(function (f) { (f.events || []).forEach(function (e) { if (e.tn === t.tn && e.w1 <= t.weeks && inPlan(t, e.w2) && inPlan(t, e.w1)) events.push({ term: t, w1: e.w1, w2: Math.min(e.w2, t.weeks), t: e.t }); }); }); });
   var seen = {}; events = events.filter(function (e) { var k = e.term.k + e.t; if (seen[k]) return false; seen[k] = 1; return true; });
 
   /* actions */
@@ -314,7 +332,7 @@ function plan(a) {
   F.forEach(function (f) { (f.suggest || []).forEach(function (id) { if (a.focus.indexOf(id) < 0 && suggest.indexOf(id) < 0 && BYID[id]) suggest.push(id); }); });
   if (needCurric && a.focus.indexOf('curriculum') < 0 && suggest.indexOf('curriculum') < 0) suggest.unshift('curriculum');
 
-  return { explore: X, exploreTerm: xt, exploreW: xw, exploreReady: nReady, F: F, lead: lead, team: team, whoPL: wPL, whoOps: wOps, band: band, levels: levels, levelNames: levelNames, classes: classes, composite: composite, terms: terms, prepTerm: prepTerm, sustainTerm: sustainTerm, allTerms: allTerms,
+  return { start: st, endW: endW, explore: X, exploreTerm: xt, exploreW: xw, exploreReady: nReady, F: F, lead: lead, team: team, whoPL: wPL, whoOps: wOps, band: band, levels: levels, levelNames: levelNames, classes: classes, composite: composite, terms: terms, prepTerm: prepTerm, sustainTerm: sustainTerm, allTerms: allTerms,
     cycles: cycles, leftover: leftover, meetings: meetings, walks: walks, baseWalk: baseWalk, moved: Object.keys(MV).length, events: events, actions: A, warnings: warn, suggest: suggest,
     stale: stale, skipped: skipped, review: RV, mode: mode, walkName: walkName, walkWord: walkWord, otr: otr, coach: coach, base: base, needCurric: needCurric };
 }
@@ -421,7 +439,7 @@ function buildWb(ExcelJS, a) {
 
   /* --- Read Me --- */
   var rm = sheet('Read Me');
-  title2(rm, title + ': Implementation Tracker', school + ' | AERO staged approach | ' + termLabel(P.terms[0].k) + ' to ' + termLabel(P.terms[P.terms.length - 1].k), 2);
+  title2(rm, title + ': Implementation Tracker', school + ' | AERO staged approach | ' + termLabel(P.terms[0].k) + (P.start && P.start.date && P.start.w > 1 ? ' Week ' + P.start.w : '') + ' to ' + termLabel(P.terms[P.terms.length - 1].k) + (P.endW ? ' Week ' + P.endW : ''), 2);
   rm.getColumn(1).width = 28; rm.getColumn(2).width = 100;
   var rows = [['HOW TO USE', null], ['1. Plan', 'Why this focus, Theory of Action, roles, the sequence of cycles with codified steps, key dates and measures.'],
     ['2. Actions', 'Every action with dates. Update Status; dates and flags calculate from Term Dates.'], ['3. Meetings', 'Each meeting with what it launches and reviews. Record the date held and decisions.'],
@@ -719,6 +737,6 @@ function buildWb(ExcelJS, a) {
   return wb;
 }
 
-var API = { EXPLORE_READY: EXPLORE_READY, vtlmText: vtlmText, customTemplate: customTemplate, TEMPLATES: TEMPLATES, AREAS: AREAS, lvYears: lvYears, lvName: lvName, normTeam: normTeam, personLabel: personLabel, BYID: BYID, TERMS: TERMS, termLabel: termLabel, wkDate: wkDate, defaults: defaults, plan: plan, buildWorkbook: buildWorkbook };
+var API = { startOf: startOf, EXPLORE_READY: EXPLORE_READY, vtlmText: vtlmText, customTemplate: customTemplate, TEMPLATES: TEMPLATES, AREAS: AREAS, lvYears: lvYears, lvName: lvName, normTeam: normTeam, personLabel: personLabel, BYID: BYID, TERMS: TERMS, termLabel: termLabel, wkDate: wkDate, defaults: defaults, plan: plan, buildWorkbook: buildWorkbook };
 if (typeof module !== 'undefined') module.exports = API; else root.Planner = API;
 })(typeof window !== 'undefined' ? window : this);

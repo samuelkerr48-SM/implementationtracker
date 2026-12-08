@@ -197,7 +197,10 @@
   <p class="lead">Three questions set the timeline. Everything else has a sensible default you can change under More options.</p>
   <div id="ownFit"></div>
   <div class="card ess">
-    <div class="q"><label class="f" for="start">When does delivery start?</label><select id="start"></select></div>
+    <div class="q"><label class="f" id="startL">When does delivery start?</label>
+      <div class="opts" role="group" aria-labelledby="startL"><label><input type="radio" name="smode" value="term" checked><span>At the start of a term</span></label><label><input type="radio" name="smode" value="date"><span>On a date</span></label></div>
+      <div class="startrow"><select id="start" aria-label="Start term"></select><input type="date" id="startDate" class="hide" aria-label="Start date"></div>
+      <div class="hint" id="startHint"></div></div>
     <div class="q"><label class="f">How long is the plan?</label>
       <div class="opts"><label><input type="radio" name="len" value="1"><span>1 term <small class="cnt" data-len="1"></small></span></label><label><input type="radio" name="len" value="2"><span>1 semester <small class="cnt" data-len="2"></small></span></label><label><input type="radio" name="len" value="4" checked><span>12 months <small class="cnt" data-len="4"></small></span></label><label><input type="radio" name="len" value="6"><span>18 months <small class="cnt" data-len="6"></small></span></label><label><input type="radio" name="len" value="8"><span>2 years <small class="cnt" data-len="8"></small></span></label></div></div></div>
     <div class="q"><label class="f">Meetings per term for this work</label>

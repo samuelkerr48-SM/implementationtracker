@@ -414,7 +414,7 @@ function onePager() {
   var school = a.school || '', f0 = p.F[0], lbl = ['If', 'then', 'As a result,'];
   var title = p.F.map(function (f) { return f.t; }).join(' + ');
   var h = '<div class="op"><div class="ophead"><span class="oplogo">' + $('#logo').innerHTML.replace(/id="(lg[^"]+)"/, 'id="$1op"').replace(/url\(#(lg[^)]+)\)/, 'url(#$1op)') + '</span><div><div class="opk">Our focus' + (school ? ' at ' + esc(school) : '') + '</div><h1>' + esc(title) + '</h1>' +
-    '<div class="opsub">' + esc(P.termLabel(p.terms[0].k)) + ' to ' + esc(P.termLabel(p.terms[p.terms.length - 1].k)) + ' · led by ' + esc(p.lead) + (a.kis ? ' · AIP: ' + esc(a.kis) : '') + '</div></div></div>';
+    '<div class="opsub">' + esc(planSpan(p)) + ' · led by ' + esc(p.lead) + (a.kis ? ' · AIP: ' + esc(a.kis) : '') + '</div></div></div>';
   h += '<div class="opwhy"><h2>Why we are doing this</h2>' + p.F.map(function (f) { return '<p>' + esc(f.why) + '</p>'; }).join('') +
     '<p class="optoa">' + f0.toa.map(function (x, i) { return '<b>' + lbl[i] + '</b> ' + esc(x); }).join(' ') + '</p></div>';
   h += '<h2>What we will do: one practice at a time</h2><table class="optab"><thead><tr><th>Cycle</th><th>When</th><th>Practice</th><th>What a visit looks for</th></tr></thead><tbody>' +
@@ -674,9 +674,9 @@ function fullPlanHtml() {
   /* title band */
   h += '<div class="fphead"><div class="fplogo">' + $('#logo').innerHTML.replace(/id="(lg[^"]+)"/, 'id="$1fp"').replace(/url\(#(lg[^)]+)\)/, 'url(#$1fp)') + '</div><div class="fpht">' +
     '<div class="fpk">Implementation plan · AERO staged approach</div><h1>' + esc(title) + '</h1>' +
-    '<div class="fpsub">' + (a.school ? esc(a.school) + ' · ' : '') + esc(fpTerm(p.terms[0])) + ' to ' + esc(fpTerm(p.terms[p.terms.length - 1])) + ' · led by ' + esc(p.lead) + '</div></div></div>';
+    '<div class="fpsub">' + (a.school ? esc(a.school) + ' · ' : '') + esc(planSpan(p)) + ' · led by ' + esc(p.lead) + '</div></div></div>';
   h += '<table class="fpmeta"><tr><th>School</th><td>' + esc(a.school || '') + '</td><th>Prepared</th><td>' + today.getDate() + ' ' + MON[today.getMonth()] + ' ' + today.getFullYear() + '</td></tr>' +
-    '<tr><th>Delivery</th><td>' + esc(fpTerm(p.terms[0])) + ' to ' + esc(fpTerm(p.terms[p.terms.length - 1])) + ' (' + LENL[a.len] + ')</td><th>Cycle length</th><td>' + a.cyc + ' teaching weeks</td></tr>' +
+    '<tr><th>Delivery</th><td>' + esc(planSpan(p).replace(/^from /, 'From ')) + ' (' + LENL[a.len] + ')</td><th>Cycle length</th><td>' + a.cyc + ' teaching weeks</td></tr>' +
     (a.kis ? '<tr><th>AIP Key Improvement Strategy</th><td colspan="3">' + esc(a.kis) + '</td></tr>' : '') + '</table>';
   h += '<div class="fpstats">' + [[p.cycles.length, 'cycles'], [p.meetings.length, 'meetings'], [p.walks.length, p.mode === 'check' ? 'evidence checks' : 'learning walks'], [nAct, 'actions']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>';
   /* 1 why */
@@ -1039,10 +1039,11 @@ function paintAdjust() {
   var a = answers();
   $('#adjustBody').innerHTML = ADJ.map(function (g) {
     return '<div class="adjg"><div class="adjl" id="adj-' + g[1] + '">' + g[0] + '</div><div class="seg" role="group" aria-labelledby="adj-' + g[1] + '">' + g[2].map(function (o) { return '<button type="button" data-adj="' + g[1] + '" data-v="' + o[0] + '" aria-pressed="' + (String(a[g[1]]) === String(o[0])) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
-  }).join('') + '<div class="adjg"><label class="adjl" for="adjStart">Delivery starts</label><select id="adjStart">' + $('#start').innerHTML + '</select></div>' +
+  }).join('') + '<div class="adjg"><label class="adjl" id="adjStartL">Delivery starts</label><div class="seg" role="group" aria-labelledby="adjStartL"><button type="button" data-sm="term" aria-pressed="' + (val('smode') !== 'date') + '">A term</button><button type="button" data-sm="date" aria-pressed="' + (val('smode') === 'date') + '">A date</button></div>' + (val('smode') === 'date' ? '<input type="date" id="adjDate" style="margin-top:6px" min="' + $('#startDate').min + '" max="' + $('#startDate').max + '" value="' + $('#startDate').value + '" aria-label="Start date"><div class="hint">' + esc($('#startHint').textContent.split('. ')[0]) + '.</div>' : '<select id="adjStart" style="margin-top:6px" aria-label="Start term">' + $('#start').innerHTML + '</select>') + '</div>' +
     '<div class="adjlinks"><button type="button" class="linkbtn" data-goto="t1">Edit school and team</button><button type="button" class="linkbtn" data-goto="t2">Change focus</button></div>';
-  $('#adjStart').value = $('#start').value;
-  $('#adjStart').onchange = function () { $('#start').value = this.value; save(); build(true); };
+  if ($('#adjStart')) { $('#adjStart').value = $('#start').value; $('#adjStart').onchange = function () { $('#start').value = this.value; startUI(); save(); build(true); }; }
+  if ($('#adjDate')) $('#adjDate').onchange = function () { $('#startDate').value = this.value; startUI(); save(); build(true); };
+  $$('[data-sm]').forEach(function (b) { b.onclick = function () { setVal('smode', b.dataset.sm); startUI(); save(); build(true); }; });
   $$('[data-adj]').forEach(function (b) { b.onclick = function () { setVal(b.dataset.adj, b.dataset.v); save(); try { moreSum(); } catch (e) {} build(true); }; });
   $$('[data-goto]').forEach(function (b) { b.onclick = function () { go(b.dataset.goto); }; });
 }
@@ -1105,7 +1106,7 @@ function answers() {
   var used = lv.filter(function (l) { return +l.n > 0; });
   if (!used.length) used = lv.map(function (l) { return { lv: l.lv, y1: l.y1, y2: l.y2, n: '', comp: l.comp }; });
   return { school: $('#school').value.trim(), students: $('#students').value, team: state.team, teamSplit: state.teamSplit, leader: (P.normTeam({ team: state.team }).filter(function (x) { return x.areas.indexOf('lead') >= 0; })[0] || {}).role, support: $('#support').value, kis: $('#kis').value.trim(), levels: used,
-    rawLevels: lv, focus: state.focus.slice(), startIdx: +$('#start').value, len: +val('len'), prep: val('prep') === 'yes', cyc: +val('cyc'), meet: +val('meet'), walk: +val('walk'), coach: val('coach'), base: state.base, curric: val('curric'), explore: state.explore, edits: state.edits, colours: state.colours, custom: state.custom, review: state.review };
+    rawLevels: lv, focus: state.focus.slice(), startIdx: +$('#start').value, startMode: val('smode') || 'term', startDate: $('#startDate').value || '', len: +val('len'), prep: val('prep') === 'yes', cyc: +val('cyc'), meet: +val('meet'), walk: +val('walk'), coach: val('coach'), base: state.base, curric: val('curric'), explore: state.explore, edits: state.edits, colours: state.colours, custom: state.custom, review: state.review };
 }
 function apply(a) {
   $('#school').value = a.school || ''; $('#students').value = a.students || ''; state.team = P.normTeam(a); state.teamSplit = a.teamSplit !== undefined ? !!a.teamSplit : state.team.length > 1; paintTeam(); $('#support').value = a.support || 'no'; $('#kis').value = a.kis || '';
@@ -1116,6 +1117,7 @@ function apply(a) {
   state.custom = a.custom && a.custom.t ? a.custom : null; syncCustom();
   state.focus = (a.focus || []).filter(function (k) { return P.BYID[k]; }); state.base = a.base || null;
   if (a.startIdx) $('#start').value = a.startIdx;
+  setVal('smode', a.startMode === 'date' ? 'date' : 'term'); $('#startDate').value = a.startDate || ''; startUI();
   if (a.cyc !== undefined) a.cyc = Math.max(4, Math.min(10, +a.cyc || 5));
   ['len', 'cyc', 'meet', 'walk', 'coach', 'curric'].forEach(function (k) { if (a[k] !== undefined) setVal(k, a[k]); });
   setVal('prep', a.prep === false ? 'no' : 'yes');
@@ -1125,6 +1127,19 @@ function apply(a) {
 }
 function hdr() { var v = $('#school').value.trim(); $('#hdrSchool').textContent = v || 'Made by the regional workforce to support schools'; try { paintSums(); } catch (e) {} }
 $('#school').oninput = function () { hdr(); save(); };
+/* start: a term, or a date */
+(function () { var f = P.TERMS[0].mon.toISOString().slice(0, 10), l = P.TERMS[P.TERMS.length - 1].last.toISOString().slice(0, 10); $('#startDate').min = f; $('#startDate').max = l; })();
+function startUI() {
+  var date = val('smode') === 'date';
+  $('#start').classList.toggle('hide', date); $('#startDate').classList.toggle('hide', !date);
+  if (date && !$('#startDate').value) { var t = P.TERMS[+$('#start').value] || P.TERMS[1]; $('#startDate').value = t.first.toISOString().slice(0, 10); }
+  var a = { startMode: date ? 'date' : 'term', startDate: $('#startDate').value, startIdx: +$('#start').value }, st = P.startOf(a), t = P.TERMS[st.si];
+  $('#startHint').textContent = date ? (st.moved ? 'That date is in the holidays, so delivery starts in ' + P.termLabel(t.k) + ', Week 1 (' + dfmt(t.first) + ').' : 'Delivery starts in ' + P.termLabel(t.k) + ', Week ' + st.w + '. A ' + ({ 1: '1-term', 2: '1-semester', 4: '12-month', 6: '18-month', 8: '2-year' })[+val('len')] + ' plan ends the week before the same point ' + ({ 1: 'next term', 2: 'two terms on', 4: 'next year', 6: 'eighteen months on', 8: 'two years on' })[+val('len')] + '.') + (st.w > 1 && val('prep') === 'yes' ? ' Preparation happens in the term before.' : '') : 'Delivery starts in Week ' + (val('prep') === 'yes' ? '1' : '3') + ' of the term.';
+}
+$$('input[name="smode"]').forEach(function (i) { i.addEventListener('change', function () { startUI(); save(); }); });
+$('#startDate').addEventListener('change', function () { startUI(); save(); });
+$('#start').addEventListener('change', startUI);
+document.addEventListener('change', function (e) { if (e.target.name === 'len' || e.target.name === 'prep') startUI(); });
 function moreSum() {
   var a = answers(), cyc = a.cyc ? cycName(a.cyc) : '', coach = { none: 'no coaching', opt: 'optional coaching', all: 'coaching for every teacher' }[a.coach] || '';
   $('#moreSum').textContent = [a.prep === false ? 'prepare in Weeks 1–2' : 'prepare the term before', cyc, a.walk + ' learning walk' + (a.walk > 1 ? 's' : '') + ' a term', coach, { yes: 'curriculum agreed', partly: 'curriculum in progress', no: 'curriculum not yet agreed' }[a.curric]].filter(Boolean).join(' · ');
@@ -1199,7 +1214,7 @@ function build(keepEditors) {
   if (!p) { renderReview(null); renderAp(null); paintAdjust(); $('#tlCards').innerHTML = ''; $('#planTitle').textContent = 'Your plan'; $('#planLead').textContent = 'Choose a focus first.'; $('#timeline').innerHTML = ''; ['ideas', 'suggest', 'whyBody', 'cycBody', 'measBody', 'actBody'].forEach(function (i) { $('#' + i).innerHTML = ''; }); return; }
   var school = a.school || '[School name]';
   $('#planTitle').textContent = p.F.map(function (f) { return f.t; }).join(' + ');
-  $('#planLead').textContent = school + ' · ' + P.termLabel(p.terms[0].k) + ' to ' + P.termLabel(p.terms[p.terms.length - 1].k) + ' · led by ' + p.lead + (a.kis ? ' · KIS: ' + a.kis : '');
+  $('#planLead').textContent = school + ' · ' + planSpan(p) + ' · led by ' + p.lead + (a.kis ? ' · KIS: ' + a.kis : '');
   var visits = p.walks.length * Math.max(p.classes, 1);
   $('#stats').innerHTML = [[p.cycles.length, 'cycles'], [p.meetings.length, 'meetings'], [p.walks.length, p.mode === 'check' ? 'evidence checks' : 'learning walks'], [p.classes ? visits : '–', 'classroom visits'], [p.actions.filter(function (x) { return !x.band; }).length, 'actions']]
     .map(function (x) { return '<div class="stat"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('');
@@ -1231,6 +1246,12 @@ function build(keepEditors) {
 }
 
 function T_has(p, t) { return p.allTerms.indexOf(t) >= 0; }
+function planSpan(p) {
+  var s = p.start && p.start.date && p.start.w > 1 ? P.termLabel(p.terms[0].k) + ' Week ' + p.start.w : P.termLabel(p.terms[0].k);
+  var e = p.endW ? P.termLabel(p.terms[p.terms.length - 1].k) + ' Week ' + p.endW : P.termLabel(p.terms[p.terms.length - 1].k);
+  var d0 = p.start && p.start.date && !p.start.moved && p.start.d ? p.start.d : (p.start && p.start.w > 1 ? P.wkDate(p.terms[0], p.start.w) : p.terms[0].first);
+  return 'from ' + dfmt(d0) + ' ' + d0.getUTCFullYear() + ' (' + s + ') to ' + e;
+}
 function renderTimeline(p) {
   var lanes = { prep: {}, cyc: {}, meet: {}, walk: {}, coach: {}, ev: {} };
   function setL(k, t, w, span, txt, cls, d) { lanes[k][t.k + '|' + w] = { span: span, txt: txt, cls: cls, d: d }; }
