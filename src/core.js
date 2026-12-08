@@ -143,7 +143,7 @@ function plan(a) {
         var t = terms[ti];
         while (w <= t.weeks && idx < pool.length) {
           var ln = Math.min(L, t.weeks - w + 1), rm = t.weeks - (w + ln - 1);
-          if (rm > 0 && rm < 3) ln = t.weeks - w + 1;
+          if (rm > 0 && rm < Math.min(3, L)) ln = t.weeks - w + 1;
           var it2 = pool[idx++]; it2.term = t; it2.w1 = w; it2.w2 = w + ln - 1; it2.moved = false; placed.push(it2); w += ln;
         }
         w = 1;
