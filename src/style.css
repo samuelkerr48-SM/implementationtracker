@@ -458,3 +458,53 @@ body.has-ban .toast{bottom:110px}
 @page apl{size:A4 landscape;margin:8mm 9mm}
 .appg{page:apl;break-after:page}.appg:last-child{break-after:auto}
 @media print{body.ap-print>*:not(#apprint){display:none!important}body.ap-print #apprint{display:block!important}.apbox{display:none!important}}
+
+/* ---- full plan (print) ---- */
+#fullprint{display:none}
+@media print{body.fp-print>*:not(#fullprint){display:none!important}body.fp-print #fullprint{display:block!important}}
+.fp{page:fp;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;font-size:9.5pt;line-height:1.4}
+.fp p{margin:0 0 6pt}
+.fphead{display:flex;gap:12pt;align-items:center;background:var(--deep);color:#fff;border-radius:6pt;padding:12pt 14pt;margin-bottom:8pt}
+.fplogo svg{width:42pt;height:42pt;display:block}
+.fpk{font-size:8pt;letter-spacing:.08em;text-transform:uppercase;opacity:.85;font-weight:bold}
+.fp h1{font-size:19pt;line-height:1.15;margin:2pt 0 3pt;color:#fff}
+.fpsub{font-size:9pt;opacity:.9}
+.fpmeta{width:100%;border-collapse:collapse;margin:0 0 8pt;font-size:8.5pt}
+.fpmeta th{text-align:left;color:var(--deep);background:var(--foam);padding:3pt 6pt;width:16%;border:.5pt solid #d6dbe3}
+.fpmeta td{padding:3pt 6pt;border:.5pt solid #d6dbe3}
+.fpstats{display:flex;gap:6pt;margin:0 0 4pt}
+.fpstats div{flex:1;border:.75pt solid #d6dbe3;border-top:3pt solid var(--sea);border-radius:4pt;padding:5pt 8pt}
+.fpstats b{display:block;font-size:16pt;color:var(--deep);line-height:1.1}.fpstats span{font-size:8pt;color:#555}
+.fph2{display:flex;align-items:center;gap:7pt;font-size:12.5pt;color:var(--deep);margin:14pt 0 6pt;padding-bottom:3pt;border-bottom:1.25pt solid var(--sea);break-after:avoid}
+.fph2 span{display:inline-grid;place-items:center;width:16pt;height:16pt;border-radius:50%;background:var(--sea);color:#fff;font-size:8.5pt}
+.fph3{font-size:10pt;color:var(--sea);margin:8pt 0 3pt}
+.fptoa{width:100%;border-collapse:collapse;margin:4pt 0 6pt}
+.fptoa th{width:16%;text-align:left;vertical-align:top;color:var(--sea);padding:4pt 6pt;border-left:3pt solid var(--sea);background:var(--foam)}
+.fptoa td{padding:4pt 6pt;border-bottom:.5pt solid #e3e7ee}
+.fptab{width:100%;border-collapse:collapse;margin:0 0 8pt;font-size:8.5pt}
+.fptab thead th{background:var(--deep);color:#fff;text-align:left;padding:4pt 5pt;font-size:8pt;font-weight:bold}
+.fptab td{border-bottom:.5pt solid #d6dbe3;padding:4pt 5pt;vertical-align:top}
+.fptab tbody tr:nth-child(even) td{background:#f7f8fb}
+.fptab tr{break-inside:avoid}
+.fpc1{text-align:center}
+.fpmut{color:#666;font-size:7.5pt}
+.fplf{margin:0;padding-left:12pt}.fplf li{margin-bottom:1pt}
+.fpacts tr.fpband{break-after:avoid}
+.fpacts tr.fpband td{background:var(--foam)!important;color:var(--deep);font-weight:bold;font-size:7.8pt;letter-spacing:.02em;border-bottom:.75pt solid var(--sea)}
+.fpacts td:last-child{font-size:11pt}
+.fpnote{font-size:8pt;color:#444;margin:2pt 0 6pt}
+.fpul{margin:0 0 6pt;padding-left:14pt;font-size:8.5pt}.fpul li{margin-bottom:2pt}
+.fpsrc{color:#444}
+.fpfoot{margin-top:10pt;padding-top:5pt;border-top:.5pt solid #d6dbe3;font-size:7.5pt;color:#666}
+.fpkey{display:flex;gap:12pt;font-size:7.5pt;color:#444;margin:0 0 5pt}
+.fpkey i{display:inline-block;width:10pt;height:7pt;border-radius:2pt;margin-right:3pt;vertical-align:-.5pt}
+.fpterm{break-inside:avoid;margin:0 0 7pt;border:.5pt solid #d6dbe3;border-radius:4pt;padding:4pt 5pt 3pt}
+.fpth{font-size:8.5pt;color:var(--deep);margin:0 0 2pt}.fpth span{color:#666;margin-left:6pt;font-size:7.5pt}
+.fpgrid{width:100%;border-collapse:collapse;table-layout:fixed;font-size:6.8pt}
+.fpgrid col.fpcl{width:46pt}
+.fpgrid th{font-weight:normal;color:#777;text-align:center;padding:1pt 0}
+.fpgrid th.fplane{text-align:left;color:#444;font-weight:bold;padding-right:3pt}
+.fpgrid td{padding:1pt 1pt;height:12pt;border-left:.4pt solid #eef0f4}
+.fpbar{display:block;border-radius:2.5pt;padding:1.5pt 3pt;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.fpc,.fpbar.fpc{background:var(--sea)}.fpbar.fpc.done{opacity:.5}
+.fpp,.fpbar.fpp{background:#8a96a6}.fpm,.fpbar.fpm{background:var(--deep)}.fpw,.fpbar.fpw{background:#e07a2e}.fpe,.fpbar.fpe{background:#c2410c}

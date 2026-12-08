@@ -633,6 +633,111 @@ function renderAp(p) {
 }
 $('#dlA').onclick = function () { apOpen = !apOpen; renderAp(lastP); if (apOpen) $('#apBox').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
 
+/* ---------- full plan: a printable A4 report ---------- */
+function fpDate(t, w) { return dfmt(P.wkDate(t, w)); }
+function fpTerm(t) { return P.termLabel(t.k); }
+function fpGrid(p) {
+  return p.allTerms.map(function (t) {
+    var W = t.weeks, head = '', i;
+    for (i = 1; i <= W; i++) head += '<th>' + i + '</th>';
+    function row(label, items) {
+      var cells = '', w = 1;
+      items.sort(function (x, y) { return x.w1 - y.w1; });
+      items.forEach(function (it) {
+        if (it.w1 < w) return;
+        while (w < it.w1) { cells += '<td></td>'; w++; }
+        var sp = Math.min(it.w2, W) - it.w1 + 1;
+        cells += '<td colspan="' + sp + '"><span class="fpbar ' + it.cls + '">' + esc(it.t) + '</span></td>'; w += sp;
+      });
+      while (w <= W) { cells += '<td></td>'; w++; }
+      return '<tr><th class="fplane">' + label + '</th>' + cells + '</tr>';
+    }
+    var cyc = cycViews(p, t).map(function (c) { return { w1: c.w1, w2: c.w2, t: c.id + ' ' + (c.sFirst ? c.n : c.n + ' (continues)'), cls: c.status === 'done' ? 'fpc done' : 'fpc' }; });
+    if (t === p.prepTerm) cyc.push({ w1: Math.max(1, W - 2), w2: W, t: 'Prepare: plan, resources' + (p.needCurric ? ', curriculum' : ''), cls: 'fpp' });
+    var mt = p.meetings.filter(function (m) { return m.term === t; }).map(function (m) { return { w1: m.w, w2: m.w, t: 'M' + m.no, cls: 'fpm' }; });
+    var wk = p.walks.filter(function (x) { return x.term === t; }).map(function (x) { return { w1: x.w, w2: x.w, t: x.cyc === 'Baseline' ? 'Base' : x.cyc, cls: 'fpw' }; });
+    var ev = p.events.filter(function (e) { return e.term === t; }).map(function (e) { return { w1: e.w1, w2: e.w2, t: e.t, cls: 'fpe' }; });
+    return '<div class="fpterm"><div class="fpth"><b>' + esc(fpTerm(t)) + '</b>' + (t === p.prepTerm ? ' · Prepare' : '') + '<span>' + dfmt(t.first) + ' – ' + dfmt(t.last) + ' · ' + W + ' weeks' + (t.est ? ' · dates estimated' : '') + '</span></div>' +
+      '<table class="fpgrid"><colgroup><col class="fpcl">' + Array(W + 1).join('<col>') + '</colgroup><thead><tr><th class="fplane">Week</th>' + head + '</tr></thead><tbody>' +
+      row('Cycles', cyc) + row('Meetings', mt) + row(p.mode === 'check' ? 'Checks' : 'Walks', wk) + (ev.length ? row('Key dates', ev) : '') + '</tbody></table></div>';
+  }).join('');
+}
+function fullPlanHtml() {
+  var a = answers(), p = P.plan(a); if (!p) return '';
+  var title = p.F.map(function (f) { return f.t; }).join(' + '), lbl = ['If', 'Then', 'As a result'], n = 0;
+  function sec(t) { n++; return '<h2 class="fph2"><span>' + n + '</span>' + esc(t) + '</h2>'; }
+  var nAct = p.actions.filter(function (x) { return !x.band; }).length, today = new Date();
+  var col = state.colours && state.colours.preset !== 'blue' && state.colours.main ? state.colours : null;
+  var deep = col ? darken(col.main, 0.06) : '#16202b', sea = col ? darken(col.accent, 0.2) : '#2457d6', foam = col ? mix(col.light, '#ffffff', 0.35) : '#eaf0fd';
+  var h = '<div class="fp" style="--deep:' + deep + ';--sea:' + sea + ';--foam:' + foam + '">';
+  /* title band */
+  h += '<div class="fphead"><div class="fplogo">' + $('#logo').innerHTML.replace(/id="(lg[^"]+)"/, 'id="$1fp"').replace(/url\(#(lg[^)]+)\)/, 'url(#$1fp)') + '</div><div class="fpht">' +
+    '<div class="fpk">Implementation plan · AERO staged approach</div><h1>' + esc(title) + '</h1>' +
+    '<div class="fpsub">' + (a.school ? esc(a.school) + ' · ' : '') + esc(fpTerm(p.terms[0])) + ' to ' + esc(fpTerm(p.terms[p.terms.length - 1])) + ' · led by ' + esc(p.lead) + '</div></div></div>';
+  h += '<table class="fpmeta"><tr><th>School</th><td>' + esc(a.school || '') + '</td><th>Prepared</th><td>' + today.getDate() + ' ' + MON[today.getMonth()] + ' ' + today.getFullYear() + '</td></tr>' +
+    '<tr><th>Delivery</th><td>' + esc(fpTerm(p.terms[0])) + ' to ' + esc(fpTerm(p.terms[p.terms.length - 1])) + ' (' + LENL[a.len] + ')</td><th>Cycle length</th><td>' + a.cyc + ' teaching weeks</td></tr>' +
+    (a.kis ? '<tr><th>AIP Key Improvement Strategy</th><td colspan="3">' + esc(a.kis) + '</td></tr>' : '') + '</table>';
+  h += '<div class="fpstats">' + [[p.cycles.length, 'cycles'], [p.meetings.length, 'meetings'], [p.walks.length, p.mode === 'check' ? 'evidence checks' : 'learning walks'], [nAct, 'actions']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>';
+  /* 1 why */
+  h += sec('Why this focus and Theory of Action');
+  p.F.forEach(function (f) {
+    h += (p.F.length > 1 ? '<h3 class="fph3">' + esc(f.t) + '</h3>' : '') + '<p>' + esc(f.why) + '</p>' +
+      '<table class="fptoa">' + f.toa.map(function (x, i) { return '<tr><th>' + lbl[i] + '</th><td>' + esc(x) + '</td></tr>'; }).join('') + '</table>';
+  });
+  /* 2 roles */
+  h += sec('Roles');
+  var rows = [['Principal', 'Leads agreements, protects meeting time, joins ' + p.walkWord + 's and decides at each checkpoint.' + (p.team.some(function (x) { return x.areas.indexOf('ops') >= 0; }) ? '' : ' Organises CRT cover, bookings and school visits.')]]
+    .concat(p.team.filter(function (x) { return x.role !== 'Principal' || x.areas.length; }).map(function (x) { return [P.personLabel(x), x.areas.length ? x.areas.map(function (k) { return AREA_SHORT[k]; }).join(', ') : 'Supports the team']; }))
+    .concat([['Teachers', 'Use the codified steps for each cycle; take part in meetings and ' + p.walkWord + 's.']])
+    .concat(a.support === 'yes' ? [['Regional support', 'Co-runs ' + p.walkWord + 's or meetings and helps read the data.']] : []);
+  h += '<table class="fptab"><thead><tr><th style="width:28%">Who</th><th>Responsible for</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>';
+  /* 3 timeline */
+  h += sec('Timeline') + '<div class="fpkey"><span><i class="fpc"></i>Cycle</span><span><i class="fpp"></i>Prepare</span><span><i class="fpm"></i>Meeting</span><span><i class="fpw"></i>' + (p.mode === 'check' ? 'Evidence check' : 'Learning walk') + '</span>' + (p.events.length ? '<span><i class="fpe"></i>Key date</span>' : '') + '</div>' + fpGrid(p);
+  /* 4 cycles */
+  h += sec('Cycles, codified steps and look-fors') + '<table class="fptab"><thead><tr><th style="width:7%">Cycle</th><th style="width:17%">When</th><th style="width:44%">Practice and codified steps</th><th>Look-fors</th></tr></thead><tbody>' +
+    p.cycles.map(function (c) {
+      return '<tr><td><b>' + c.id + '</b>' + (c.status === 'done' ? '<div class="fpmut">Done</div>' : '') + '</td><td>' + esc(c.whenLong) + '<div class="fpmut">from ' + fpDate(c.term, c.w1) + '<br>Launch: ' + esc(c.meeting ? c.meeting.label.replace(' (optional)', '') : 'briefing') + '</div></td><td><b>' + esc(c.n) + '</b>' + (p.F.length > 1 ? ' <span class="fpmut">(' + esc(c.f.t) + ')</span>' : '') + '<div>' + esc(c.s) + '</div></td><td><ol class="fplf">' + c.lf.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ol></td></tr>';
+    }).join('') + '</tbody></table>' + (p.leftover.length ? '<p class="fpnote"><b>Next plan:</b> ' + esc(p.leftover.map(function (x) { return x.c.n; }).join('; ')) + '</p>' : '') + (p.skipped && p.skipped.length ? '<p class="fpnote"><b>Skipped at review:</b> ' + esc(p.skipped.map(function (x) { return x.n; }).join('; ')) + '</p>' : '');
+  /* 5 meetings and walks */
+  h += sec('Meetings and ' + (p.mode === 'check' ? 'evidence checks' : 'learning walks'));
+  h += '<table class="fptab"><thead><tr><th style="width:17%">Meeting</th><th style="width:22%">When</th><th>Purpose</th></tr></thead><tbody>' + p.meetings.map(function (m) {
+    var pur = [];
+    if (m.prep) pur.push('Share the plan and the evidence; agree the first steps.');
+    if (m.review.length) pur.push('Review ' + m.review.map(function (c) { return c.id; }).join(', ') + ' using ' + p.walkWord + ' data.');
+    if (m.launch.length) pur.push('Launch ' + m.launch.map(function (c) { return c.id + ' ' + c.n; }).join('; ') + ': model and rehearse the steps.');
+    if (!pur.length) pur.push('Check in on the current cycle and plan next steps.');
+    return '<tr><td><b>' + esc(m.label) + '</b></td><td>' + esc(fpTerm(m.term)) + ', Wk ' + m.w + '<div class="fpmut">week of ' + fpDate(m.term, m.w) + '</div></td><td>' + esc(pur.join(' ')) + '</td></tr>';
+  }).join('') + '</tbody></table>';
+  h += '<table class="fptab fpwalks"><thead><tr><th style="width:17%">' + (p.mode === 'check' ? 'Check' : 'Learning walk') + '</th><th style="width:22%">When</th><th>Focus</th></tr></thead><tbody>' + p.walks.map(function (x, i) {
+    return '<tr><td><b>' + (i + 1) + '</b></td><td>' + esc(fpTerm(x.term)) + ', Wk ' + x.w + '<div class="fpmut">week of ' + fpDate(x.term, x.w) + '</div></td><td>' + (x.cyc === 'Baseline' ? 'Baseline: current practice' : esc(x.cyc) + ' look-fors') + '</td></tr>';
+  }).join('') + '</tbody></table>' + (p.mode !== 'check' ? '<p class="fpnote">Learning walks look at the practice, not the person. They record year level only, never class or teacher names.</p>' : '');
+  /* 6 measures */
+  h += sec('Measures and targets') + '<table class="fptab"><thead><tr><th style="width:34%">Measure</th><th style="width:22%">How measured</th><th style="width:11%">Target</th><th>Baseline</th><th>Mid-point</th><th>End</th></tr></thead><tbody>';
+  var meas = []; p.F.forEach(function (f) { f.measures.forEach(function (m) { meas.push(m); }); });
+  if (!meas.some(function (m) { return /^Fidelity across look-fors/i.test(m[0]); })) meas.push(['Fidelity across look-fors', p.walkName, 0.8]);
+  h += meas.map(function (m) { return '<tr><td>' + esc(m[0]) + '</td><td>' + esc(m[1]) + '</td><td class="fpc1">' + (pct(m[2]) ? esc(pct(m[2])) : '<span class="fpmut">School to set</span>') + '</td><td></td><td></td><td></td></tr>'; }).join('') + '</tbody></table>';
+  /* 7 actions */
+  h += sec('Actions') + '<table class="fptab fpacts"><thead><tr><th style="width:7%">ID</th><th>Action</th><th style="width:20%">Who</th><th style="width:16%">When</th><th style="width:7%">Done</th></tr></thead><tbody>' + p.actions.map(function (x) {
+    if (x.band) return '<tr class="fpband"><td colspan="5">' + esc(x.band) + '</td></tr>';
+    return '<tr><td>' + esc(x.id) + '</td><td>' + esc(x.tx) + '</td><td>' + esc(x.who) + '</td><td>' + esc(x.term.k) + ', Wk ' + x.w1 + (x.w2 !== x.w1 ? '–' + x.w2 : '') + '<div class="fpmut">' + fpDate(x.term, x.w1) + '</div></td><td class="fpc1">' + (x.done ? '&#9745;' : '&#9744;') + '</td></tr>';
+  }).join('') + '</tbody></table>';
+  /* 8 notes and sources */
+  var srcs = []; p.F.forEach(function (f) { (f.sources || []).forEach(function (s) { if (srcs.indexOf(s) < 0) srcs.push(s); }); });
+  h += sec('Notes and sources') + (p.warnings.length ? '<ul class="fpul">' + p.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>' : '') +
+    '<ul class="fpul fpsrc">' + srcs.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
+    '<p class="fpfoot">Made by the regional workforce to support schools. Generated by the Implementation Planner; the Excel tracker holds the live version of this plan.</p>';
+  return h + '</div>';
+}
+function printFull() {
+  closeEditors(); build();
+  var box = $('#fullprint'), a = answers();
+  box.innerHTML = fullPlanHtml(); if (!box.innerHTML) { toast('Choose a focus first.'); return; }
+  $('#fpPageCss').textContent = '@page fp{size:A4;margin:14mm 13mm 16mm;@bottom-left{content:"' + String((a.school ? a.school + ' · ' : '') + (lastP ? lastP.F.map(function (f) { return f.t; }).join(' + ') : '')).replace(/["\\]/g, '') + '";font:8pt Arial,sans-serif;color:#666}@bottom-right{content:"Page " counter(page) " of " counter(pages);font:8pt Arial,sans-serif;color:#666}}';
+  document.body.classList.add('fp-print');
+  setTimeout(function () { window.print(); }, 50);
+}
+window.addEventListener('afterprint', function () { document.body.classList.remove('fp-print'); });
+
 /* ---------- share a school-made focus ---------- */
 $('#bExport').onclick = function () {
   var f = JSON.parse(JSON.stringify(draft || state.custom || {})); f.t = String(f.t || '').trim();
@@ -1263,7 +1368,7 @@ $('#dlX').onclick = function () {
   } catch (e) { toast('Could not build the tracker: ' + e.message); }
 };
 $('#dlS').onclick = function () { dl(new Blob([JSON.stringify(answers(), null, 2)], { type: 'application/json' }), fname(' – answers.json')); toast('Answers saved. Open them later with "Open saved answers".'); };
-$('#dlP').onclick = function () { closeEditors(); build(); window.print(); };
+$('#dlP').onclick = printFull;
 /* bottom banner: download the tracker */
 var banHidden = false, banDone = false;
 function banner(show) {
