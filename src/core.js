@@ -174,6 +174,9 @@ function plan(a) {
   /* cycles: alternate focuses, keep each focus's own order */
   var queue = [], maxc = Math.max.apply(null, F.map(function (f) { return f.cycles.length; }));
   for (var i = 0; i < maxc; i++) F.forEach(function (f) { if (f.cycles[i]) queue.push({ f: f, c: f.cycles[i], key: f.cycles[i]._k || f.id + ':' + i }); });
+  /* cycles the school removed (edits.cyc[key].del) are left out; later cycles move up */
+  var removed = queue.filter(function (q) { return ((E.cyc || {})[q.key] || {}).del; }).map(function (q) { return { key: q.key, f: q.f, n: q.c.n, own: q.c.own }; });
+  queue = queue.filter(function (q) { return !((E.cyc || {})[q.key] || {}).del; });
   var cycles = [], qi = 0, L = Math.max(MINCYC, Math.min(10, +a.cyc || 5));
   var CL = E.cl || {};
   function keyAt(i) { return queue[i] ? queue[i].key : 'fill:' + (i - queue.length); }
@@ -364,7 +367,7 @@ function plan(a) {
   suggest = suggest.filter(function (id) { return bandFor(BYID[id].band, sch); });
 
   return { start: st, endW: endW, explore: X, exploreTerm: xt, exploreW: xw, exploreReady: nReady, F: F, lead: lead, team: team, whoPL: wPL, whoOps: wOps, band: band, bandRange: BR, sch: sch, levels: levels, levelNames: levelNames, classes: classes, composite: composite, terms: terms, prepTerm: prepTerm, sustainTerm: sustainTerm, allTerms: allTerms,
-    cycles: cycles, leftover: leftover, meetings: meetings, walks: walks, baseWalk: baseWalk, moved: Object.keys(MV).length, events: events, actions: A, warnings: warn, suggest: suggest,
+    cycles: cycles, leftover: leftover, removed: removed, meetings: meetings, walks: walks, baseWalk: baseWalk, moved: Object.keys(MV).length, events: events, actions: A, warnings: warn, suggest: suggest,
     stale: stale, skipped: skipped, review: RV, mode: mode, walkName: walkName, walkWord: walkWord, otr: otr, coach: coach, base: base, needCurric: needCurric };
 }
 

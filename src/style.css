@@ -604,3 +604,4 @@ nav .navx .ic{color:#5b6b8c}
 .arow.add{background:var(--acc2bg);border-radius:8px}
 
 .aprow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}.aprow .seg{min-width:260px}
+.linkbtn.danger{color:var(--crim,#D40032);margin-left:10px}

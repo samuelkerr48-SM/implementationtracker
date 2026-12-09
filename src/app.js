@@ -1526,7 +1526,7 @@ function openCycPop(key, anchor) {
     weeksRow(p, c) + '<div class="hint" style="margin:2px 0 8px">Later cycles move along to fit. Lengths can be ' + MINW + ' to ' + MAXW + ' weeks.</div>' +
     '<label class="f">Cycle name</label><input type="text" data-p="n" value="' + esc(c.n) + '">' +
     '<label class="f" style="margin-top:8px">Look-fors</label>' + c.lf.map(function (l, i) { return '<div class="lf"><span>LF' + (i + 1) + '</span><input type="text" data-p="lf" data-i="' + i + '" value="' + esc(l) + '"></div>'; }).join('') +
-    '<div class="cpf"><button type="button" class="btn sm" data-p="apply">Apply</button><button type="button" class="btn ghost sm" data-p="close">Cancel</button><span class="sp"></span><button type="button" class="linkbtn" data-p="steps">Edit codified steps</button></div>';
+    '<div class="cpf"><button type="button" class="btn sm" data-p="apply">Apply</button><button type="button" class="btn ghost sm" data-p="close">Cancel</button><span class="sp"></span><button type="button" class="linkbtn" data-p="steps">Edit codified steps</button>' + (/^fill:/.test(c.key) ? '' : '<button type="button" class="linkbtn danger" data-p="del">Remove cycle</button>') + '</div>';
   document.body.appendChild(box);
   var r = anchor.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight;
   var x = Math.max(8, Math.min(r.left, window.innerWidth - bw - 8)), y = r.bottom + 6; if (y + bh > window.innerHeight - 8) y = Math.max(8, r.top - bh - 6);
@@ -1535,6 +1535,7 @@ function openCycPop(key, anchor) {
   var row = box.querySelector('.cwk'), start0 = JSON.stringify(row.cur());
   box.querySelector('.cpx').onclick = box.querySelector('[data-p="close"]').onclick = function () { closeCycPop(); anchor.focus && anchor.focus(); };
   box.querySelector('[data-p="steps"]').onclick = function () { closeCycPop(); openSection('cyc'); };
+  var pd = box.querySelector('[data-p="del"]'); if (pd) pd.onclick = function () { if (c.own) { closeCycPop(); delOwn(c.f.id, c.own); } else delCyc(key); };
   box.querySelector('[data-p="apply"]').onclick = function () {
     var o = c.orig, e = state.edits.cyc[key] = state.edits.cyc[key] || {}, nm = box.querySelector('[data-p="n"]').value;
     if (nm.trim() && nm !== o.n) e.n = nm; else delete e.n;
@@ -1590,11 +1591,11 @@ function renderCyc(p) {
   }
   $('#cycBody').innerHTML = p.cycles.map(function (c) {
     var src = c.own ? ownSrc(c.f.id, c.own) || {} : null, vn = src ? src.n || '' : c.n, vs = src ? src.s || '' : c.s;
-    return '<div class="card ecyc' + (c.own ? ' own' : '') + '" data-key="' + esc(c.key) + '"' + (c.own ? ' data-own="' + esc(c.f.id + '|' + c.own) + '"' : '') + '><div class="ehead"><b>' + c.id + '</b>' + (c.own ? '<span class="pill">Added</span>' : '') + '<span class="hint">' + esc(c.whenLong) + (p.F.length > 1 ? ' · ' + esc(c.f.t) : '') + '</span>' + (c.edited && !c.own ? '<button class="btn ghost sm" data-cycreset>Undo changes</button>' : '') + (c.own ? '<button class="btn ghost sm" data-owndel>Remove cycle</button>' : '') + '</div>' +
+    return '<div class="card ecyc' + (c.own ? ' own' : '') + '" data-key="' + esc(c.key) + '"' + (c.own ? ' data-own="' + esc(c.f.id + '|' + c.own) + '"' : '') + '><div class="ehead"><b>' + c.id + '</b>' + (c.own ? '<span class="pill">Added</span>' : '') + '<span class="hint">' + esc(c.whenLong) + (p.F.length > 1 ? ' · ' + esc(c.f.t) : '') + '</span>' + (c.edited && !c.own ? '<button class="btn ghost sm" data-cycreset>Undo changes</button>' : '') + (c.own ? '<button class="btn ghost sm" data-owndel>Remove cycle</button>' : /^fill:/.test(c.key) ? '' : '<button class="btn ghost sm" data-cycdel>Remove cycle</button>') + '</div>' +
       weeksRow(p, c) +
       '<div class="g2"><div><label class="f">Cycle name</label><input type="text" data-c="n" value="' + esc(vn) + '"' + (src ? ' placeholder="e.g. Think, pair, share"' : '') + '><label class="f">Codified steps</label><textarea data-c="s" rows="4"' + (src ? ' placeholder="What teachers do the same way every time"' : '') + '>' + esc(vs) + '</textarea></div>' +
       '<div><label class="f">Look-fors (what a walk will see)</label>' + c.lf.map(function (l, i) { var v = src ? ((src.lf || [])[i] || '') : l; return '<div class="lf"><span>LF' + (i + 1) + '</span><input type="text" data-c="lf" data-i="' + i + '" value="' + esc(v) + '"' + (src ? ' placeholder="' + esc(l) + '"' : '') + '></div>'; }).join('') + '</div></div></div>';
-  }).join('') + ownLeft(p) + ownAdd(p) + '<div class="hint">Keep look-fors observable in a 5–10 minute visit. They become the LF1–LF4 columns on the ' + esc(p.walkName) + ' sheet.</div>';
+  }).join('') + cycRemoved(p) + ownLeft(p) + ownAdd(p) + '<div class="hint">Keep look-fors observable in a 5–10 minute visit. They become the LF1–LF4 columns on the ' + esc(p.walkName) + ' sheet.</div>';
   $$('[data-ownl]').forEach(function (b) { b.onclick = function () { var v = b.dataset.ownl.split('|'); delOwn(v[0], v[1]); }; });
   $$('.ownadd').forEach(function (box) { box.querySelector('button').onclick = function () {
     var id = box.dataset.f, after = box.querySelector('select').value, x = fe(id), uid = 'u' + Date.now().toString(36).slice(-5);
@@ -1617,6 +1618,7 @@ function renderCyc(p) {
       if (!e.n && !e.s && !e.lf) delete state.edits.cyc[key];
       edited(); }; });
     var r = box.querySelector('[data-cycreset]'); if (r) r.onclick = function () { delete state.edits.cyc[key]; save(); build(); };
+    var rd = box.querySelector('[data-cycdel]'); if (rd) rd.onclick = function () { delCyc(key); };
     bindWeeksRow(box, key, function (ov) { commitCyc(key, ov, true); var f = $('.ecyc[data-key="' + key + '"] .cwk select'); if (f) f.focus(); });
   });
 }
@@ -1624,6 +1626,17 @@ function renderCyc(p) {
 function ownSrc(id, uid) { var x = (state.edits.f[id] || {}).cyc || []; return x.filter(function (c) { return c.id === uid; })[0]; }
 function delOwn(id, uid) { var x = fe(id); x.cyc = (x.cyc || []).filter(function (c) { return c.id !== uid; }); if (!x.cyc.length) delete x.cyc; if (state.edits.cl) delete state.edits.cl[id + ':u' + uid]; tidyF(id); save(); build(); toast('Cycle removed. Later cycles move up.'); }
 /* added cycles that did not fit, and the add form for each focus */
+/* remove a template cycle (kept in edits so it can be restored); the rest move up */
+function delCyc(key) {
+  var c = (lastP && lastP.cycles.filter(function (x) { return x.key === key; })[0]) || {};
+  var e = state.edits.cyc[key] = state.edits.cyc[key] || {}; e.del = true; if (state.edits.cl) delete state.edits.cl[key];
+  closeCycPop(); save(); build(); toast((c.id ? c.id + ' ' : '') + (c.n ? '(' + c.n + ') ' : '') + 'removed. Later cycles move up. Restore it from Cycles and look-fors.');
+}
+function cycRemoved(p) {
+  var R = p.removed || []; if (!R.length) return '';
+  setTimeout(function () { $$('[data-cycrest]').forEach(function (b) { b.onclick = function () { var e = state.edits.cyc[b.dataset.cycrest]; if (e) { delete e.del; if (!Object.keys(e).length) delete state.edits.cyc[b.dataset.cycrest]; } save(); build(); }; }); }, 0);
+  return '<div class="card ownleft"><b>Removed cycles</b><div class="hint" style="margin:2px 0 6px">Not in the plan. Restore one to put it back in its place.</div>' + R.map(function (q) { return '<div class="evrow"><span>' + esc(q.n) + (p.F.length > 1 ? ' <span class="hint">(' + esc(q.f.t) + ')</span>' : '') + '</span><button type="button" class="btn ghost sm" data-cycrest="' + esc(q.key) + '">Restore</button></div>'; }).join('') + '</div>';
+}
 function ownLeft(p) {
   var l = p.leftover.filter(function (q) { return q.c.own; });
   return l.length ? '<div class="card ownleft"><b>Added cycles not in this timeline</b><div class="hint" style="margin:2px 0 6px">Choose a longer plan or shorter cycles in Key questions to bring them in.</div>' + l.map(function (q) { return '<div class="evrow"><span>' + esc(q.c.n) + (p.F.length > 1 ? ' <span class="hint">(' + esc(q.f.t) + ')</span>' : '') + '</span><button type="button" class="btn ghost sm" data-ownl="' + esc(q.f.id + '|' + q.c.own) + '">Remove</button></div>'; }).join('') + '</div>' : '';
